@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "curated_revision": "ed97c5478c4e973b9a1c00521a7838042335430d",
+  "curated_base_url": "https://raw.githubusercontent.com/AnantharamanLab/ViWrap/ed97c5478c4e973b9a1c00521a7838042335430d/database/",
+  "curated_files": {
+    "ICTV_Master_Species_List.txt": "7431545c41dc63b126baffd8a4d1711f55d75541",
+    "VOG_marker_table.txt": "1fae2974465fe586fa10547b96fbef91c2917d87",
+    "IMGVR_high-quality_phage_vOTU_representatives.tar.gzaa": "68e52592689c3bf7e49decf8a80d5d142998f4fa",
+    "IMGVR_high-quality_phage_vOTU_representatives.tar.gzab": "c5e8eb2eb14640b1740df2c1a21f8916fee08d8a",
+    "IMGVR_high-quality_phage_vOTU_representatives.tar.gzac": "3e9ca8d4f2c5bd65b4d60d85dc8d5cac3d24c227"
+  },
+  "refseq_base_url": "https://ftp.ncbi.nlm.nih.gov/refseq/release/viral/",
+  "vog_url": "https://fileshare.csb.univie.ac.at/vog/vog97/vog.hmm.tar.gz",
+  "vog_md5": "433eaabf1405a10a5170ce3e3d334602",
+  "ictv_release": "2022_MSL38_v3",
+  "notes": "Curated reference data only; no upstream Python or shell code is downloaded or executed. Retain source URLs and terms when redistributing."
+}

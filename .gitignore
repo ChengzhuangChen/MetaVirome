@@ -1,0 +1,26 @@
+# Local databases are too large and must never be committed to the repository.
+/database/
+/MetaVirome_db/
+/MetaVirome_conda_environments/
+/logs/
+/CONVERSATION_SUMMARY.md
+/activate_metavirome.sh
+/.deployment.lock
+
+# Python and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build artifacts.
+build/
+dist/
+*.egg-info/
+
+# Local diagram drafts and visual-check receipts; released artwork is in docs/assets.
+/.archify/
+/docs/GITHUB_READINESS_20261225.md
+/.venv/
+/.env
+/.coverage
+/htmlcov/
