@@ -233,7 +233,7 @@ For a reproducible methods section, record the Git commit, profile, software ver
 
 ## Acknowledgement
 
-We thank the developers and maintainers of the software and reference resources below. We also thank the authors of [ViOTUcluster](https://github.com/liusihang/ViOTUcluster) ([paper](https://doi.org/10.1002/imo2.70023)) and [ViWrap](https://github.com/AnantharamanLab/ViWrap) ([paper](https://doi.org/10.1002/imt2.118)) for their public examples of how to document virome workflows. These two projects are documentation references. Neither is required to run MetaVirome.
+We thank the developers and maintainers of the software and reference resources below.
 
 Please cite the tools and versions used in your analysis and report the database releases. The references below cover core tools, optional modules and underlying methods. For PhaBOX2, also cite PhaTYP for lifestyle prediction or CHERRY for host prediction, as applicable.
 

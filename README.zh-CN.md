@@ -201,7 +201,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 
 ## 致谢
 
-感谢 MetaVirome 所调用的软件开发者和数据库维护者。感谢 [ViOTUcluster](https://github.com/liusihang/ViOTUcluster) 与 [ViWrap](https://github.com/AnantharamanLab/ViWrap) 团队提供公开的病毒组工作流文档范例。两者均非运行依赖。
+感谢 MetaVirome 所调用的软件开发者和数据库维护者。
 
 以下列出主要软件、可选模块及其底层方法的论文。请按实际使用的工具和版本引用，并记录数据库版本与下载日期。使用 PhaBOX2 时，请同时引用所用模块的论文，生活方式预测对应 PhaTYP，宿主预测对应 CHERRY。
 
