@@ -12,6 +12,8 @@ School of Engineering, Westlake University
 
 MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，目前处于框架开发阶段。
 
+[安装](#安装) · [首次运行](#首次运行) · [参数与检查](#参数与检查) · [结果速查](#结果速查) · [常见问题](#常见问题) · [命令与功能](#命令与功能) · [致谢](#致谢)
+
 ## 分析流程
 
 ![MetaVirome workflow](docs/assets/metavirome-workflow.svg)
@@ -39,17 +41,99 @@ flowchart LR
     D --> E["MetaVirome download<br/>自动准备与校验数据库"]
 ```
 
-## 首次运行
+### 分盘安装示例
 
-将示例路径替换为实际路径。reads 目录中的文件按 `样本名_R1.fastq.gz` 和 `样本名_R2.fastq.gz` 配对。分盘安装后在当前终端执行以下命令。一体化安装用户加载生成的激活脚本即可设置两个变量。
+以下命令适用于 Linux x86_64、Bash 4+ 和已初始化 Conda 的终端。先将两处 `/path/to/` 换成实际可写路径。已有源码可跳过克隆，直接进入项目根目录。完整教程和以下示例任选一种即可。
 
 ```bash
-export METAVIROME_CONDA_ENV_DIR="$ENV_ROOT"
-export METAVIROME_DB_DIR="$DB_ROOT"
-MetaVirome main-run -i /path/to/contigs.fasta -r /path/to/reads -o /path/to/results --check-only
+git clone https://github.com/ChengzhuangChen/MetaVirome.git
+cd MetaVirome
+export METAVIROME_CONDA_ENV_DIR="/path/to/MetaVirome_conda_environments"
+export METAVIROME_DB_DIR="/path/to/MetaVirome_db"
+conda env create -f environments/MetaVirome.yml -p "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
+conda activate "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
+python -m pip install --no-deps --no-build-isolation .
+MetaVirome --version
+MetaVirome download --plan
 ```
 
-检查通过后去掉 `--check-only` 才会开始运行。`--plan-only` 或 `--dry-run` 只写计划，不检查资源。执行记录见结果目录的 `MetaVirome_execution.json`。预检失败时修复资源后原样重试。已有分析记录请使用相同配置和 `--resume`，或选择新目录。
+确认版本为 `0.1.0`，核对数据库清单和空间后，再执行以下两条命令。若选择其他安装范围，预览、安装和复查都要使用同一组选项。
+
+```bash
+MetaVirome set_up_env
+MetaVirome download
+```
+
+完成后应看到 `DATABASE_INSTALL_STATUS=VALIDATED`。下次登录只需重新导出两个路径变量并激活核心环境。集群作业脚本也应设置这两个变量。显式传入的 `-c` 和 `-d` 优先。
+
+## 首次运行
+
+主流程需要一个已组装的 `.fa` 或 `.fasta` 文件，以及一个包含双端 reads 的目录。若只有原始 reads，先阅读[独立质控和组装说明](MetaVirome/qc_assembly/README.md)。若已有 vOTU 代表序列，可直接选择独立模块。
+
+程序只扫描 reads 目录第一层。支持 `.fastq`、`.fq` 和对应的 gzip 压缩文件。每个样本应有唯一的一对非空文件，例如 `Lake01_R1.fastq.gz` 和 `Lake01_R2.fastq.gz`。也支持 `_R1_001` 与 `_R2_001`、`.1` 与 `.2`。
+
+```bash
+ASSEMBLY="/path/to/contigs.fasta"
+READS="/path/to/clean_reads"
+OUT="/path/to/results"
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" --plan-only
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" --check-only
+```
+
+先核对 `$OUT/MetaVirome_plan.json` 中的模块和目录，再查看资源检查结果。以上两条命令都不启动分析。确认无误后，按作业实际分配的 CPU 数量设置线程。
+
+```bash
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" -t 8
+```
+
+### 独立模块示例
+
+若只想对已有 vOTU 目录重新计算丰度，可先预览独立任务。示例使用新的输出根目录，以保留原结果。
+
+```bash
+MetaVirome run votus-mapping --help
+MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" -o "${OUT}_mapping" --dry-run
+```
+
+去掉 `--dry-run` 后才会执行。程序会在新目录下自动创建 `05_votu_mapping/`。
+
+## 参数与检查
+
+| 参数或命令 | 用途 |
+|---|---|
+| `-i`、`-r`、`-o` | 依次指定组装文件、配对 reads 和本次结果根目录 |
+| `-c`、`-d` | 指定环境上级目录和数据库根目录，可由环境变量提供 |
+| `-t`、`-l` | 默认 8 线程，鉴定输入长度下限默认 5,000 bp。下游模块各有阈值 |
+| `--methods all` | 默认至少两种鉴定工具支持。`int` 要求三者一致，`un` 取并集。与安装选项 `--profile all` 含义不同 |
+| `--checkv-provirus-policy` | 默认 `retain`，其他选项为 `trim`、`exclude` |
+| `--host-method`、`-p` | 默认 iPHoP。可通过 `-p` 指定同批样本 MAG 目录的绝对路径。可选 PhaBOX2 需要完整安装 |
+| `--no-host-predictions` | 跳过宿主预测，不能同时指定 MAG 或替代宿主预测方法 |
+| `--plan-only`、`--check-only` | 主命令前者写计划，后者核查资源且不写运行记录。两者均不能替代真实样本测试 |
+| `set_up_env --check-only`、`download --check-only` | 分别检查工具环境和数据库。已安装完整范围时两条命令都加 `--profile all` |
+
+## 结果速查
+
+先打开结果根目录的 `MetaVirome_execution.json`，检查 `status` 和 `completed_modules`。目录编号不代表执行顺序。
+
+| 关注内容 | 主要结果文件或目录 |
+|---|---|
+| 病毒鉴定 | `01_virus_identification/consensus/final_virus_contigs.fasta` |
+| vOTU 代表序列、聚类归属和质量 | `02_votus_cluster/` 下的 `vOTUs.fasta`、`vOTU_clusters.tsv` 和 `vOTUs_quality_summary.tsv` |
+| 分类与生活方式 | `03_taxonomy_classification/vOTU_taxonomy.tsv` 和 `04_lifestyle_prediction/vOTU_lifestyle.tsv` |
+| 样本丰度 | `05_votu_mapping/vOTU_abundance_rpkm_tpm.tsv` |
+| 分箱与多样性 | `06_virus_binning/vRhyme_binning_summary.tsv` 和 `07_votu_diversity/` |
+| 候选 AMG | `08_votus_amg/vOTUs_AMGs.tsv` |
+| 默认宿主预测 | `09_votus_host_prediction/vOTU_host_predictions.tsv` |
+| 抗防御系统汇总 | `10_votus_anti_defense/02_summary/vOTU_antidefense_summary.tsv` |
+
+聚类前的 CheckV 过滤会排除 `Not-determined`，聚类后则重新评估代表序列质量。分箱前的比对使用病毒 contig，最终丰度和多样性分析使用 vOTU 代表序列。两批 BAM 的参考序列不同，不能直接混用。
+
+## 常见问题
+
+- **找不到命令**。检查核心环境是否已激活，并用 `command -v MetaVirome` 核对实际路径。
+- **安装中断**。保留日志和下载缓存，查看首个报错，修正原因后按原安装范围重试。
+- **已有执行记录**。同一配置下使用 `--resume`。更换输入或参数时使用新目录。`--force` 会清理受管理的结果。
+- **没有下游表格**。若状态为 `completed-no-viruses`，查看 `stop_stage`、`reason` 和 `skipped_modules`。若状态为 `failed`，先检查 `error` 和模块日志，不能据此认定没有病毒。
 
 ## 命令与功能
 
@@ -115,6 +199,64 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 - [vOTU AMG 模块](MetaVirome/votus_amg/README.md)
 - [vOTU 抗防御系统模块](MetaVirome/votus_anti_defense/README.md)
 
+## 致谢
+
+感谢 MetaVirome 所调用的软件开发者和数据库维护者。感谢 [ViOTUcluster](https://github.com/liusihang/ViOTUcluster) 与 [ViWrap](https://github.com/AnantharamanLab/ViWrap) 团队提供公开的病毒组工作流文档范例。两者均非运行依赖。
+
+以下列出主要软件、可选模块及其底层方法的论文。请按实际使用的工具和版本引用，并记录数据库版本与下载日期。使用 PhaBOX2 时，请同时引用所用模块的论文，生活方式预测对应 PhaTYP，宿主预测对应 CHERRY。
+
+### 读段质控与组装
+
+- **fastp** — Chen S et al. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics* **34**, i884–i890. [DOI](https://doi.org/10.1093/bioinformatics/bty560)
+- **MEGAHIT** — Li D et al. (2015). MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph. *Bioinformatics* **31**, 1674–1676. [DOI](https://doi.org/10.1093/bioinformatics/btv033)
+- **SPAdes** — Bankevich A et al. (2012). SPAdes: a new genome assembly algorithm and its applications to single-cell sequencing. *Journal of Computational Biology* **19**, 455–477. [DOI](https://doi.org/10.1089/cmb.2012.0021)
+- **metaSPAdes** — Nurk S et al. (2017). metaSPAdes: a new versatile metagenomic assembler. *Genome Research* **27**, 824–834. [DOI](https://doi.org/10.1101/gr.213959.116)
+
+### 病毒识别、质量评估与聚类
+
+- **VIBRANT** — Kieft K, Zhou Z, Anantharaman K (2020). VIBRANT: automated recovery, annotation and curation of microbial viruses, and evaluation of viral community function from genomic sequences. *Microbiome* **8**, 90. [DOI](https://doi.org/10.1186/s40168-020-00867-0)
+- **VirSorter2** — Guo J et al. (2021). VirSorter2: a multi-classifier, expert-guided approach to detect diverse DNA and RNA viruses. *Microbiome* **9**, 37. [DOI](https://doi.org/10.1186/s40168-020-00990-y)
+- **geNomad** — Camargo AP et al. (2024). Identification of mobile genetic elements with geNomad. *Nature Biotechnology* **42**, 1303–1312. [DOI](https://doi.org/10.1038/s41587-023-01953-y)
+- **CheckV** — Nayfach S et al. (2021). CheckV assesses the quality and completeness of metagenome-assembled viral genomes. *Nature Biotechnology* **39**, 578–585. [DOI](https://doi.org/10.1038/s41587-020-00774-7)
+- **vRhyme** — Kieft K et al. (2022). vRhyme enables binning of viral genomes from metagenomes. *Nucleic Acids Research* **50**, e83. [DOI](https://doi.org/10.1093/nar/gkac341)
+- **MMseqs2** — Steinegger M, Söding J (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. *Nature Biotechnology* **35**, 1026–1028. [DOI](https://doi.org/10.1038/nbt.3988)
+
+### 读段比对与丰度
+
+- **Bowtie 2** — Langmead B, Salzberg SL (2012). Fast gapped-read alignment with Bowtie 2. *Nature Methods* **9**, 357–359. [DOI](https://doi.org/10.1038/nmeth.1923)
+- **SAMtools** — Li H et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics* **25**, 2078–2079. [DOI](https://doi.org/10.1093/bioinformatics/btp352)
+- **SAMtools update** — Danecek P et al. (2021). Twelve years of SAMtools and BCFtools. *GigaScience* **10**, giab008. [DOI](https://doi.org/10.1093/gigascience/giab008)
+- **CoverM** — Aroney STN et al. (2025). CoverM: read alignment statistics for metagenomics. *Bioinformatics* **41**, btaf147. [DOI](https://doi.org/10.1093/bioinformatics/btaf147)
+
+### 序列检索与分类
+
+- **DIAMOND** — Buchfink B, Xie C, Huson DH (2015). Fast and sensitive protein alignment using DIAMOND. *Nature Methods* **12**, 59–60. [DOI](https://doi.org/10.1038/nmeth.3176)
+- **DIAMOND v2** — Buchfink B, Reuter K, Drost HG (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods* **18**, 366–368. [DOI](https://doi.org/10.1038/s41592-021-01101-x)
+- **BLAST+** — Camacho C et al. (2009). BLAST+: architecture and applications. *BMC Bioinformatics* **10**, 421. [DOI](https://doi.org/10.1186/1471-2105-10-421)
+- **HMMER3** — Eddy SR (2011). Accelerated Profile HMM Searches. *PLOS Computational Biology* **7**, e1002195. [DOI](https://doi.org/10.1371/journal.pcbi.1002195)
+- **vConTACT2** — Jang HB et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature Biotechnology* **37**, 632–639. [DOI](https://doi.org/10.1038/s41587-019-0100-8)
+- **ClusterONE** — Nepusz T, Yu H, Paccanaro A (2012). Detecting overlapping protein complexes in protein-protein interaction networks. *Nature Methods* **9**, 471–472. [DOI](https://doi.org/10.1038/nmeth.1938)
+
+### 生活方式与宿主预测
+
+- **DeePhage** — Wu S et al. (2021). DeePhage: distinguishing virulent and temperate phage-derived sequences in metavirome data with a deep learning approach. *GigaScience* **10**, giab056. [DOI](https://doi.org/10.1093/gigascience/giab056)
+- **PhaBOX2** — Shang J et al. (2026). PhaBOX2: an enhanced web server for discovering and analyzing viral contigs in metagenomic data. *Nucleic Acids Research* **54**, W169–W176. [DOI](https://doi.org/10.1093/nar/gkag382)
+- **PhaTYP** — Shang J, Tang X, Sun Y (2023). PhaTYP: predicting the lifestyle for bacteriophages using BERT. *Briefings in Bioinformatics* **24**, bbac487. [DOI](https://doi.org/10.1093/bib/bbac487)
+- **CHERRY** — Shang J, Sun Y (2022). CHERRY: a Computational metHod for accuratE pRediction of virus–pRokarYotic interactions using a graph encoder–decoder model. *Briefings in Bioinformatics* **23**, bbac182. [DOI](https://doi.org/10.1093/bib/bbac182)
+- **iPHoP** — Roux S et al. (2023). iPHoP: An integrated machine learning framework to maximize host prediction for metagenome-derived viruses of archaea and bacteria. *PLOS Biology* **21**, e3002083. [DOI](https://doi.org/10.1371/journal.pbio.3002083)
+- **GTDB-Tk** — Chaumeil PA et al. (2020). GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database. *Bioinformatics* **36**, 1925–1927. [DOI](https://doi.org/10.1093/bioinformatics/btz848)
+- **GTDB-Tk v2** — Chaumeil PA et al. (2022). GTDB-Tk v2: memory friendly classification with the genome taxonomy database. *Bioinformatics* **38**, 5315–5316. [DOI](https://doi.org/10.1093/bioinformatics/btac672)
+
+### 群体多样性与功能注释
+
+- **MetaPop** — Gregory AC et al. (2022). MetaPop: a pipeline for macro- and microdiversity analyses and visualization of microbial and viral metagenome-derived populations. *Microbiome* **10**, 49. [DOI](https://doi.org/10.1186/s40168-022-01231-0)
+- **DRAM-v** — Shaffer M et al. (2020). DRAM for distilling microbial metabolism to automate the curation of microbiome function. *Nucleic Acids Research* **48**, 8883–8900. [DOI](https://doi.org/10.1093/nar/gkaa621)
+- **DefenseFinder** — Tesson F et al. (2022). Systematic and quantitative view of the antiviral arsenal of prokaryotes. *Nature Communications* **13**, 2561. [DOI](https://doi.org/10.1038/s41467-022-30269-9)
+- **AntiDefenseFinder** — Tesson F et al. (2025). Exploring the diversity of anti-defense systems across prokaryotes, phages and mobile genetic elements. *Nucleic Acids Research* **53**, gkae1171. [DOI](https://doi.org/10.1093/nar/gkae1171)
+
 ## 引用与许可
+
+建议引用：Chen, C. (2026). *MetaVirome* (version 0.1.0) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
+
 
 引用信息见 [CITATION.cff](CITATION.cff)。原创代码使用 [MIT](LICENSE)，第三方代码与权重见[第三方声明](THIRD_PARTY_NOTICES.md)。
