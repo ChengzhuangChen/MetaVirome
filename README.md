@@ -69,7 +69,7 @@ Start with the files you have. The default workflow takes one assembled FASTA an
 | Output | A writable directory for this run. Use a separate directory for a different assembly or parameter set. |
 | Optional MAGs | An absolute path to a directory of metagenome-assembled genomes from the same dataset. Select the MAG profile before installation. |
 
-The two samples in [examples/reads](examples/reads) use four files named `Demo01_R1.fastq.gz`, `Demo01_R2.fastq.gz`, `Demo02_R1.fastq.gz` and `Demo02_R2.fastq.gz`. The parser also recognizes `_R1_001` / `_R2_001` and `.1` / `.2`. Move unrelated FASTQ files out of the directory to avoid ambiguous pairs.
+The [examples/reads](examples/reads) directory contains five samples, `Demo01` through `Demo05`. Each has one file per mate, for example `Demo01_R1.fastq.gz` and `Demo01_R2.fastq.gz`. The parser also recognizes `_R1_001` / `_R2_001` and `.1` / `.2`. Move unrelated FASTQ files out of the directory to avoid ambiguous pairs.
 
 Use Linux x86_64 with Bash 4+, Git, Conda and access to the required repositories. Check that `flock`, `tee`, `sha256sum`, `awk`, `find`, `tar`, `gzip` and `wget` are available. On a cluster, use an allocated node with network access and storage shared with compute jobs. For a full installation, budget 100–150 GB for software, caches and temporary files plus at least 1 TB for databases. These estimates exclude analysis outputs.
 
@@ -124,7 +124,7 @@ flowchart TD
 
 ## 🚀 Preview and run
 
-🧪 [Try the sample data](examples/README.md) with two paired-end samples and three synthetic contigs (188 KiB total). Use the example to check file pairing and preview a run. The random sequences are not a positive control for virus detection.
+🧪 [Try the sample data](examples/README.md) with five paired-end samples and three synthetic contigs (about 433 KiB total). Use the example to check file pairing and preview a run. The random sequences are not a positive control for virus detection.
 
 Edit the three paths below. They refer to your own data. The example assumes that the core environment is active and both installation paths are exported.
 

@@ -89,11 +89,11 @@ MetaVirome --version
 
 ## 🚀 首次运行
 
-🧪 [试用示例数据](examples/README.md#简体中文)。两个双端测序样本和 3 条模拟 contigs 共约 188 KiB，适合检查文件配对和预览运行计划。随机序列不能作为病毒检出的阳性对照。
+🧪 [试用示例数据](examples/README.md#简体中文)。5 个双端测序样本和 3 条模拟 contigs 共约 433 KiB，适合检查文件配对和预览运行计划。随机序列不能作为病毒检出的阳性对照。
 
 主流程需要一个已组装的 `.fa` 或 `.fasta` 文件，以及一个包含双端 reads 的目录。若只有原始 reads，先阅读[独立质控和组装说明](MetaVirome/qc_assembly/README.md)。若已有 vOTU 代表序列，可直接选择独立模块。
 
-程序只扫描 reads 目录第一层，支持 `.fastq`、`.fq` 和对应的 gzip 压缩文件。每个样本应有唯一的一对非空文件。[examples/reads](examples/reads) 目录中，Demo01 对应 `Demo01_R1.fastq.gz` 和 `Demo01_R2.fastq.gz`，Demo02 对应 `Demo02_R1.fastq.gz` 和 `Demo02_R2.fastq.gz`。程序也支持 `_R1_001` 与 `_R2_001`、`.1` 与 `.2`。
+程序只扫描 reads 目录第一层，支持 `.fastq`、`.fq` 和对应的 gzip 压缩文件。[examples/reads](examples/reads) 目录包含 `Demo01` 至 `Demo05` 共 5 个样本。每个样本应有唯一的一对非空文件，例如 `Demo01_R1.fastq.gz` 和 `Demo01_R2.fastq.gz`。程序也支持 `_R1_001` 与 `_R2_001`、`.1` 与 `.2`。
 
 ```bash
 ASSEMBLY="/path/to/contigs.fasta"
