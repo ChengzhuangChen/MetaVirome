@@ -197,6 +197,12 @@ Most files are Linux cluster exports with version and build constraints. The cor
 
 For a new installation, the environment installer translates embedded Tsinghua mirror URLs to channel names and removes duplicate channels. The resolved definitions are under `.install/*.resolved.yml`. Direct `conda env create` uses the original YAML. The stored YAML digest detects later changes to the file. Validation of an existing environment does not prove that every installed dependency matches an export.
 
+### Older Conda builds
+
+For VIBRANT, DeePhage and MetaPop, the installer tries the original builds first. If Conda or Mamba reports missing packages or a dependency conflict before creating the environment directory, the installer retries once. It allows alternative builds of the same versions for packages with hash-based build strings. It keeps pip requirements and named variants such as MKL and OpenBLAS. Look for `[RETRY]` in the log and inspect `$ENV_ROOT/.install/<name>.compat.yml` for the exact request.
+
+To require the original builds for new installations, set `METAVIROME_STRICT_BUILDS=1` before the install command. Existing environments are never replaced. If a required version is missing from your channels, the retry cannot restore it.
+
 ### Named Conda environments
 
 If you want to use the normal Conda environment directory, replace Steps 1–2 after entering the repository with the example below. Check for naming conflicts in shared directories first. Then continue at Step 3.
@@ -327,7 +333,7 @@ First read the last error in the terminal and the corresponding log in `logs/` u
 | `conda activate` fails in Bash | Load the site's Conda module or source the Conda shell hook from Step 2 in that shell. |
 | `MetaVirome: command not found` | Check `echo "$CONDA_PREFIX"`, `command -v python` and `python -m pip show MetaVirome`. Install the package in the core environment if missing. |
 | Missing core or tool environment | Check that `-c` points one level above `MetaVirome/` and that the profile includes the tool. |
-| Conda cannot resolve a build | Check channel access, the exact package and build, and the resolved YAML. Test changes in an isolated environment. |
+| Conda cannot resolve a build | Check the package version and channel access in the log. See [Older Conda builds](#older-conda-builds) for retry behavior. If a partial directory exists, keep it for diagnosis and test in a clean location. |
 | YAML fingerprint changed | Use a clean environment root or rebuild the affected environment after backing up the old one. |
 | Setup interrupted during download | Check quotas, network and logs. Retry with the same paths. The shared downloader can resume supported `.part` files. Upstream tools have their own retry rules. |
 | Checksum or URL mismatch | Preserve the archive and sidecar for diagnosis. Verify the source, then reacquire the affected file. Never edit checksums to force acceptance. |

@@ -136,6 +136,43 @@ check_core_package() {
     )
 }
 
+create_environment() {
+    local name=$1 prefix=$2 definition=$3 log status
+    local retry="${ENV_ROOT}/.install/${name}.compat.yml"
+    local -a create=("${SOLVER}" env create --prefix "${prefix}" --file)
+    if [[ "${METAVIROME_STRICT_BUILDS:-0}" == 1 || ! "${name}" =~ ^Virome-(DeePhage|VIBRANT|MetaPop)$ ]]; then
+        "${create[@]}" "${definition}"
+        return
+    fi
+
+    # Only diagnose the current attempt, never earlier failures in the install log.
+    log=$(mktemp "${ENV_ROOT}/.install/solve.XXXXXXXX")
+    if "${create[@]}" "${definition}" 2>&1 | tee "${log}"; then
+        rm -f -- "${log}"
+        return 0
+    else
+        status=$?
+    fi
+    if [[ -e "${prefix}" || -L "${prefix}" ]] ||
+       ! grep -Eqi 'PackagesNotFoundError|ResolvePackageNotFound|UnsatisfiableError|Could not solve for environment specs' "${log}"; then
+        rm -f -- "${log}"
+        return "${status}"
+    fi
+    rm -f -- "${log}"
+
+    # Keep exact versions, pip entries and named variants (BLAS, mutexes, ABI).
+    awk '
+        /^  - [A-Za-z0-9_.-]+=[^=[:space:]]+=(py[0-9]*|r[0-9]+)?h[0-9a-f]+_[0-9]+$/ {
+            sub(/=[^=]+$/, "")
+            sub(/=/, "==")
+        }
+        { print }
+    ' "${definition}" > "${retry}"
+    if cmp -s "${definition}" "${retry}"; then return "${status}"; fi
+    echo "[RETRY] ${name}: keeping exact versions, relaxing hashed builds once. See ${retry}"
+    "${create[@]}" "${retry}"
+}
+
 # Validate the separately bootstrapped core as well when called by set_up_env.
 if [[ "${SKIP_CORE}" == 1 ]]; then
     check_environment MetaVirome
@@ -180,7 +217,7 @@ for environment_name in "${REQUESTED_ENVIRONMENTS[@]}"; do
         ' "${yaml_file}" > "${resolved}"
         yaml_file="${resolved}"
     fi
-    "${SOLVER}" env create --prefix "${environment_prefix}" --file "${yaml_file}"
+    create_environment "${environment_name}" "${environment_prefix}" "${yaml_file}"
     check_environment "${environment_name}"
     printf '%s\n' "${current_sha}" > "${fingerprint}"
 done
