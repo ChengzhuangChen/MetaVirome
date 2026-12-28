@@ -9,13 +9,22 @@ English · [简体中文](README.zh-CN.md) · [Installation guide (中文)](docs
 **Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
 School of Engineering, Westlake University
 
-Integrated taxonomy now uses **vConTACT3 3.1.6** with database v230. [YAML](environments/Virome-vConTACT3.yml) · [Setup](docs/INSTALL.md#vcontact3) · [Upgrade notes](CHANGELOG.md)
-
 MetaVirome is a modular command-line workflow for viral metagenomics on Linux x86_64. It accepts assembled contigs and paired-end reads. It builds a catalog of viral operational taxonomic units (vOTUs) and reports quality, abundance, taxonomy, diversity and predicted functions. Each of the 11 modules can also run separately.
 
 **Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Review storage requirements before installing.
 
-[Instruction](#instruction) · [Installation](#installation) · [First run](#4-preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
+[Release notes](#release-notes) · [Instruction](#instruction) · [Installation](#installation) · [First run](#4-preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
+
+## Release notes
+
+| Version | Date | Changes |
+|---|---|---|
+| **v0.1.1** | 28 Dec 2026 | Integrated taxonomy now uses **vConTACT3 3.1.6** with the [v230 reference database](https://doi.org/10.5281/zenodo.15598380). MetaVirome retains the original `final_assignments.csv` and uses only unambiguous, named predictions for input vOTUs. |
+| **v0.1.0** | 25 Dec 2026 | Initial development preview with the main workflow, standalone modules, Conda environments and setup guides in English and Chinese. |
+
+**Upgrading to v0.1.1?** Install the [vConTACT3 environment](environments/Virome-vConTACT3.yml) and [reference database](docs/INSTALL.md#vcontact3). Use a new taxonomy output directory because the checkpoint format has changed.
+
+[Full changelog](CHANGELOG.md)
 
 ## Workflow
 

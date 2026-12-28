@@ -9,12 +9,20 @@
 **Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
 School of Engineering, Westlake University
 
-整合分类已采用 **vConTACT3 3.1.6** 和 v230 数据库。[环境文件](environments/Virome-vConTACT3.yml) · [安装说明](docs/INSTALL.md#vcontact3) · [升级说明](CHANGELOG.md)
-
-
 MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，目前处于框架开发阶段。
 
-[安装](#安装) · [首次运行](#首次运行) · [参数与检查](#参数与检查) · [结果速查](#结果速查) · [常见问题](#常见问题) · [命令与功能](#命令与功能) · [致谢](#致谢)
+[更新说明](#更新说明) · [安装](#安装) · [首次运行](#首次运行) · [参数与检查](#参数与检查) · [结果速查](#结果速查) · [常见问题](#常见问题) · [命令与功能](#命令与功能) · [致谢](#致谢)
+
+## 更新说明
+
+| 版本 | 日期 | 更新内容 |
+|---|---|---|
+| **v0.1.1** | 2026-12-28 | 整合分类升级至 **vConTACT3 3.1.6**，使用 [v230 参考数据库](https://doi.org/10.5281/zenodo.15598380)。保留原始 `final_assignments.csv`，仅采用输入 vOTU 中具有明确分类名称且无歧义的预测结果。 |
+| **v0.1.0** | 2026-12-25 | 初始开发阶段，提供主流程、独立分析模块、Conda 环境和中英文安装指南。 |
+
+**升级至 v0.1.1** 时，请安装 [vConTACT3 环境](environments/Virome-vConTACT3.yml)和[参考数据库](docs/INSTALL.md#vcontact3)。由于断点文件格式已更改，请使用新的分类输出目录。
+
+[完整更新日志](CHANGELOG.md)
 
 ## 分析流程
 
