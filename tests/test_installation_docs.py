@@ -25,7 +25,7 @@ RETIRED_GUIDES = (
 
 
 def heading_anchors(content):
-    """Approximate GitHub heading IDs, excluding headings inside code fences."""
+    """Collect explicit anchors and GitHub heading IDs outside code fences."""
     anchors = set()
     counts = {}
     in_fence = False
@@ -33,8 +33,11 @@ def heading_anchors(content):
         if line.startswith("```"):
             in_fence = not in_fence
             continue
+        if in_fence:
+            continue
+        anchors.update(re.findall(r'<a name="([^"]+)"></a>', line))
         match = re.match(r"^#{1,6} (.+?)\s*#*\s*$", line)
-        if in_fence or not match:
+        if not match:
             continue
         title = match.group(1).lower().replace("`", "")
         slug = "".join(

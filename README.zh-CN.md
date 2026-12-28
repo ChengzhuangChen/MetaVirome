@@ -26,12 +26,14 @@ MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流�
 | [快速安装](#安装) | [工作流程图](#分析流程) | [更新说明](#更新说明) |
 | [完整安装指南](docs/INSTALL.zh-CN.md) | [命令与功能](#命令与功能) | [常见问题](#常见问题) |
 | [首次运行](#首次运行) | [参数与检查](#参数与检查) | [引用与许可](#引用与许可) |
-| [独立模块示例](#独立模块示例) | [结果速查](#结果速查) | [致谢](#致谢) · [反馈问题](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose) |
+| [独立模块示例](#独立模块示例) | [结果速查](#结果速查) | [致谢](#致谢) · [联系作者](#联系作者) · [项目信息](#项目信息) |
 
 > [!NOTE]
 > **开发预览版。** 全新 Linux 部署和端到端分析仍待验证。安装前请先核对[存储空间需求](docs/INSTALL.zh-CN.md#空间和时间估算)。
 
-## 更新说明
+<a name="更新说明"></a>
+
+## 🏷️ 更新说明
 
 | 版本 | 日期 | 更新内容 |
 |---|---|---|
@@ -40,7 +42,9 @@ MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流�
 
 [完整更新日志](CHANGELOG.md)
 
-## 分析流程
+<a name="分析流程"></a>
+
+## 🧬 分析流程
 
 ![MetaVirome workflow](docs/assets/metavirome-workflow.svg)
 
@@ -50,11 +54,16 @@ MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流�
 [可编辑 SVG](docs/assets/metavirome-workflow.svg) ·
 [图形文件说明](docs/VISUALS.md)
 
-## 安装
+<a name="安装"></a>
+
+## 📦 安装
+
+[![中文安装指南](https://img.shields.io/badge/INSTALL.zh--CN.md-147D77)](docs/INSTALL.zh-CN.md)
+[![英文安装指南](https://img.shields.io/badge/INSTALL.md-42668B)](docs/INSTALL.md)
 
 先选择功能范围。默认主流程使用已组装的 contigs 和双端 reads，共 15 个环境。需要额外的 MAG 支持时，安装时加 `--with-mags`。需要独立质控组装或全部可选方法时，安装时加 `--profile all`，共 19 个环境。完整安装建议预留 100–150 GB 软件空间和至少 1 TB 数据库空间，实际用量待 Linux 实测。
 
-[English installation guide](docs/INSTALL.md) · [完整中文安装说明](docs/INSTALL.zh-CN.md) · [空间和时间估算](docs/INSTALL.zh-CN.md#空间和时间估算) · [故障恢复](docs/INSTALL.zh-CN.md#故障恢复)
+[空间和时间估算](docs/INSTALL.zh-CN.md#空间和时间估算) · [故障恢复](docs/INSTALL.zh-CN.md#故障恢复)
 
 **单目录快速安装**适合软件和数据库共用一个父目录的用户。请先加载 Conda，把示例路径改为可写的绝对路径。默认主流程包含约 299 GB 的 iPHoP 下载，安装前请先核对磁盘配额。如需全部可选功能，在安装命令末尾加 `--profile all`。
 
@@ -76,7 +85,9 @@ MetaVirome --version
 
 **分盘安装或需要先预览下载清单**时，请改用[分步安装指南](docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)。两种安装方式任选一种。
 
-## 首次运行
+<a name="首次运行"></a>
+
+## 🚀 首次运行
 
 主流程需要一个已组装的 `.fa` 或 `.fasta` 文件，以及一个包含双端 reads 的目录。若只有原始 reads，先阅读[独立质控和组装说明](MetaVirome/qc_assembly/README.md)。若已有 vOTU 代表序列，可直接选择独立模块。
 
@@ -107,7 +118,9 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 
 去掉 `--dry-run` 后才会执行。程序会在新目录下自动创建 `05_votu_mapping/`。
 
-## 参数与检查
+<a name="参数与检查"></a>
+
+## 🎛️ 参数与检查
 
 | 参数或命令 | 用途 |
 |---|---|
@@ -121,7 +134,9 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 | `--plan-only`、`--check-only` | 主命令前者写计划，后者核查资源且不写运行记录。两者均不能替代真实样本测试 |
 | `set_up_env --check-only`、`download --check-only` | 分别检查工具环境和数据库。已安装完整范围时两条命令都加 `--profile all` |
 
-## 结果速查
+<a name="结果速查"></a>
+
+## 📊 结果速查
 
 先打开结果根目录的 `MetaVirome_execution.json`，检查 `status` 和 `completed_modules`。目录编号不代表执行顺序。
 
@@ -138,14 +153,18 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 
 聚类前的 CheckV 过滤会排除 `Not-determined`，聚类后则重新评估代表序列质量。分箱前的比对使用病毒 contig，最终丰度和多样性分析使用 vOTU 代表序列。两批 BAM 的参考序列不同，不能直接混用。
 
-## 常见问题
+<a name="常见问题"></a>
+
+## 🔧 常见问题
 
 - **找不到命令**。检查核心环境是否已激活，并用 `command -v MetaVirome` 核对实际路径。
 - **安装中断**。保留日志和下载缓存，查看首个报错，修正原因后按原安装范围重试。
 - **已有执行记录**。同一配置下使用 `--resume`。更换输入或参数时使用新目录。`--force` 会清理受管理的结果。
 - **没有下游表格**。若状态为 `completed-no-viruses`，查看 `stop_stage`、`reason` 和 `skipped_modules`。若状态为 `failed`，先检查 `error` 和模块日志，不能据此认定没有病毒。
 
-## 命令与功能
+<a name="命令与功能"></a>
+
+## 💻 命令与功能
 
 📖 [各模块详细使用说明](MetaVirome/README.md)
 
@@ -210,9 +229,14 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 - [vOTU AMG 模块](MetaVirome/votus_amg/README.md)
 - [vOTU 抗防御系统模块](MetaVirome/votus_anti_defense/README.md)
 
-## 致谢
+<a name="致谢"></a>
+
+## 🤝 致谢
 
 感谢 MetaVirome 所调用的软件开发者和数据库维护者。
+
+[![软件原始论文](https://img.shields.io/badge/Software_papers-147D77)](#读段质控与组装)
+[![数据库来源](https://img.shields.io/badge/Reference_databases-42668B)](docs/INSTALL.zh-CN.md#官方来源与引用)
 
 以下列出主要软件、可选模块及其底层方法的论文。请按实际使用的工具和版本引用，并记录数据库版本与下载日期。使用 PhaBOX2 时，请同时引用所用模块的论文，生活方式预测对应 PhaTYP，宿主预测对应 CHERRY。
 
@@ -264,10 +288,32 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 - **DefenseFinder** — Tesson F et al. (2022). Systematic and quantitative view of the antiviral arsenal of prokaryotes. *Nature Communications* **13**, 2561. [DOI](https://doi.org/10.1038/s41467-022-30269-9)
 - **AntiDefenseFinder** — Tesson F et al. (2025). Exploring the diversity of anti-defense systems across prokaryotes, phages and mobile genetic elements. *Nucleic Acids Research* **53**, gkae1171. [DOI](https://doi.org/10.1093/nar/gkae1171)
 
-## 引用与许可
+<a name="引用与许可"></a>
 
-建议引用：Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
+## 📑 引用与许可
 
-引用信息见 [CITATION.cff](CITATION.cff)。原创代码使用 [MIT](LICENSE)，第三方代码与权重见[第三方声明](THIRD_PARTY_NOTICES.md)。
+> Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
+
+[![引用文件](https://img.shields.io/badge/CITATION.cff-696390)](CITATION.cff)
+
+原创代码使用 [MIT](LICENSE)，第三方代码与权重见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+<a name="联系作者"></a>
+
+## 📬 联系作者
+
+**Chengzhuang Chen** · 西湖大学工学院 · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)
+
+[![提交 GitHub 问题](https://img.shields.io/badge/Open_a_GitHub_issue-42668B)](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose)
+
+反馈安装问题或异常结果时，请附上软件版本、操作系统、安装方案、脱敏后的命令和首条报错。请勿上传私有样本或登录凭据。
+
+<a name="项目信息"></a>
+
+## 📋 项目信息
+
+[![更新日志](https://img.shields.io/badge/Changelog-147D77)](CHANGELOG.md)
+[![贡献指南](https://img.shields.io/badge/Contributing-42668B)](CONTRIBUTING.md)
+[![MIT 许可](https://img.shields.io/badge/MIT_license-696390)](LICENSE)
 
 <p align="right"><a href="#metavirome">↑ 返回顶部</a></p>

@@ -26,12 +26,14 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 | [Before you install](#instruction) | [Workflow diagram](#workflow) | [Release notes](#release-notes) |
 | [Quick installation](#installation) | [Commands and modules](#command-reference) | [Troubleshooting](#troubleshooting) |
 | [Installation guide](docs/INSTALL.md) | [Parameters](#parameters) | [Citation](#citation) · [Acknowledgement](#acknowledgement) |
-| [First run](#preview-and-run) | [Output files](#output-guide) | [Contact](#contact) · [License](#project-information) |
+| [First run](#preview-and-run) | [Output files](#output-guide) | [Contact](#contact) · [Project information](#project-information) |
 
 > [!NOTE]
 > **Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Check [storage requirements](docs/INSTALL.md#storage-and-time) before installing.
 
-## Release notes
+<a name="release-notes"></a>
+
+## 🏷️ Release notes
 
 | Version | Date | Changes |
 |---|---|---|
@@ -40,13 +42,21 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 [Full changelog](CHANGELOG.md)
 
-## Workflow
+<a name="workflow"></a>
+
+## 🧬 Workflow
 
 ![MetaVirome workflow](docs/assets/metavirome-workflow.svg)
 
 🖼️ [High-resolution PNG](docs/assets/metavirome-workflow.png) · [Editable SVG](docs/assets/metavirome-workflow.svg) · [Output layout](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
 
-## Instruction
+<a name="instruction"></a>
+
+## 🧭 Instruction
+
+[![Input files](https://img.shields.io/badge/Input_files-147D77)](#before-you-install)
+[![Installation profiles](https://img.shields.io/badge/Installation_profiles-42668B)](#choose-an-installation-profile)
+[![First run](https://img.shields.io/badge/First_run-696390)](#preview-and-run)
 
 ### Before you install
 
@@ -73,7 +83,9 @@ Use Linux x86_64 with Bash 4+, Git, Conda and access to the required repositorie
 
 The installation profile controls available resources. It does not change which steps run. For a complete installation, select `--profile all` for setup and verification.
 
-## Installation
+<a name="installation"></a>
+
+## 📦 Installation
 
 [Full installation guide](docs/INSTALL.md) · [简体中文安装说明](docs/INSTALL.zh-CN.md) · [Storage estimates](docs/INSTALL.md#storage-and-time) · [Recovery](docs/INSTALL.md#recovery)
 
@@ -108,7 +120,9 @@ flowchart TD
     F --> G
 ```
 
-## Preview and run
+<a name="preview-and-run"></a>
+
+## 🚀 Preview and run
 
 Edit the three paths below. They refer to your own data. The example assumes that the core environment is active and both installation paths are exported.
 
@@ -140,7 +154,9 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 
 Remove `--dry-run` to execute the module. MetaVirome adds `05_votu_mapping/` to the output root. If you supply a directory already named `05_votu_mapping`, the module uses it directly.
 
-## Parameters
+<a name="parameters"></a>
+
+## 🎛️ Parameters
 
 | Main command option | Default | Meaning |
 |---|---|---|
@@ -172,7 +188,9 @@ Remove `--dry-run` to execute the module. MetaVirome adds `05_votu_mapping/` to 
 
 If preflight fails before execution, correct the reported paths and retry. After execution starts, inspect `MetaVirome_execution.json`. Use `--resume` with the same configuration or select a new output directory. A successful run with no retained viruses records `completed-no-viruses`.
 
-## Command reference
+<a name="command-reference"></a>
+
+## 💻 Command reference
 
 📖 [Module reference (中文)](MetaVirome/README.md)
 
@@ -197,7 +215,9 @@ MetaVirome run --help
 
 Aliases include `setup-env` for `set_up_env`, `qc-assembly` for `qc_assembly`, and `votus-amg` for `votus-AMG`. Use `--help` after any command for its options.
 
-## Output guide
+<a name="output-guide"></a>
+
+## 📊 Output guide
 
 Start with `MetaVirome_execution.json` in the output root. Check `status` and `completed_modules` before opening downstream tables. The files below are relative to `$OUT` and reflect a default run that retained viruses.
 
@@ -220,7 +240,9 @@ Start with `MetaVirome_execution.json` in the output root. Check `status` and `c
 
 **Two mapping steps.** Contig mapping provides coverage for binning. The BAM files under `05_votu_mapping/bam/` use the final vOTU catalog and support diversity analysis. These files have different reference sequences. See [output layout and empty results](docs/OUTPUTS_AND_EMPTY_RESULTS.md).
 
-## Troubleshooting
+<a name="troubleshooting"></a>
+
+## 🔧 Troubleshooting
 
 | What you see | What to check |
 |---|---|
@@ -232,15 +254,24 @@ Start with `MetaVirome_execution.json` in the output root. Check `status` and `c
 | `completed-no-viruses` | The workflow completed with no retained sequences. Inspect `stop_stage`, `reason` and `skipped_modules`. Missing downstream tables are expected in this case. |
 | `failed` | Inspect `error` and the module logs before retrying. A failed module does not establish a biological absence. |
 
-## Citation
+<a name="citation"></a>
 
-Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
+## 📑 Citation
 
-For a reproducible methods section, record the Git commit, profile, software versions, database releases and any changes to defaults. A machine-readable citation is available in [CITATION.cff](CITATION.cff).
+> Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
 
-## Acknowledgement
+[![CITATION.cff](https://img.shields.io/badge/CITATION.cff-696390)](CITATION.cff)
+
+For a reproducible methods section, record the Git commit, profile, software versions, database releases and any changes to defaults.
+
+<a name="acknowledgement"></a>
+
+## 🤝 Acknowledgement
 
 We thank the developers and maintainers of the software and reference resources below.
+
+[![Software papers](https://img.shields.io/badge/Software_papers-147D77)](#read-processing-and-assembly)
+[![Reference databases](https://img.shields.io/badge/Reference_databases-42668B)](#reference-databases)
 
 Please cite the tools and versions used in your analysis and report the database releases. The references below cover core tools, optional modules and underlying methods. For PhaBOX2, also cite PhaTYP for lifestyle prediction or CHERRY for host prediction, as applicable.
 
@@ -296,15 +327,23 @@ Please cite the tools and versions used in your analysis and report the database
 
 We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#sources-and-citation) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Contact
+<a name="contact"></a>
 
-For installation problems or unexpected outputs, [open an issue](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose). Include the version, operating system, profile, redacted command and first error message. Do not attach private samples or credentials.
+## 📬 Contact
 
 **Chengzhuang Chen** · School of Engineering, Westlake University · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)
 
-## Project information
+[![Open a GitHub issue](https://img.shields.io/badge/Open_a_GitHub_issue-42668B)](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose)
 
-[Changelog](CHANGELOG.md) · [Report an issue or contribute](CONTRIBUTING.md) · [Citation](CITATION.cff)
+For installation problems or unexpected outputs, include the version, operating system, profile, redacted command and first error message. Do not attach private samples or credentials.
+
+<a name="project-information"></a>
+
+## 📋 Project information
+
+[![Changelog](https://img.shields.io/badge/Changelog-147D77)](CHANGELOG.md)
+[![Contributing](https://img.shields.io/badge/Contributing-42668B)](CONTRIBUTING.md)
+[![MIT license](https://img.shields.io/badge/MIT_license-696390)](LICENSE)
 
 Original MetaVirome code is released under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for separate terms covering upstream code and assets.
 
