@@ -1,0 +1,12 @@
+# Python dependencies for the host-prediction module.
+# Install external command-line tools separately in the phabox2 environment.
+
+# Runtime libraries pinned to the official PhaBOX2 primitive installation.
+numpy==1.26.4
+pandas==2.2.3
+networkx==3.4.2
+biopython==1.84
+tqdm==4.66.5
+scipy==1.14.1
+joblib==1.5.1
+scikit-learn==1.3.2

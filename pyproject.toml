@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "MetaVirome"
+version = "0.1.0"
+description = "Modular command-line workflows for viral metagenomics"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Chengzhuang Chen", email = "chengzhuangchen@gmail.com"},
+]
+dependencies = [
+    "click>=8.0",
+    "pandas>=1.3",
+    "numpy>=1.21",
+    "biopython>=1.79",
+    "joblib>=1.1",
+    "scikit-learn>=1.0",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: POSIX :: Linux",
+]
+
+[project.urls]
+Repository = "https://github.com/ChengzhuangChen/MetaVirome"
+Issues = "https://github.com/ChengzhuangChen/MetaVirome/issues"
+
+[project.scripts]
+MetaVirome = "MetaVirome.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "pytest-cov",
+]
+
+[tool.setuptools]
+license-files = ["LICENSE", "LICENSE-*.txt", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["MetaVirome*"]
+
+[tool.setuptools.data-files]
+"share/MetaVirome/databases" = ["databases/*.py", "databases/*.sh", "databases/tax_sources.json"]
+"share/MetaVirome/environments" = ["environments/*.py", "environments/*.sh", "environments/*.yml"]
+
+[tool.setuptools.package-data]
+"MetaVirome.lifestyle_prediction" = [
+    "DEEPPHAGE_NOTICE.md",
+    "deephage_models/README.md",
+    "deephage_models/SHA256SUMS",
+    "deephage_models/*.h5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

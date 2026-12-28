@@ -1,0 +1,72 @@
+"""Offline public CLI checks with placeholders and no analysis tools."""
+import json
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+
+from click.testing import CliRunner
+from MetaVirome.cli import cli
+from MetaVirome.commands import mainrun
+
+
+class ReleaseCLI(TestCase):
+    def setUp(self):
+        self.runner = CliRunner()
+        sandbox = self.runner.isolated_filesystem()
+        sandbox.__enter__()
+        self.addCleanup(sandbox.__exit__, None, None, None)
+        for d in ("reads", "env", "db", "other"):
+            Path(d).mkdir()
+        for f in ("sample.fa", "reads/a_R1.fastq", "reads/a_R2.fastq"):
+            Path(f).write_text("placeholder")
+        self.args = ["main-run", "-i", "sample.fa", "-r", "reads", "-o", "out"]
+        self.env = {"METAVIROME_CONDA_ENV_DIR": "env", "METAVIROME_DB_DIR": "db"}
+        self.plan = Path("out/MetaVirome_plan.json")
+        self.record = Path("out/MetaVirome_execution.json")
+
+    def call(self, *options):
+        return self.runner.invoke(cli, self.args + list(options), env=self.env)
+
+    def test_aliases_and_environment_precedence(self):
+        for args in (["setup-env"], ["run", "qc-assembly"], ["run", "votus-amg"]):
+            r = self.runner.invoke(cli, args + ["--help"])
+            self.assertEqual(r.exit_code, 0, r.output)
+        r = self.call("--dry-run", "--db-dir", "other")
+        self.assertEqual(r.exit_code, 0, r.output)
+        self.assertIn("not validated", r.output)
+        self.assertEqual(json.loads(self.plan.read_text())["metadata"]["database_root"],
+                         str(Path("other").resolve()))
+        self.assertFalse(self.record.exists())
+        for command in cli.commands["run"].commands.values():
+            for option in command.params:
+                if option.name in ("db_dir", "conda_env_dir"):
+                    self.assertEqual(option.envvar, "METAVIROME_" + option.name.upper())
+                    self.assertIn("--" + option.name.replace("_", "-"), option.opts)
+
+    def test_preflight_does_not_create_results_or_prevent_retry(self):
+        with patch.object(mainrun, "_preflight_ready_modules",
+                          side_effect=[FileNotFoundError("missing resource"), None, None]), \
+             patch.object(mainrun, "run_ready_main_workflow", return_value=[]) as run:
+            self.assertEqual(self.call().exit_code, 1)
+            self.assertFalse(Path("out").exists())
+            self.assertEqual(self.call("--check-only").exit_code, 0)
+            self.assertFalse(Path("out").exists())
+            run.assert_not_called()
+            self.assertEqual(self.call().exit_code, 0)
+            run.assert_called_once()
+            self.assertEqual(len(json.loads(self.record.read_text())["enabled_modules"]), 10)
+
+    def test_disabled_host_and_existing_record_preservation(self):
+        with patch.object(mainrun, "_preflight_ready_modules"), \
+             patch.object(mainrun, "run_ready_main_workflow", side_effect=RuntimeError("stop")):
+            self.assertEqual(self.call("--no-host-predictions").exit_code, 1)
+        before = (self.plan.read_bytes(), self.record.read_bytes())
+        state = json.loads(before[1])
+        self.assertIn("without-host", state["scope"])
+        self.assertEqual(len(state["enabled_modules"]), 9)
+        self.assertNotIn("votus-host-prediction", state["enabled_modules"])
+        self.assertEqual(state["pending_modules"], state["enabled_modules"])
+        self.assertEqual(self.call().exit_code, 2)
+        self.assertEqual(self.call("--check-only", "--force").exit_code, 2)
+        self.assertEqual(self.call("--force").exit_code, 1)
+        self.assertEqual(before, (self.plan.read_bytes(), self.record.read_bytes()))

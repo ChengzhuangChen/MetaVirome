@@ -1,0 +1,140 @@
+"""Keep the unified installation manual complete, consistent and navigable."""
+
+from pathlib import Path
+import re
+import unicodedata
+import unittest
+from urllib.parse import unquote
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GUIDES = (
+    "README.md",
+    "README.zh-CN.md",
+    "docs/INSTALL.md",
+    "databases/README.md",
+    "environments/README.md",
+    "MetaVirome/README.md",
+)
+RETIRED_GUIDES = (
+    "docs/INSTALL_ADVANCED.md",
+    "databases/ADVANCED.md",
+    "databases/TAX_DB_BUILD.md",
+)
+
+
+def heading_anchors(content):
+    """Approximate GitHub heading IDs, excluding headings inside code fences."""
+    anchors = set()
+    counts = {}
+    in_fence = False
+    for line in content.splitlines():
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        match = re.match(r"^#{1,6} (.+?)\s*#*\s*$", line)
+        if in_fence or not match:
+            continue
+        title = match.group(1).lower().replace("`", "")
+        slug = "".join(
+            char for char in title
+            if char in "-_" or char.isspace()
+            or unicodedata.category(char)[0] in "LMN"
+        ).replace(" ", "-")
+        count = counts.get(slug, 0)
+        counts[slug] = count + 1
+        anchors.add(f"{slug}-{count}" if count else slug)
+    return anchors
+
+
+class InstallationDocumentationTests(unittest.TestCase):
+    def test_tax_database_guide_uses_download_sources_not_archive_import_steps(self):
+        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        self.assertNotIn("### 可选：导入已有冻结数据库", content)
+        self.assertNotIn("如果已有可用的 Tax_db", content)
+        self.assertNotIn("export METAVIROME_TAX_DB_ARCHIVE=", content)
+        self.assertIn("[下载来源配置](../databases/tax_sources.json)", content)
+        self.assertIn("无需提前准备已有 Tax_db 或手动打包导入", content)
+
+    def test_installation_guide_uses_current_project_environment_files(self):
+        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        self.assertNotIn("viwrap", content.lower())
+        self.assertIn("### 随项目提供的环境文件", content)
+        for path in (ROOT / "environments").glob("*.yml"):
+            self.assertIn(f"../environments/{path.name}", content)
+
+    def test_all_local_document_links_and_anchors_resolve(self):
+        for name in GUIDES:
+            path = ROOT / name
+            content = path.read_text(encoding="utf-8")
+            self.assertEqual(content.count("```") % 2, 0, name)
+            for target in re.findall(r"\]\(([^)]+)\)", content):
+                if "://" in target or target.startswith("mailto:"):
+                    continue
+                relative, _, fragment = unquote(target).partition("#")
+                linked = path.parent / relative if relative else path
+                self.assertTrue(linked.exists(), f"{name}: broken link {target}")
+                if fragment and linked.suffix == ".md":
+                    self.assertIn(
+                        fragment,
+                        heading_anchors(linked.read_text(encoding="utf-8")),
+                        f"{name}: broken heading {target}",
+                    )
+
+    def test_recommended_path_defines_independent_installation_roots(self):
+        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        self.assertIn('ENV_ROOT="/path/to/MetaVirome_conda_environments"', content)
+        self.assertIn('DB_ROOT="/path/to/MetaVirome_db"', content)
+        self.assertIn("同一磁盘", content)
+        self.assertIn('MetaVirome set_up_env --conda_env_dir "$ENV_ROOT"', content)
+        self.assertIn('MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT"', content)
+        self.assertIn("DATABASE_INSTALL_STATUS=VALIDATED", content)
+        self.assertIn("19 个环境", content)
+        for forbidden_path in ("/fastdisk", "/largedisk"):
+            self.assertNotIn(forbidden_path, content)
+
+    def test_workflow_diagram_shows_separate_paths_and_recovery(self):
+        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        self.assertIn("```mermaid", content)
+        self.assertIn("flowchart TD", content)
+        self.assertIn("ENV_ROOT：", content)
+        self.assertIn("DB_ROOT：", content)
+        self.assertIn("D --> G", content)
+        self.assertIn("F --> G", content)
+        self.assertIn("K --> G", content)
+        self.assertIn("文字版", content)
+        self.assertIn("```mermaid", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_single_manual_retains_installation_and_recovery_details(self):
+        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        for detail in (
+            "## Step 1：", "## Step 2：", "## Step 3：", "## Step 4：",
+            "## 全部环境及版本约束", "## 空间和时间估算", "## 故障恢复",
+            "## Slurm 数据库准备示例", "## 分批准备与本地输入",
+            "## 维护者：参考数据的构建、迁移与发布",
+            "--profile main-run", "--with-mags", "--check-only", "--plan",
+            "DRAM_INCLUDE_UNIREF", "METAVIROME_PHABOX_DB_ARCHIVE",
+            "VOG_marker_table.txt", "Tax_db_manifest.json",
+            "miniforge__gtdbtk-2.7.2.yml", "Virome-host_prediction",
+        ):
+            self.assertIn(detail, content)
+        for name in RETIRED_GUIDES:
+            self.assertFalse((ROOT / name).exists(), name)
+        for name in GUIDES:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            for retired in RETIRED_GUIDES:
+                self.assertNotIn(Path(retired).name, text, name)
+
+    def test_directory_readmes_point_to_the_single_manual(self):
+        for name in ("databases/README.md", "environments/README.md"):
+            content = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("../docs/INSTALL.md", content)
+            self.assertNotIn("```bash", content)
+        content = (ROOT / "databases/README.md").read_text(encoding="utf-8")
+        self.assertIn("空间和时间估算", content)
+        self.assertNotIn("--tax-archive", content)
+        self.assertNotIn("export METAVIROME_TAX", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
