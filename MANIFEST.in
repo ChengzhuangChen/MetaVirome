@@ -1,5 +1,6 @@
 include README.zh-CN.md CHANGELOG.md CONTRIBUTING.md CITATION.cff install.sh run_meta.py
 recursive-include docs *.md *.svg *.png
+recursive-include examples README.md *.fasta *.fastq.gz
 recursive-include MetaVirome *.md
 include environments/README.md databases/README.md
 recursive-include tests *.py

@@ -6,3 +6,5 @@
 *.yaml text eol=lf
 *.md text eol=lf
 *.h5 binary
+examples/*.fasta text eol=lf
+examples/reads/*.fastq.gz binary

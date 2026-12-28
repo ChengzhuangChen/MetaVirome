@@ -124,6 +124,8 @@ flowchart TD
 
 ## 🚀 Preview and run
 
+🧪 [Try the sample data](examples/README.md) with two paired-end samples and three synthetic contigs (188 KiB total). Use the example to check file pairing and preview a run. The random sequences are not a positive control for virus detection.
+
 Edit the three paths below. They refer to your own data. The example assumes that the core environment is active and both installation paths are exported.
 
 ```bash
