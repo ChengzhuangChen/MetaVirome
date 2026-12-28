@@ -159,6 +159,8 @@ export METAVIROME_DB_DIR="$DB_ROOT"
 
 ## Step 2：安装核心环境
 
+新版核心环境 YAML 已包含打包所需的 setuptools 77.0.3 或更高版本。复用旧核心环境时，先激活该环境，用 `python -m pip show setuptools` 查看版本。若版本偏低，在该核心环境中运行 `conda install "setuptools>=77.0.3"` 后再安装 MetaVirome。其他工具环境无需调整。
+
 MetaVirome 依赖多种生物信息学软件，不同工具的 Python 和软件版本要求不同，因此推荐
 独立 Conda 环境，避免把全部依赖装入系统 Python、`base` 或同一个分析环境。
 服务器需先安装或加载 Conda，可使用 [Miniforge](https://github.com/conda-forge/miniforge)

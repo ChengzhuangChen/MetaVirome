@@ -35,7 +35,7 @@ if [[ -n $ERROR ]]; then echo "$ERROR" >&2; exit 17; fi
         monkeypatch.setenv("MODE", mode)
         monkeypatch.setenv("METAVIROME_STRICT_BUILDS", "1" if mode == "strict" else "0")
         result = subprocess.run(
-            ["bash", str(ENV / "install_environments.sh"), str(tmp_path), name],
+            ["bash", str(ENV / "install_environments.sh"), str(tmp_path), "--skip-existing", name],
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15,
         )
         return result, trace.read_text().splitlines()
@@ -95,3 +95,32 @@ def test_original_builds_succeed(install):
     result, calls = install("Virome-MetaPop")
     assert result.returncode == 0, result.stdout
     assert calls == ["env", "run"]
+
+
+@pytest.mark.parametrize("version,changed,expected", [
+    ("77.0.3", False, 0), ("76.1.0", False, 1), ("84.0.0", True, 1),
+])
+def test_previous_core_build_requirement(install, tmp_path, version, changed, expected):
+    core = tmp_path / "MetaVirome/bin"
+    core.mkdir(parents=True)
+    for name in ("python", "MetaVirome"):
+        executable = core / name
+        executable.write_text(f"#!/bin/sh\necho {version}\n")
+        executable.chmod(0o755)
+    previous = (ENV / "MetaVirome.yml").read_bytes().replace(b"setuptools>=77.0.3", b"setuptools>=64")
+    if changed:
+        previous = previous.replace(b"python=3.10", b"python=3.9")
+    state = tmp_path / ".install"
+    state.mkdir()
+    fingerprint = state / "MetaVirome.yaml.sha256"
+    fingerprint.write_text(sha256(previous).hexdigest())
+    # Failed checks must stop before invoking the solver.
+    (tmp_path / "calls").touch()
+    result, calls = install("MetaVirome")
+    assert result.returncode == expected, result.stdout
+    assert fingerprint.read_text() == sha256(previous).hexdigest()
+    if expected:
+        assert not calls
+        assert ("YAML changed" if changed else "too old") in result.stdout
+    else:
+        assert calls and set(calls) == {"run"}

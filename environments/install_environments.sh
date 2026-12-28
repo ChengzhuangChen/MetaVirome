@@ -190,8 +190,21 @@ for environment_name in "${REQUESTED_ENVIRONMENTS[@]}"; do
     current_sha=$(sha256sum "${yaml_file}" | awk '{print $1}')
     if [[ "${CHECK_ONLY}" == 1 || -e "${environment_prefix}" ]]; then
         if [[ -f "${fingerprint}" && "$(< "${fingerprint}")" != "${current_sha}" ]]; then
-            echo "YAML changed since installation: ${environment_name}; use a new environment root or rebuild explicitly." >&2
-            exit 1
+            # Accept only the previous core definition with the older build requirement.
+            if [[ "${environment_name}" != MetaVirome ||
+                  "$(< "${fingerprint}")" != "$(sed 's/^  - setuptools>=77\.0\.3$/  - setuptools>=64/' "${yaml_file}" | sha256sum | awk '{print $1}')" ]]; then
+                echo "YAML changed since installation: ${environment_name}; use a new environment root or rebuild explicitly." >&2
+                exit 1
+            fi
+            echo "Found the previous core definition with setuptools>=64."
+        fi
+        if [[ "${environment_name}" == MetaVirome && "${CHECK_ONLY}" != 1 ]]; then
+            # The local build uses --no-build-isolation. Fail before setting up other tools.
+            installed=$("${environment_prefix}/bin/python" -I -c 'from importlib.metadata import version; print(version("setuptools"))')
+            if ! printf '%s\n' 77.0.3 "${installed}" | sort -V -C; then
+                echo "Core setuptools ${installed} is too old. Activate ${environment_prefix} and run: conda install 'setuptools>=77.0.3'" >&2
+                exit 1
+            fi
         fi
         check_environment "${environment_name}"
         if [[ "${CHECK_ONLY}" != 1 && ! -f "${fingerprint}" ]]; then

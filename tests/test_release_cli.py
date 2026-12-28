@@ -1,6 +1,9 @@
 """Offline public CLI checks with placeholders and no analysis tools."""
 import json
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -26,6 +29,27 @@ class ReleaseCLI(TestCase):
 
     def call(self, *options):
         return self.runner.invoke(cli, self.args + list(options), env=self.env)
+
+    def test_source_launcher_uses_its_own_checkout(self):
+        checkout = Path("checkout")
+        for package in (Path("MetaVirome"), checkout / "MetaVirome"):
+            package.mkdir(parents=True)
+            (package / "__init__.py").touch()
+        (checkout / "MetaVirome/cli.py").write_text("def main(): print('local CLI')\n")
+        script = shutil.copy(Path(__file__).resolve().parents[1] / "run_meta.py", checkout)
+        result = subprocess.run([sys.executable, "-E", script, "--version"],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "local CLI")
+
+    def test_preview_rejects_restart_options_before_writing(self):
+        for preview in ("--plan-only", "--dry-run"):
+            for action in ("--resume", "--force"):
+                with self.subTest(preview=preview, action=action):
+                    result = self.call(preview, action)
+                    self.assertEqual(result.exit_code, 2, result.output)
+                    self.assertIn("cannot be combined", result.output)
+                    self.assertFalse(self.plan.parent.exists())
 
     def test_aliases_and_environment_precedence(self):
         for args in (["setup-env"], ["run", "qc-assembly"], ["run", "votus-amg"]):

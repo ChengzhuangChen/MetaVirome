@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.1"
 description = "Modular command-line workflows for viral metagenomics"
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-*.txt", "THIRD_PARTY_NOTICES.md"]
 authors = [
     {name = "Chengzhuang Chen", email = "chengzhuangchen@gmail.com"},
 ]
@@ -44,9 +45,6 @@ dev = [
     "pytest>=7",
     "pytest-cov",
 ]
-
-[tool.setuptools]
-license-files = ["LICENSE", "LICENSE-*.txt", "THIRD_PARTY_NOTICES.md"]
 
 [tool.setuptools.packages.find]
 where = ["."]

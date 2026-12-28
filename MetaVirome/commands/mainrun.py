@@ -711,6 +711,8 @@ def mainrun_cmd(
         raise click.UsageError("--resume and --force cannot be used together.")
     if check_only and (plan_only or resume or force):
         raise click.UsageError("--check-only cannot be combined with preview, --resume or --force.")
+    if plan_only and (resume or force):
+        raise click.UsageError("--plan-only/--dry-run cannot be combined with --resume or --force.")
     if provide_mags is not None and not host_predictions:
         raise click.UsageError(
             "--provide_MAGs is only used by host prediction; also provide "

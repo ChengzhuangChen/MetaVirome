@@ -103,6 +103,8 @@ export METAVIROME_DB_DIR="$DB_ROOT"
 
 ### Step 2. Install the core CLI
 
+The core YAML includes setuptools 77.0.3 or later for building the package. If you reuse an older core, activate it and check `python -m pip show setuptools`. If needed, run `conda install "setuptools>=77.0.3"` in that core before reinstalling MetaVirome. The separate tool environments do not need this change.
+
 ```bash
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda env create -f environments/MetaVirome.yml -p "$ENV_ROOT/MetaVirome"
