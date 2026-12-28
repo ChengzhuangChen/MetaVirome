@@ -14,6 +14,7 @@ def test_database_directory_names_match_runtime_configuration():
         "geNomad_db",
         "checkv_db",
         "Tax_db",
+        "vConTACT3_db",
         "phabox2_db",
         "GTDB_R232_db",
         "iPHoP_db",

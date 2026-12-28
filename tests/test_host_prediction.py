@@ -553,7 +553,7 @@ def test_missing_cherry_environment_is_detected_before_executor(tmp_path):
     try:
         run_host_prediction(config, executor=UnexpectedExecutor())
     except FileNotFoundError as error:
-        assert "cherry Conda environment" in str(error)
+        assert "Virome-CHERRY Conda environment" in str(error)
     else:
         raise AssertionError("Missing cherry environment was not detected")
 
