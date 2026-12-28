@@ -1,6 +1,6 @@
 # MetaVirome
 
-[English](README.md) · 简体中文 · [安装说明](docs/INSTALL.md) · [使用说明](MetaVirome/README.md)
+[English](README.md) · 简体中文 · [安装说明](docs/INSTALL.zh-CN.md) · [使用说明](MetaVirome/README.md)
 
 ![MetaVirome logo](docs/assets/metavirome-wordmark.svg)
 
@@ -34,45 +34,29 @@ MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，�
 
 ## 安装
 
-先选择功能范围。默认主流程使用已组装的 contigs 和双端 reads，共 15 个环境。需要额外的 MAG 支持时，两步都加 `--with-mags`。需要独立质控组装或全部可选方法时，两步都加 `--profile all`，共 19 个环境。完整安装建议预留 100–150 GB 软件空间和至少 1 TB 数据库空间，实际用量待 Linux 实测。
+先选择功能范围。默认主流程使用已组装的 contigs 和双端 reads，共 15 个环境。需要额外的 MAG 支持时，安装时加 `--with-mags`。需要独立质控组装或全部可选方法时，安装时加 `--profile all`，共 19 个环境。完整安装建议预留 100–150 GB 软件空间和至少 1 TB 数据库空间，实际用量待 Linux 实测。
 
+[English installation guide](docs/INSTALL.md) · [完整中文安装说明](docs/INSTALL.zh-CN.md) · [空间和时间估算](docs/INSTALL.zh-CN.md#空间和时间估算) · [故障恢复](docs/INSTALL.zh-CN.md#故障恢复)
 
-全部安装步骤统一在 [MetaVirome 完整安装说明](docs/INSTALL.md) 中提供，包含
-自定义环境与数据库路径、全部环境、数据库容量与耗时、安装检查和故障恢复。
-首次安装按教程 Step 1–4 顺序执行即可，不需要切换到其他安装文档。
-
-```mermaid
-flowchart LR
-    A["获取源码与准备 Conda"] --> B["自定义 ENV_ROOT 和 DB_ROOT<br/>可以位于不同磁盘"]
-    B --> C["安装核心环境"]
-    C --> D["MetaVirome set_up_env"]
-    D --> E["MetaVirome download<br/>自动准备与校验数据库"]
-```
-
-### 分盘安装示例
-
-以下命令适用于 Linux x86_64、Bash 4+ 和已初始化 Conda 的终端。先将两处 `/path/to/` 换成实际可写路径。已有源码可跳过克隆，直接进入项目根目录。完整教程和以下示例任选一种即可。
+**单目录快速安装**适合软件和数据库共用一个父目录的用户。请先加载 Conda，把示例路径改为可写的绝对路径。默认主流程包含约 299 GB 的 iPHoP 下载，安装前请先核对磁盘配额。如需全部可选功能，在安装命令末尾加 `--profile all`。
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-export METAVIROME_CONDA_ENV_DIR="/path/to/MetaVirome_conda_environments"
-export METAVIROME_DB_DIR="/path/to/MetaVirome_db"
-conda env create -f environments/MetaVirome.yml -p "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
-conda activate "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
-python -m pip install --no-deps --no-build-isolation .
-MetaVirome --version
-MetaVirome download --plan
+PREFIX="/path/to/MetaVirome-install"
+bash install.sh --prefix "$PREFIX"
 ```
 
-确认版本为 `0.1.1`，核对数据库清单和空间后，再执行以下两条命令。若选择其他安装范围，预览、安装和复查都要使用同一组选项。
+命令成功退出并显示 `DEPLOYMENT_STATUS=VALIDATED` 后，执行以下命令。
 
 ```bash
-MetaVirome set_up_env
-MetaVirome download
+source "$PREFIX/activate_metavirome.sh"
+MetaVirome --version
 ```
 
-完成后应看到 `DATABASE_INSTALL_STATUS=VALIDATED`。下次登录只需重新导出两个路径变量并激活核心环境。集群作业脚本也应设置这两个变量。显式传入的 `-c` 和 `-d` 优先。
+确认版本为 `0.1.1`。以后登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。安装已自动核验，无需立即重复检查。
+
+**分盘安装或需要先预览下载清单**时，请改用[分步安装指南](docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)。两种安装方式任选一种。
 
 ## 首次运行
 
@@ -192,7 +176,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 
 - [完整使用说明](MetaVirome/README.md)
 - [输出目录、零结果与旧结果恢复](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
-- [完整安装说明](docs/INSTALL.md)
+- [完整安装说明](docs/INSTALL.zh-CN.md)
 - [架构设计](docs/architecture.md)
 - [项目逻辑、参数与部署核查](docs/PROJECT_AUDIT.md)
 - [质控与组装模块](MetaVirome/qc_assembly/README.md)

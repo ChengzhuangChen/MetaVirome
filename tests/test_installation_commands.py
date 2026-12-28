@@ -30,6 +30,25 @@ class InstallationCommandTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Bash installer requires Linux")
+    def test_real_database_previews_match_profile_docs_without_writes(self):
+        envs = self.root / "new-envs"
+        db = self.root / "new-db"
+        for options, count in (([], 9), (["--with-mags"], 10), (["--profile", "all"], 12)):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, "-m", "MetaVirome.cli", "download", "--plan",
+                     "-c", str(envs), "-d", str(db), *options],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.count("  Setup environment:"), count)
+                self.assertIn("[vcontact3]", result.stdout)
+                self.assertEqual("[gtdb]" in result.stdout, count >= 10)
+                self.assertEqual("[phabox2]" in result.stdout, count == 12)
+                self.assertFalse(envs.exists())
+                self.assertFalse(db.exists())
+
     def test_help_exposes_both_installation_commands(self):
         for command in ([], ["download"], ["set_up_env"]):
             for flag in ("--help", "-h"):

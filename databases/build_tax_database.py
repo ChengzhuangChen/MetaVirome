@@ -78,7 +78,7 @@ def validate_inputs(source: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", required=True, type=Path, help="Directory with the six matched source files specified in docs/INSTALL.md")
+    parser.add_argument("--source", required=True, type=Path, help="Directory with the four matched source files specified in docs/INSTALL.md")
     parser.add_argument("--output", required=True, type=Path, help="New Tax_db directory")
     parser.add_argument("--release", required=True, help="Maintainer-defined frozen database release ID")
     parser.add_argument("--source-metadata", required=True, type=Path, help="JSON object recording upstream versions, dates, URLs and licenses")

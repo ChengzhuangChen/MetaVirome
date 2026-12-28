@@ -12,6 +12,7 @@ GUIDES = (
     "README.md",
     "README.zh-CN.md",
     "docs/INSTALL.md",
+    "docs/INSTALL.zh-CN.md",
     "databases/README.md",
     "environments/README.md",
     "MetaVirome/README.md",
@@ -48,8 +49,28 @@ def heading_anchors(content):
 
 
 class InstallationDocumentationTests(unittest.TestCase):
+    def test_bilingual_installation_routes_and_inventory(self):
+        english = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        chinese = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
+        self.assertIn("[简体中文](INSTALL.zh-CN.md)", english)
+        self.assertIn("[English](INSTALL.md)", chinese)
+        self.assertIn("[Installation guide](docs/INSTALL.md)", (ROOT / "README.md").read_text(encoding="utf-8"))
+        for guide in (english, chinese):
+            for path in (ROOT / "environments").glob("*.yml"):
+                self.assertIn(f"../environments/{path.name}", guide)
+            for marker in (
+                'bash install.sh --prefix "$PREFIX"', 'source "$PREFIX/activate_metavirome.sh"',
+                "DEPLOYMENT_STATUS=VALIDATED", "MetaVirome download --plan",
+                "DATABASE_INSTALL_STATUS=VALIDATED", "DATABASE_VALIDATION_STATUS=VALIDATED",
+                "vConTACT3_db", "METAVIROME_IPHOP_DB_ARCHIVE", "DRAM_INCLUDE_UNIREF",
+                "Tax_db_manifest.json", "#SBATCH", "--with-mags", "--profile all",
+            ):
+                self.assertIn(marker, guide)
+        self.assertIn("## Recovery", english)
+        self.assertIn("## Storage and time", english)
+
     def test_tax_database_guide_uses_download_sources_not_archive_import_steps(self):
-        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertNotIn("### 可选：导入已有冻结数据库", content)
         self.assertNotIn("如果已有可用的 Tax_db", content)
         self.assertNotIn("export METAVIROME_TAX_DB_ARCHIVE=", content)
@@ -57,7 +78,7 @@ class InstallationDocumentationTests(unittest.TestCase):
         self.assertIn("无需提前准备已有 Tax_db 或手动打包导入", content)
 
     def test_installation_guide_uses_current_project_environment_files(self):
-        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertNotIn("viwrap", content.lower())
         self.assertIn("### 随项目提供的环境文件", content)
         for path in (ROOT / "environments").glob("*.yml"):
@@ -82,7 +103,7 @@ class InstallationDocumentationTests(unittest.TestCase):
                     )
 
     def test_recommended_path_defines_independent_installation_roots(self):
-        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertIn('ENV_ROOT="/path/to/MetaVirome_conda_environments"', content)
         self.assertIn('DB_ROOT="/path/to/MetaVirome_db"', content)
         self.assertIn("同一磁盘", content)
@@ -94,7 +115,7 @@ class InstallationDocumentationTests(unittest.TestCase):
             self.assertNotIn(forbidden_path, content)
 
     def test_workflow_diagram_shows_separate_paths_and_recovery(self):
-        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+        content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertIn("```mermaid", content)
         self.assertIn("flowchart TD", content)
         self.assertIn("ENV_ROOT：", content)
@@ -105,8 +126,8 @@ class InstallationDocumentationTests(unittest.TestCase):
         self.assertIn("文字版", content)
         self.assertIn("```mermaid", (ROOT / "README.md").read_text(encoding="utf-8"))
 
-    def test_single_manual_retains_installation_and_recovery_details(self):
-        content = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
+    def test_chinese_manual_retains_installation_and_recovery_details(self):
+        content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         for detail in (
             "## Step 1：", "## Step 2：", "## Step 3：", "## Step 4：",
             "## 全部环境及版本约束", "## 空间和时间估算", "## 故障恢复",
@@ -125,10 +146,11 @@ class InstallationDocumentationTests(unittest.TestCase):
             for retired in RETIRED_GUIDES:
                 self.assertNotIn(Path(retired).name, text, name)
 
-    def test_directory_readmes_point_to_the_single_manual(self):
+    def test_directory_readmes_link_both_languages(self):
         for name in ("databases/README.md", "environments/README.md"):
             content = (ROOT / name).read_text(encoding="utf-8")
             self.assertIn("../docs/INSTALL.md", content)
+            self.assertIn("../docs/INSTALL.zh-CN.md", content)
             self.assertNotIn("```bash", content)
         content = (ROOT / "databases/README.md").read_text(encoding="utf-8")
         self.assertIn("空间和时间估算", content)

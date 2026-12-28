@@ -1,6 +1,6 @@
 # MetaVirome
 
-English · [简体中文](README.zh-CN.md) · [Installation guide (中文)](docs/INSTALL.md) · [Module reference (中文)](MetaVirome/README.md)
+English · [简体中文](README.zh-CN.md) · [Installation guide](docs/INSTALL.md) · [Module reference (中文)](MetaVirome/README.md)
 
 ![MetaVirome](docs/assets/metavirome-wordmark.svg)
 
@@ -13,7 +13,7 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 **Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Review storage requirements before installing.
 
-[Release notes](#release-notes) · [Instruction](#instruction) · [Installation](#installation) · [First run](#4-preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
+[Release notes](#release-notes) · [Instruction](#instruction) · [Installation](#installation) · [First run](#preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
 
 ## Release notes
 
@@ -49,70 +49,50 @@ Use Linux x86_64 with Bash 4+, Git, Conda and access to the required repositorie
 
 ### Choose an installation profile
 
-| Goal | Options for both setup commands | Environments including core |
-|---|---|---:|
-| Default workflow on existing assemblies | `--profile main-run` (default) | 15 |
-| Default workflow with custom MAG support | `--with-mags` | 16 |
-| All modules, including standalone read QC and assembly | `--profile all` | 19 |
+| Goal | Setup options | Environments including core | Database targets |
+|---|---|---:|---:|
+| Default workflow on existing assemblies | `--profile main-run` (default) | 15 | 9 |
+| Default workflow with custom MAG support | `--with-mags` | 16 | 10 |
+| All modules, including standalone read QC and assembly | `--profile all` | 19 | 12 |
 
-The installation profile controls available resources. It does not change which steps run. For a complete installation, select `--profile all` for both setup and verification.
+The installation profile controls available resources. It does not change which steps run. For a complete installation, select `--profile all` for setup and verification.
 
 ## Installation
 
-```mermaid
-flowchart LR
-    A["Core CLI"] --> B["Database preview"]
-    B --> C["Tool environments"]
-    C --> D["Database setup"]
-    D --> E["Resource check"]
-```
+[Full installation guide](docs/INSTALL.md) · [简体中文安装说明](docs/INSTALL.zh-CN.md) · [Storage estimates](docs/INSTALL.md#storage-and-time) · [Recovery](docs/INSTALL.md#recovery)
 
-### 1. Install the core CLI
-
-Choose two writable absolute paths on shared storage. They may be on separate disks. Run these commands in the same shell.
+**One installation directory** is the shortest route. Replace the prefix with a writable absolute path on a large volume. The default profile includes iPHoP, a download of about 299 GB. For all optional methods, add `--profile all` to the installer command.
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-export METAVIROME_CONDA_ENV_DIR="/path/to/MetaVirome_conda_environments"
-export METAVIROME_DB_DIR="/path/to/MetaVirome_db"
-conda env create -f environments/MetaVirome.yml -p "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
-conda activate "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
-python -m pip install --no-deps --no-build-isolation .
+PREFIX="/path/to/MetaVirome-install"
+bash install.sh --prefix "$PREFIX"
+```
+
+When the command exits successfully with `DEPLOYMENT_STATUS=VALIDATED`, start a session.
+
+```bash
+source "$PREFIX/activate_metavirome.sh"
 MetaVirome --version
-MetaVirome --help
 ```
 
-For later sessions, export the same two paths and activate the core environment again. Explicit `-c` and `-d` paths override these variables.
+Expect `0.1.1`. In a new shell, load Conda and source the activation file again using its full path. Installation already checks the selected resources.
 
-### 2. Review the default profile and install resources
+**Separate disks or a preview before downloading?** Follow the [staged installation](docs/INSTALL.md#staged-installation) instead. Choose one route.
 
-```bash
-MetaVirome download --plan
+```mermaid
+flowchart TD
+    A["Choose storage"] --> B["One prefix"]
+    A --> C["Separate paths"]
+    B --> D["Run install.sh"]
+    C --> E["Install core and preview"]
+    E --> F["Set up tools and databases"]
+    D --> G["Verify and activate"]
+    F --> G
 ```
 
-Review the targets before starting the large installation. Apply the same profile options to the preview and both commands below.
-
-```bash
-MetaVirome set_up_env
-MetaVirome download
-```
-
-On a cluster, export the paths and activate the core environment again inside each job. If installation stops, retain the logs and caches under the selected roots. For a single shared prefix, [install.sh](install.sh) is an alternative to these installation steps. Use only one installation route.
-
-### 3. Verify your installation
-
-Check the CLI before submitting a long job. The commands below use the default profile. If you installed a different profile, supply the same options to both checks.
-
-```bash
-MetaVirome --version
-MetaVirome set_up_env --check-only
-MetaVirome download --check-only
-```
-
-The version should be `0.1.1`. Database installation reports `DATABASE_INSTALL_STATUS=VALIDATED` on success. A later read-only check reports `DATABASE_VALIDATION_STATUS=VALIDATED`. The environment checker writes reports under `$METAVIROME_CONDA_ENV_DIR/.install/`. Skip the two additional checks if setup has just validated the same resources.
-
-### 4. Preview and run
+## Preview and run
 
 Edit the three paths below. They refer to your own data. The example assumes that the core environment is active and both installation paths are exported.
 
@@ -133,7 +113,7 @@ MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" -t 8
 
 This example uses eight threads. Set `-t` to match the CPUs allocated to the job. The workflow runs modules sequentially. The directory numbers identify modules and do not specify execution order.
 
-### 5. Run a single module
+### Run a single module
 
 Use `MetaVirome run` when you need one analysis. For example, after the default workflow produces a catalog, preview a separate mapping job without changing the original results.
 
@@ -296,7 +276,7 @@ Please cite the tools and versions used in your analysis and report the database
 
 ### Reference databases
 
-We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#官方来源与引用) and [third-party notices](THIRD_PARTY_NOTICES.md).
+We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#sources-and-citation) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Contact
 

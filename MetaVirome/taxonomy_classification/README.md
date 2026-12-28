@@ -162,7 +162,7 @@ MetaVirome_db/
 └── geNomad_db/
 ```
 
-环境安装和数据库准备见[安装说明](../../docs/INSTALL.md#vcontact3)。单独使用 geNomad 时无需安装 vConTACT3。
+环境安装和数据库准备见[安装说明](../../docs/INSTALL.zh-CN.md#vcontact3)。单独使用 geNomad 时无需安装 vConTACT3。
 
 ## 使用示例
 

@@ -6,7 +6,7 @@ MetaVirome 面向 64 位 Linux 服务器和工作站开发。安装说明、外�
 
 ## 安装
 
-全部步骤统一见 [MetaVirome 完整安装说明](../docs/INSTALL.md)。教程包含 Linux 安装前准备、
+全部步骤统一见 [MetaVirome 完整安装说明](../docs/INSTALL.zh-CN.md)。教程包含 Linux 安装前准备、
 自定义环境和数据库路径、四步安装、完整清单、容量与耗时、安装检查、Slurm 和故障恢复。
 首次安装按 Step 1–4 顺序执行即可；其他方式和排错内容也在同一份文档中。
 
