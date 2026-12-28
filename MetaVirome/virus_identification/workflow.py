@@ -10,6 +10,7 @@ import traceback
 from typing import Dict, List, Optional, Tuple
 
 from ..config import CORE_ENVIRONMENT, database_path, environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import (
     CommandSpec,
     CondaExecutor,
@@ -214,15 +215,6 @@ def _configuration_record(config: VirusIdentificationConfig) -> Dict[str, object
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
-
-
 def _remove_managed_path(path: Path, output_root: Path) -> None:
     if path.parent.resolve() != output_root.resolve():
         raise ValueError(f"Refusing to remove path outside output directory: {path}")
@@ -279,7 +271,6 @@ def prepare_output_directory(
 
     output_root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed_paths, manifest_path))
         resolved_root = output_root.resolve()
         filesystem_root = Path(resolved_root.anchor).resolve()
@@ -859,13 +850,13 @@ def run_virus_identification(
         if run_manifest["status"] == "completed-no-viruses":
             _append_workflow_log(detailed_log, "NO_RESULTS",
                                  "No viral contigs met the selected support threshold. This is a valid zero-hit outcome.")
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         run_manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "detailed_log": str(detailed_log),
             }
         )

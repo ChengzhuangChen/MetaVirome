@@ -1,4 +1,5 @@
 """Offline public CLI checks with placeholders and no analysis tools."""
+import gzip
 import json
 import os
 from pathlib import Path
@@ -9,9 +10,13 @@ import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 
+from Bio.SeqIO.QualityIO import FastqGeneralIterator
 from click.testing import CliRunner
 from MetaVirome.cli import cli
 from MetaVirome.commands import mainrun
+from MetaVirome.core.executor import CommandSpec, CondaExecutor
+from MetaVirome.core.output_safety import write_json_atomic
+from MetaVirome.scripts.publish_assembly import validate_fasta
 
 
 class ReleaseCLI(TestCase):
@@ -32,6 +37,67 @@ class ReleaseCLI(TestCase):
 
     def call(self, *options):
         return self.runner.invoke(cli, self.args + list(options), env=self.env)
+
+    def test_five_sample_preview(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        assembly, reads = examples / "contigs.fasta", examples / "reads"
+        self.assertEqual(validate_fasta(assembly), 3)
+        result = self.runner.invoke(cli, [
+            "main-run", "-i", str(assembly), "-r", str(reads), "-o", "out", "--plan-only",
+        ], env=self.env)
+        self.assertEqual(result.exit_code, 0, result.output)
+        pairs = json.loads(self.plan.read_text(encoding="utf-8"))["metadata"]["input_reads"].split(";")
+        self.assertEqual(len(pairs), 5)
+        for index, pair in enumerate(pairs, 1):
+            sample = f"Demo{index:02d}"
+            paths = [reads / f"{sample}_R{mate}.fastq.gz" for mate in (1, 2)]
+            self.assertEqual([Path(name) for name in pair.split(",")], paths)
+            for mate, path in enumerate(paths, 1):
+                with gzip.open(path, "rt", encoding="ascii") as handle:
+                    records = list(FastqGeneralIterator(handle))
+                self.assertEqual(len(records), 1000)
+                for number, (name, sequence, _) in enumerate(records, 1):
+                    self.assertEqual(name, f"{sample}_{number:06d}/{mate}")
+                    self.assertEqual(len(sequence), 150)
+        self.assertFalse(self.record.exists())
+
+    def test_preview_preserves_existing_temporary_file(self):
+        self.plan.parent.mkdir()
+        other = self.plan.with_suffix(".json.tmp")
+        other.write_text("existing")
+        result = self.call("--plan-only")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(other.read_text(), "existing")
+        self.assertTrue(self.plan.is_file())
+
+    def test_failed_write_keeps_previous_record_and_removes_temporary_file(self):
+        write_json_atomic(self.record, {"status": "previous"})
+        with patch.object(Path, "replace", side_effect=OSError("cannot publish")):
+            with self.assertRaisesRegex(OSError, "cannot publish"):
+                write_json_atomic(self.record, {"status": "next"})
+        self.assertEqual(json.loads(self.record.read_text()), {"status": "previous"})
+        self.assertEqual(list(self.record.parent.iterdir()), [self.record])
+
+    def test_interrupted_run_records_finished_state(self):
+        with patch.object(mainrun, "_preflight_ready_modules"), \
+             patch.object(mainrun, "run_ready_main_workflow", side_effect=KeyboardInterrupt):
+            result = self.call()
+        self.assertNotEqual(result.exit_code, 0)
+        state = json.loads(self.record.read_text())
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["error_type"], "KeyboardInterrupt")
+        self.assertTrue(state["finished_at"])
+        self.assertEqual(state["pending_modules"], state["enabled_modules"])
+
+    def test_interrupted_step_records_failure_and_propagates_interrupt(self):
+        spec = CommandSpec("test", Path("env"), ("dummy",), Path.cwd(), Path("step.log"))
+        with patch.object(subprocess, "run", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                CondaExecutor().run(spec)
+        state = json.loads(Path("step.log.json").read_text())
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(state["error_type"], "KeyboardInterrupt")
+        self.assertTrue(state["finished_at"])
 
     def test_source_launcher_uses_its_own_checkout(self):
         checkout = Path("checkout")

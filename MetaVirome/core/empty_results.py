@@ -1,10 +1,11 @@
 """Represent valid empty outcomes and preserve stale managed outputs safely."""
 
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 import tempfile
 from typing import Iterable
+
+from .output_safety import write_json_atomic
 
 
 class NoViralSequences(RuntimeError):
@@ -71,16 +72,11 @@ def archive_managed_outputs(
     }
     manifest = archive / "archive_manifest.json"
 
-    def save():
-        temporary = manifest.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(manifest)
-
-    save()
+    write_json_atomic(manifest, record)
     for item in record["paths"]:
         source, target = Path(item["source"]), Path(item["archived"])
         target.parent.mkdir(parents=True, exist_ok=True)
         source.rename(target)
         item["status"] = "archived"
-        save()
+        write_json_atomic(manifest, record)
     return record

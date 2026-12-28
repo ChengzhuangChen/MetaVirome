@@ -12,6 +12,8 @@ import sys
 import traceback
 from typing import Dict, List, Mapping, Optional, Tuple
 
+from .output_safety import write_json_atomic
+
 
 class CommandExecutionError(RuntimeError):
     """Raised when an external command or its output validation fails."""
@@ -199,7 +201,7 @@ class CondaExecutor:
                     text=True,
                     check=False,
                 )
-        except Exception as error:
+        except (Exception, KeyboardInterrupt) as error:
             finished_at = datetime.now(timezone.utc)
             duration_seconds = (finished_at - started_at).total_seconds()
             manifest.update(
@@ -207,7 +209,8 @@ class CondaExecutor:
                     "finished_at": finished_at.isoformat(),
                     "duration_seconds": duration_seconds,
                     "status": "failed",
-                    "error": str(error),
+                    "error_type": type(error).__name__,
+                    "error": str(error) or type(error).__name__,
                 }
             )
             self._write_manifest(manifest_file, manifest)
@@ -401,9 +404,4 @@ class CondaExecutor:
 
     @staticmethod
     def _write_manifest(path: Path, content: Mapping[str, object]) -> None:
-        temporary = path.with_suffix(path.suffix + ".tmp")
-        temporary.write_text(
-            json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        temporary.replace(path)
+        write_json_atomic(path, content)

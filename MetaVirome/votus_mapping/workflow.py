@@ -12,6 +12,7 @@ import traceback
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 from ..config import environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import (
     CommandSpec,
     CondaExecutor,
@@ -499,15 +500,6 @@ def _configuration_record(config: VOTUSMappingConfig) -> Dict[str, object]:
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
-
-
 def _remove_managed_path(path: Path, root: Path) -> None:
     if path.parent.resolve() != root.resolve():
         raise ValueError(f"Refusing to remove path outside mapping output: {path}")
@@ -577,7 +569,6 @@ def prepare_output_directory(
 
     root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed, manifest_path))
         resolved_root = root.resolve()
         filesystem_root = Path(resolved_root.anchor).resolve()
@@ -1074,13 +1065,13 @@ def run_votus_mapping(
             f"{config.output_label} mapping completed.",
             str(config.abundance_table) if config.calculate_abundance else "BAM generation only",
         )
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "traceback": traceback.format_exc(),
                 "detailed_log": str(log),
             }

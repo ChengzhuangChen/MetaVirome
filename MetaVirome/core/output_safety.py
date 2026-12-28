@@ -1,7 +1,25 @@
-"""Prevalidate every cleanup target before modifying any managed result."""
+"""Write workflow records safely and guard managed output cleanup."""
 
-from pathlib import Path
 from dataclasses import fields, is_dataclass
+import json
+from pathlib import Path
+from typing import Mapping
+from uuid import uuid4
+
+
+def write_json_atomic(path: Path, content: Mapping[str, object]) -> None:
+    """Publish a complete record without reusing another writer's temporary file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".metavirome-{uuid4().hex}.tmp")
+    stream = temporary.open("x", encoding="utf-8")
+    try:
+        with stream:
+            json.dump(content, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+        temporary.replace(path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def validate_config_cleanup(config, targets):

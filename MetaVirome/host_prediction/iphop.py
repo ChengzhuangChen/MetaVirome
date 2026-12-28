@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Tuple
 from ..config import database_path, environment_path, GTDB_ENVIRONMENT
 from ..core.executor import CommandSpec, CondaExecutor, completed_step_outputs_are_valid
 from ..core.provenance import file_fingerprint, provenance_record
-from ..core.output_safety import validate_cleanup_targets
+from ..core.output_safety import validate_cleanup_targets, write_json_atomic as _write_json
 
 
 IPHOP_ENVIRONMENT = "Virome-iPHoP"
@@ -327,13 +327,6 @@ def _configuration_record(config: IphopHostPredictionConfig) -> Dict[str, object
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-
-
 def _managed_paths(config: IphopHostPredictionConfig):
     return (
         config.custom_root,
@@ -500,13 +493,13 @@ def run_iphop_host_prediction(
         _write_json(run_manifest_path(config), manifest)
         _append_log(config, "SUCCESS", f"Canonical result: {config.canonical_result}")
         return commands
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "traceback": traceback.format_exc(),
             }
         )

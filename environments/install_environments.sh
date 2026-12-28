@@ -132,7 +132,16 @@ check_core_package() {
         cd -- "${ENV_ROOT}"
         "${SOLVER}" run --no-capture-output --prefix "${ENV_ROOT}/MetaVirome" "${ENV_ROOT}/MetaVirome/bin/MetaVirome" --help
         "${SOLVER}" run --no-capture-output --prefix "${ENV_ROOT}/MetaVirome" \
-            python -c 'from pathlib import Path; import hashlib, MetaVirome; p=Path(MetaVirome.__file__).parent/"lifestyle_prediction"/"deephage_models"; rows=[line.split() for line in (p/"SHA256SUMS").read_text().splitlines() if line.strip()]; assert len(rows)==4, "Model manifest must list four models"; assert all(hashlib.sha256((p/name).read_bytes()).hexdigest()==digest for digest,name in rows), "Bundled DeePhage models are missing or corrupted"'
+            python -I -c '
+from pathlib import Path
+from MetaVirome.lifestyle_prediction import deephage
+directory = Path(deephage.__file__).parent / "deephage_models"
+try:
+    if deephage.verify_model_checksums(directory) != "verified":
+        raise deephage.DeePhageError("Missing SHA256SUMS")
+except (OSError, deephage.DeePhageError) as error:
+    raise SystemExit("Bundled DeePhage models are missing or corrupted: {}".format(error))
+'
     )
 }
 

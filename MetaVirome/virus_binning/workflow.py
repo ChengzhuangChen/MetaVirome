@@ -9,6 +9,7 @@ import traceback
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import CommandSpec, CondaExecutor, completed_step_outputs_are_valid
 from ..core.provenance import file_fingerprint, provenance_record
 
@@ -302,12 +303,6 @@ def _configuration_record(config: VirusBinningConfig) -> Dict[str, object]:
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-
-
 def _remove_managed_path(path: Path, root: Path) -> None:
     if path.parent.resolve() != root.resolve():
         raise ValueError(f"Refusing to remove path outside virus-binning output: {path}")
@@ -354,7 +349,6 @@ def prepare_output_directory(
 
     root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed, manifest_path))
         resolved_root = root.resolve()
         filesystem_root = Path(resolved_root.anchor).resolve()
@@ -821,13 +815,13 @@ def run_virus_binning(
                 else ()
             ),
         )
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "detailed_log": str(log),
             }
         )

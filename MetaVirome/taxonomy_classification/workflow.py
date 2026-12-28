@@ -10,6 +10,7 @@ import traceback
 from typing import Dict, List, Optional
 
 from ..config import database_path, environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import (
     CommandSpec,
     CondaExecutor,
@@ -191,13 +192,6 @@ def _configuration_record(config: TaxonomyClassificationConfig) -> Dict[str, obj
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-
-
 def _safe_remove(path: Path, root: Path) -> None:
     if path.parent.resolve() != root.resolve():
         raise ValueError(f"Refusing to remove a path outside the taxonomy output root: {path}")
@@ -238,7 +232,6 @@ def prepare_output_directory(config, *, force: bool, resume: bool, dry_run: bool
 
     root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed, manifest_path))
         resolved = root.resolve()
         if resolved in (Path(resolved.anchor).resolve(), Path.home().resolve()):
@@ -610,11 +603,11 @@ def run_taxonomy_classification(
             f"Evidence table: {config.evidence_table}",
             f"Summary: {config.summary_table}",
         )
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed", "finished_at": datetime.now(timezone.utc).isoformat(),
-                "error_type": type(error).__name__, "error": str(error), "detailed_log": str(log),
+                "error_type": type(error).__name__, "error": str(error) or type(error).__name__, "detailed_log": str(log),
             }
         )
         _write_json(run_manifest_path(config), manifest)

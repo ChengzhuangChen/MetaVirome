@@ -2,9 +2,10 @@
 
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-import json
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Tuple
+
+from .output_safety import write_json_atomic
 
 
 class StepState(str, Enum):
@@ -77,10 +78,4 @@ class WorkflowPlan:
         }
 
     def write(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(path.suffix + ".tmp")
-        temporary.write_text(
-            json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        temporary.replace(path)
+        write_json_atomic(path, self.to_dict())

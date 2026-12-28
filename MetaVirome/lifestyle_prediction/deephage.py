@@ -235,10 +235,27 @@ def verify_model_checksums(model_dir):
         return "not_available"
     import hashlib
 
+    required = set(MODEL_FILES.values())
+    checksums = {}
     with open(checksum_path, encoding="utf-8") as handle:
-        rows = [line.strip().split(None, 1) for line in handle if line.strip()]
-    for expected, filename in rows:
-        filename = filename.strip().lstrip("*")
+        for number, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            fields = line.strip().split(None, 1)
+            if len(fields) != 2:
+                raise DeePhageError("Invalid SHA256SUMS line {}".format(number))
+            expected, filename = fields
+            if filename.startswith("*"):
+                filename = filename[1:]
+            if filename.startswith("./"):
+                filename = filename[2:]
+            if filename not in required or filename in checksums:
+                raise DeePhageError("Unexpected or duplicate model in SHA256SUMS: {}".format(filename))
+            checksums[filename] = expected
+    missing = required.difference(checksums)
+    if missing:
+        raise DeePhageError("Missing models in SHA256SUMS: {}".format(", ".join(sorted(missing))))
+    for filename, expected in checksums.items():
         path = os.path.join(model_dir, filename)
         digest = hashlib.sha256()
         with open(path, "rb") as model_handle:

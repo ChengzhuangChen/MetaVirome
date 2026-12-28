@@ -16,7 +16,7 @@ from ..config import (
     environment_path,
 )
 from ..core.empty_results import NoViralSequences, archive_managed_outputs, stop_if_empty
-from ..core.output_safety import validate_cleanup_targets
+from ..core.output_safety import validate_cleanup_targets, write_json_atomic
 from ..workflows import build_main_run_plan
 from ..workflows.host_branch import (
     MainRunHostBranchConfig,
@@ -131,13 +131,7 @@ def _format_reads(read_pairs: List[Tuple[Path, Path]]) -> str:
 def _write_execution_record(path: Path, record: dict) -> None:
     finished = set(record["completed_modules"]) | set(record.get("skipped_modules", []))
     record["pending_modules"] = [name for name in record["enabled_modules"] if name not in finished]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(record, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
+    write_json_atomic(path, record)
 
 
 def _ready_module_configs(
@@ -906,11 +900,13 @@ def mainrun_cmd(
             archived = _archive_empty_downstream(
                 configs, host_branch_config, preserve_curation=empty.stage == "CheckV curation"
             )
-        except Exception as error:
+        except (Exception, KeyboardInterrupt) as error:
             execution.update(status="failed", error_type=type(error).__name__,
-                             error=f"Could not preserve obsolete downstream outputs: {error}",
+                             error=f"Could not preserve obsolete downstream outputs: {str(error) or type(error).__name__}",
                              finished_at=datetime.now(timezone.utc).isoformat())
             _write_execution_record(execution_file, execution)
+            if isinstance(error, KeyboardInterrupt):
+                raise
             raise click.ClickException(execution["error"]) from error
         execution.update(
             status="completed-no-viruses", reason=str(empty), stop_stage=empty.stage,
@@ -925,16 +921,18 @@ def mainrun_cmd(
             click.echo(f"Previous downstream results were preserved in: {archived['archive_dir']}")
         click.echo(f"Execution status: completed-no-viruses\nExecution record: {execution_file}")
         return
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         execution.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
             }
         )
         _write_execution_record(execution_file, execution)
+        if isinstance(error, KeyboardInterrupt):
+            raise
         raise click.ClickException(str(error)) from error
 
     execution.update(

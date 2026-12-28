@@ -15,6 +15,7 @@ GUIDES = (
     "docs/INSTALL.zh-CN.md",
     "databases/README.md",
     "environments/README.md",
+    "examples/README.md",
     "MetaVirome/README.md",
 )
 RETIRED_GUIDES = (

@@ -10,6 +10,7 @@ import traceback
 from typing import Dict, List, Optional, Tuple
 
 from ..config import database_path, environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import CommandSpec, CondaExecutor
 from ..core.provenance import provenance_record
 
@@ -218,15 +219,6 @@ def _configuration_record(config: HostPredictionConfig) -> Dict[str, object]:
     return record
 
 
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
-
-
 def _remove_managed_path(path: Path, output_root: Path) -> None:
     if path.parent.resolve() != output_root.resolve():
         raise ValueError(f"Refusing to remove path outside output directory: {path}")
@@ -292,7 +284,6 @@ def prepare_output_directory(
 
     output_root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed_paths, manifest_path))
         resolved_root = output_root.resolve()
         if resolved_root in (Path(resolved_root.anchor).resolve(), Path.home().resolve()):
@@ -501,13 +492,13 @@ def run_host_prediction(
             "SUCCESS",
             f"Host prediction completed successfully: {config.result_tsv}",
         )
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
             }
         )
         _write_json(run_manifest_path(config), manifest)

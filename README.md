@@ -255,6 +255,7 @@ Start with `MetaVirome_execution.json` in the output root. Check `status` and `c
 | Previous analysis records exist | Use `--resume` only with matching inputs, resources and parameters. For a changed analysis, choose a new output directory. `--force` can remove managed results. |
 | `completed-no-viruses` | The workflow completed with no retained sequences. Inspect `stop_stage`, `reason` and `skipped_modules`. Missing downstream tables are expected in this case. |
 | `failed` | Inspect `error` and the module logs before retrying. A failed module does not establish a biological absence. |
+| `KeyboardInterrupt` | The run was interrupted, usually by Ctrl+C. Check `completed_modules` and `pending_modules` in `MetaVirome_execution.json` before restarting. |
 
 <a name="citation"></a>
 

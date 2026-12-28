@@ -11,6 +11,7 @@ import traceback
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import environment_path
+from ..core.output_safety import validate_config_cleanup, write_json_atomic as _write_json
 from ..core.executor import CommandSpec, CondaExecutor, completed_step_outputs_are_valid
 from ..core.provenance import file_fingerprint, provenance_record
 from ..votus_mapping.workflow import ReadPair
@@ -204,16 +205,6 @@ def _append_log(path: Path, level: str, message: str, *details: str) -> None:
         for detail in details:
             for line in str(detail).splitlines() or [""]:
                 handle.write(f"    {line}\n")
-
-
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
 
 
 def _configuration_record(config: VOTUDiversityConfig) -> Dict[str, object]:
@@ -425,7 +416,6 @@ def prepare_output_directory(
 
     root.mkdir(parents=True, exist_ok=True)
     if force:
-        from ..core.output_safety import validate_config_cleanup
         validate_config_cleanup(config, (*managed, manifest_path))
         resolved_root = root.resolve()
         if resolved_root in (Path(resolved_root.anchor).resolve(), Path.home().resolve()):
@@ -770,13 +760,13 @@ def run_votu_diversity(
                 else "not used"
             ),
         )
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "detailed_log": str(log),
             }
         )

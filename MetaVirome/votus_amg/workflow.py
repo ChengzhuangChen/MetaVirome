@@ -16,7 +16,7 @@ from ..core.executor import (
     completed_step_outputs_are_valid,
 )
 from ..core.provenance import file_fingerprint, provenance_record
-from ..core.output_safety import validate_cleanup_targets
+from ..core.output_safety import validate_cleanup_targets, write_json_atomic as _write_json
 
 
 RUN_MANIFEST_NAME = "votus_amg_run.json"
@@ -206,16 +206,6 @@ def _append_log(path: Path, level: str, message: str, *details: str) -> None:
         for detail in details:
             for line in str(detail).splitlines() or [""]:
                 handle.write(f"    {line}\n")
-
-
-def _write_json(path: Path, content: Dict[str, object]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(
-        json.dumps(content, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
 
 
 def _configuration_record(config: VOTUAMGConfig) -> Dict[str, object]:
@@ -644,13 +634,13 @@ def run_votus_amg(
             f"Canonical AMG summary: {config.canonical_amg_summary}",
         )
         return commands
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
         manifest.update(
             {
                 "status": "failed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "error_type": type(error).__name__,
-                "error": str(error),
+                "error": str(error) or type(error).__name__,
                 "traceback": traceback.format_exc(),
             }
         )

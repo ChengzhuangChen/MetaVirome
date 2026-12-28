@@ -162,6 +162,7 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 - **找不到命令**。检查核心环境是否已激活，并用 `command -v MetaVirome` 核对实际路径。
 - **安装中断**。保留日志和下载缓存，查看首个报错，修正原因后按原安装范围重试。
 - **已有执行记录**。同一配置下使用 `--resume`。更换输入或参数时使用新目录。`--force` 会清理受管理的结果。
+- **手动中断**。运行中按 Ctrl+C 后，执行记录会标记为 `failed`，错误类型为 `KeyboardInterrupt`。重新运行前，先查看 `MetaVirome_execution.json` 中的 `completed_modules` 和 `pending_modules`。
 - **没有下游表格**。若状态为 `completed-no-viruses`，查看 `stop_stage`、`reason` 和 `skipped_modules`。若状态为 `failed`，先检查 `error` 和模块日志，不能据此认定没有病毒。
 
 <a name="命令与功能"></a>
