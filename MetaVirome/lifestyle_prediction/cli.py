@@ -12,7 +12,7 @@ from .workflow import (
 
 
 @click.command(
-    name="lifestyle-prediction",
+    name="votus-lifestyle-prediction",
     short_help="Predict lifestyles for clustered vOTU sequences",
     context_settings=CONTEXT_SETTINGS,
     help=r"""
@@ -50,7 +50,7 @@ from .workflow import (
     epilog=r"""
     DeePhage example:
 
-      MetaVirome run lifestyle-prediction \
+      MetaVirome run votus-lifestyle-prediction \
         -i /path/to/02_votus_cluster/vOTUs.fasta \
         -o /path/to/04_lifestyle_prediction \
         -m deephage -t 8 \
@@ -59,7 +59,7 @@ from .workflow import (
 
     PhaTYP example:
 
-      MetaVirome run lifestyle-prediction \
+      MetaVirome run votus-lifestyle-prediction \
         -i /path/to/02_votus_cluster/vOTUs.fasta \
         -o /path/to/04_lifestyle_prediction \
         -m phatyp -t 20 -d /path/to/MetaVirome_db \
@@ -273,7 +273,7 @@ def lifestyle_prediction_cmd(ctx, **kwargs):
         raise click.ClickException(str(error)) from error
 
     if kwargs["dry_run"]:
-        click.echo("lifestyle-prediction execution plan:")
+        click.echo("votus-lifestyle-prediction execution plan:")
         for command in commands:
             click.echo(f"[{command.name}] {command.display_command()}")
     else:

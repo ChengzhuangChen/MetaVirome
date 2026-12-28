@@ -38,8 +38,8 @@ MetaVirome
     ├── qc_assembly
     ├── virus-identification
     ├── votus-cluster
-    ├── tax-classification
-    ├── lifestyle-prediction
+    ├── votus-tax-classification
+    ├── votus-lifestyle-prediction
     ├── votus-mapping
     ├── virus-binning
     ├── votus-diversity
@@ -53,8 +53,8 @@ MetaVirome
 模块按依赖顺序串联执行，编号输出目录不代表执行顺序。`virus-identification` 已实现
 三工具调用、1-of-3 并集、2-of-3 共识与 3-of-3 交集；`votus-cluster` 已实现
 CheckV 过滤、MMseqs2 聚类和 vOTU 代表序列 CheckV 质量评估；
-`tax-classification` 已实现 MetaVirome 多证据整合模式和 geNomad 独立模式。
-`lifestyle-prediction` 已实现 DeePhage 和 PhaTYP 双方法，主流程默认 DeePhage。
+`votus-tax-classification` 已实现 MetaVirome 多证据整合模式和 geNomad 独立模式。
+`votus-lifestyle-prediction` 已实现 DeePhage 和 PhaTYP 双方法，主流程默认 DeePhage。
 `votus-mapping` 已实现 Bowtie2/SAMtools 回贴、并发样本调度及 CoverM 丰度计算。
 `virus-binning` 已实现 curated contig/vOTU 双模式、BAM reference 一致性检查、vRhyme
 分箱，以及 vMAG 与未分箱病毒基因组目录发布。独立分箱未提供 BAM/coverage 时可从
@@ -128,7 +128,7 @@ MetaVirome run votus-cluster \
 vOTU 分类学注释模块示例：
 
 ```bash
-MetaVirome run tax-classification \
+MetaVirome run votus-tax-classification \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/03_taxonomy_classification \
     -m integrated \
@@ -139,12 +139,12 @@ MetaVirome run tax-classification \
 
 `integrated` 是主流程默认模式，综合 RefSeq、marker VOG、vConTACT3 和 geNomad
 证据；使用 `-m genomad` 可仅运行 geNomad 分类。详细说明见
-[tax-classification README](taxonomy_classification/README.md)。
+[votus-tax-classification README](taxonomy_classification/README.md)。
 
 病毒生活方式预测模块示例：
 
 ```bash
-MetaVirome run lifestyle-prediction \
+MetaVirome run votus-lifestyle-prediction \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/04_lifestyle_prediction \
     -m deephage \
@@ -155,7 +155,7 @@ MetaVirome run lifestyle-prediction \
 DeePhage 的四个模型已经内置在源码中，无需另外安装或指定模型目录。主流程默认
 使用 DeePhage；使用 `-m phatyp` 可切换到 PhaBOX2/PhaTYP，并自动
 调用 `MetaVirome_db/phabox2_db`。详细说明见
-[lifestyle-prediction README](lifestyle_prediction/README.md)。
+[votus-lifestyle-prediction README](lifestyle_prediction/README.md)。
 
 独立 PhaTYP 模式还支持官方通用参数的 MetaVirome 封装：
 `--phatyp-proteins`、`--phatyp-midfolder` 和
@@ -340,8 +340,8 @@ PhaBOX2/CHERRY 流程。`--provide_MAGs` 会自动启用 MAG 增强模式。只�
 | `run qc_assembly` | `Virome-qc_assembly`（fastp、MEGAHIT、metaSPAdes） |
 | `run virus-identification` | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` |
 | `run votus-cluster` | `Virome-CheckV`、`Virome-MMseqs2` |
-| `run tax-classification` | `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`（`genomad` 单方法只使用最后一个） |
-| `run lifestyle-prediction` | `Virome-DeePhage` 或 `Virome-PhaBOX2`（按方法选择） |
+| `run votus-tax-classification` | `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`（`genomad` 单方法只使用最后一个） |
+| `run votus-lifestyle-prediction` | `Virome-DeePhage` 或 `Virome-PhaBOX2`（按方法选择） |
 | `run votus-mapping` | `Virome-mapping`（包含 Bowtie2、SAMtools、CoverM） |
 | `run virus-binning` | `Virome-vRhyme`；从 reads 自动生成 BAM 时还需要 `Virome-mapping` |
 | `run votus-diversity` | `Virome-MetaPop` |
@@ -379,10 +379,10 @@ virus-identification 会从该根目录自动解析三个数据库，不需要�
 VirSorter2 的运行命令会显式传入 `MetaVirome_db/VirSorter2_db`，避免依赖某个
 Linux 用户主目录中的 VirSorter2 配置。
 votus-cluster 同样只接收数据库根目录，并自动解析 `MetaVirome_db/checkv_db`。
-tax-classification 会自动解析 `MetaVirome_db/Tax_db`、`MetaVirome_db/vConTACT3_db` 和
+votus-tax-classification 会自动解析 `MetaVirome_db/Tax_db`、`MetaVirome_db/vConTACT3_db` 和
 `MetaVirome_db/geNomad_db`；默认 integrated 模式使用三个分类环境，`genomad`
 单方法只使用 `Virome-geNomad`。
-lifestyle-prediction 的 DeePhage 方法不使用数据库；PhaTYP 方法自动解析
+votus-lifestyle-prediction 的 DeePhage 方法不使用数据库；PhaTYP 方法自动解析
 `MetaVirome_db/phabox2_db`。
 votus-host-prediction 的默认 iPHoP 方法自动解析 `MetaVirome_db/iPHoP_db`；
 可选 PhaBOX2 方法自动解析 `MetaVirome_db/cherry_db`。MAG 自动增强模式另外使用

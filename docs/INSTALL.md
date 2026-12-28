@@ -677,7 +677,7 @@ conda run -p "$METAVIROME_CONDA_ENV_DIR/Virome-vConTACT3" vcontact3 version
 bash databases/install_databases.sh "$METAVIROME_DB_DIR" "$METAVIROME_CONDA_ENV_DIR" vcontact3 --skip-existing
 ```
 
-数据库安装器调用上游 `prepare_databases`。已有 v230 数据时，可将包含 `230.json` 和 `v230/` 的父目录链接到 `$METAVIROME_DB_DIR/vConTACT3_db`，再执行上面的数据库命令检查。单独运行 `tax-classification -m genomad` 无需这套环境和数据库。
+数据库安装器调用上游 `prepare_databases`。已有 v230 数据时，可将包含 `230.json` 和 `v230/` 的父目录链接到 `$METAVIROME_DB_DIR/vConTACT3_db`，再执行上面的数据库命令检查。单独运行 `votus-tax-classification -m genomad` 无需这套环境和数据库。
 
 ## 维护者：参考数据的构建、迁移与发布
 

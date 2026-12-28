@@ -76,7 +76,7 @@ def test_integrated_mode_builds_meta_taxonomy_chain(tmp_path):
     config = make_config(tmp_path)
     commands = build_taxonomy_commands(config)
 
-    assert MODULE_ENVIRONMENTS["tax-classification"] == (
+    assert MODULE_ENVIRONMENTS["votus-tax-classification"] == (
         "Virome-Tax",
         "Virome-vConTACT3",
         "Virome-geNomad",
@@ -176,7 +176,7 @@ def test_current_genomad_and_evidence_parameters_are_forwarded(tmp_path):
 
 def test_main_run_records_integrated_taxonomy_as_default(tmp_path):
     plan = build_main_run_plan(tmp_path / "out", "all", False, None)
-    taxonomy_step = next(step for step in plan.steps if step.module == "tax-classification")
+    taxonomy_step = next(step for step in plan.steps if step.module == "votus-tax-classification")
 
     assert taxonomy_step.output_dir.name == "03_taxonomy_classification"
     assert taxonomy_step.environments == (

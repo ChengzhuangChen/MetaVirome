@@ -92,7 +92,7 @@ def test_deephage_default_command_and_main_run_profile(tmp_path):
     config = make_config(tmp_path)
     commands = build_lifestyle_commands(config)
 
-    assert MODULE_ENVIRONMENTS["lifestyle-prediction"] == (
+    assert MODULE_ENVIRONMENTS["votus-lifestyle-prediction"] == (
         "Virome-DeePhage",
         "Virome-PhaBOX2",
     )
@@ -117,7 +117,7 @@ def test_deephage_default_command_and_main_run_profile(tmp_path):
     assert config.final_table in commands[1].expected_outputs
 
     plan = build_main_run_plan(tmp_path / "main", "all", False, None)
-    step = next(item for item in plan.steps if item.module == "lifestyle-prediction")
+    step = next(item for item in plan.steps if item.module == "votus-lifestyle-prediction")
     assert step.output_dir.name == "04_lifestyle_prediction"
     assert step.environments == ("Virome-DeePhage",)
     assert plan.metadata["lifestyle_prediction"]["method"] == "deephage"

@@ -511,11 +511,11 @@ def run_ready_main_workflow(
     run_taxonomy_classification(
         taxonomy, resume=resume, force=force, executor=executor
     )
-    completed.append("tax-classification")
+    completed.append("votus-tax-classification")
     run_lifestyle_prediction(
         lifestyle, resume=resume, force=force, executor=executor
     )
-    completed.append("lifestyle-prediction")
+    completed.append("votus-lifestyle-prediction")
     run_votus_mapping(
         mapping, resume=resume, force=force, executor=executor
     )

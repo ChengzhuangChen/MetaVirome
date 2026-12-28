@@ -13,7 +13,7 @@ from .workflow import (
 
 
 @click.command(
-    name="tax-classification",
+    name="votus-tax-classification",
     short_help="Assign taxonomy to vOTU representative sequences",
     context_settings=CONTEXT_SETTINGS,
     help=r"""
@@ -46,7 +46,7 @@ from .workflow import (
     epilog=r"""
     Example:
 
-      MetaVirome run tax-classification \
+      MetaVirome run votus-tax-classification \
         -i /path/to/02_votus_cluster/vOTUs.fasta \
         -o /path/to/03_taxonomy_classification \
         -m integrated -t 20 \
@@ -267,7 +267,7 @@ def taxonomy_classification_cmd(ctx, **kwargs):
         raise click.ClickException(str(error)) from error
 
     if kwargs["dry_run"]:
-        click.echo("tax-classification execution plan:")
+        click.echo("votus-tax-classification execution plan:")
         for command in commands:
             click.echo(f"[{command.name}] {command.display_command()}")
     else:

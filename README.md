@@ -182,8 +182,8 @@ MetaVirome run --help
 | `virus-identification` | [Virus identification](MetaVirome/virus_identification/README.md) |
 | `votus-cluster` | [Filtering and clustering](MetaVirome/votus_cluster/README.md) |
 | `virus-binning` | [Genome binning](MetaVirome/virus_binning/README.md) |
-| `tax-classification` | [Taxonomy](MetaVirome/taxonomy_classification/README.md) |
-| `lifestyle-prediction` | [Lifestyle](MetaVirome/lifestyle_prediction/README.md) |
+| `votus-tax-classification` | [Taxonomy](MetaVirome/taxonomy_classification/README.md) |
+| `votus-lifestyle-prediction` | [Lifestyle](MetaVirome/lifestyle_prediction/README.md) |
 | `votus-mapping` | [Read mapping and abundance](MetaVirome/votus_mapping/README.md) |
 | `votus-diversity` | [Population diversity](MetaVirome/votus_diversity/README.md) |
 | `votus-AMG` | [Candidate metabolic genes](MetaVirome/votus_amg/README.md) |

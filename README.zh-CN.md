@@ -148,8 +148,8 @@ MetaVirome
     ├── qc_assembly
     ├── virus-identification
     ├── votus-cluster
-    ├── tax-classification
-    ├── lifestyle-prediction
+    ├── votus-tax-classification
+    ├── votus-lifestyle-prediction
     ├── votus-mapping
     ├── virus-binning
     ├── votus-diversity

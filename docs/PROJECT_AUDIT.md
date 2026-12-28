@@ -35,8 +35,8 @@ Assembled contigs
 | `qc_assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes；独立执行 | `Virome-qc_assembly`；无数据库 |
 | `virus-identification` | `-m all` 表示至少 2/3 支持；`int` 为 3/3、`un` 为 1/3；统一 `-l 5000`，最低 1000 | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` 按方法选择；对应 `VIBRANT_db`、`VirSorter2_db`、`geNomad_db` |
 | `votus-cluster` | CheckV 过滤后 MMseqs2；默认 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-MMseqs2`；`checkv_db` |
-| `tax-classification` | 默认 integrated，可选 genomad；vConTACT3 采用 v230 参考库 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |
-| `lifestyle-prediction` | 默认 DeePhage，可选 PhaTYP；四个 DeePhage 模型随源码提供 | `Virome-DeePhage` 或 `Virome-PhaBOX2`；后者使用 `phabox2_db` |
+| `votus-tax-classification` | 默认 integrated，可选 genomad；vConTACT3 采用 v230 参考库 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |
+| `votus-lifestyle-prediction` | 默认 DeePhage，可选 PhaTYP；四个 DeePhage 模型随源码提供 | `Virome-DeePhage` 或 `Virome-PhaBOX2`；后者使用 `phabox2_db` |
 | `votus-mapping` | Bowtie2、SAMtools、CoverM；丰度指标默认 `rpkm,tpm` | `Virome-mapping`；无数据库 |
 | `virus-binning` | 默认 contigs 模式；最短 scaffold 默认且最低 2000；未提供 BAM/coverage 时可由 reads 建 BAM | `Virome-vRhyme`；自动 mapping 另需 `Virome-mapping` |
 | `votus-diversity` | MetaPop；复用与输入 FASTA 一致的 BAM；full/macro 需要归一化来源；`-r` 不负责生成 BAM | `Virome-MetaPop`；无数据库 |

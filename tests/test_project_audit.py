@@ -162,7 +162,7 @@ def test_database_check_only_includes_installation_state(tmp_path, state):
 
 
 def test_taxonomy_help_lists_current_network():
-    result = CliRunner().invoke(cli, ["run", "tax-classification", "--help"])
+    result = CliRunner().invoke(cli, ["run", "votus-tax-classification", "--help"])
     assert result.exit_code == 0
     assert "vConTACT3" in result.output
 

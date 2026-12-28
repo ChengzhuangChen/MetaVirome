@@ -1,9 +1,9 @@
-# tax-classification 子命令
+# votus-tax-classification 子命令
 
 输出目录：`-o` 默认指定结果根目录，自动添加 `03_taxonomy_classification/`；已指定标准模块目录则直接使用。
 已有运行记录的旧目录保留原布局。详见[输出目录与零结果说明](../../docs/OUTPUTS_AND_EMPTY_RESULTS.md)。
 
-`MetaVirome run tax-classification` 对 `votus-cluster` 生成的
+`MetaVirome run votus-tax-classification` 对 `votus-cluster` 生成的
 `vOTUs.fasta` 进行病毒分类学注释。
 
 推荐输入和输出路径：
@@ -169,7 +169,7 @@ MetaVirome_db/
 默认 integrated 模式：
 
 ```bash
-MetaVirome run tax-classification \
+MetaVirome run votus-tax-classification \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/03_taxonomy_classification \
     -t 20 \
@@ -180,7 +180,7 @@ MetaVirome run tax-classification \
 高灵敏度 integrated 示例：
 
 ```bash
-MetaVirome run tax-classification \
+MetaVirome run votus-tax-classification \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/03_taxonomy_classification \
     -m integrated \
@@ -194,7 +194,7 @@ MetaVirome run tax-classification \
 geNomad 单方法：
 
 ```bash
-MetaVirome run tax-classification \
+MetaVirome run votus-tax-classification \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/03_taxonomy_classification \
     -m genomad \

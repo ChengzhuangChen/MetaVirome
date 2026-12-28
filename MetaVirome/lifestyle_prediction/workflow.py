@@ -201,7 +201,7 @@ def prepare_output_directory(
             )
     elif previous and not force:
         raise FileExistsError(
-            "The output directory already contains lifestyle-prediction results; "
+            "The output directory already contains votus-lifestyle-prediction results; "
             "use --resume for an identical run or --force to restart."
         )
     if dry_run:
@@ -442,7 +442,7 @@ def run_lifestyle_prediction(
     _append_log(
         log,
         "INFO",
-        "MetaVirome lifestyle-prediction workflow started.",
+        "MetaVirome votus-lifestyle-prediction workflow started.",
         f"Mode: {manifest['mode']}",
         f"Method: {config.method}",
         f"Input vOTUs: {config.input_votus}",
@@ -479,7 +479,7 @@ def run_lifestyle_prediction(
                 missing.append(path)
         if missing:
             raise FileNotFoundError(
-                "Required lifestyle-prediction resources are missing: "
+                "Required votus-lifestyle-prediction resources are missing: "
                 + ", ".join(str(path) for path in missing)
             )
         for command in commands:
@@ -524,7 +524,7 @@ def run_lifestyle_prediction(
         _append_log(
             log,
             "SUCCESS",
-            "MetaVirome lifestyle-prediction completed successfully.",
+            "MetaVirome votus-lifestyle-prediction completed successfully.",
             f"Canonical lifestyle table: {config.final_table}",
             f"Summary: {config.summary_table}",
         )
@@ -542,7 +542,7 @@ def run_lifestyle_prediction(
         _append_log(
             log,
             "ERROR",
-            "MetaVirome lifestyle-prediction failed.",
+            "MetaVirome votus-lifestyle-prediction failed.",
             f"Exception type: {type(error).__name__}",
             f"Exception message: {error}",
             "Python traceback:",

@@ -117,7 +117,7 @@ class TaxonomyClassificationConfig:
 
     @property
     def taxonomy_database(self) -> Path:
-        return database_path(self.database_root, "tax-classification")
+        return database_path(self.database_root, "votus-tax-classification")
 
     @property
     def genomad_database(self) -> Path:
@@ -230,7 +230,7 @@ def prepare_output_directory(config, *, force: bool, resume: bool, dry_run: bool
             )
     elif previous and not force:
         raise FileExistsError(
-            "The output directory already contains tax-classification results; "
+            "The output directory already contains votus-tax-classification results; "
             "use --resume for an identical run or --force to restart."
         )
     if dry_run:
@@ -549,7 +549,7 @@ def run_taxonomy_classification(
         log.parent.mkdir(parents=True, exist_ok=True)
         log.write_text("", encoding="utf-8")
     _append_log(
-        log, "INFO", "MetaVirome tax-classification workflow started.",
+        log, "INFO", "MetaVirome votus-tax-classification workflow started.",
         f"Mode: {manifest['mode']}", f"Method: {config.method}",
         f"Input vOTUs: {config.input_votus}", f"Output directory: {config.output_dir}",
         f"Threads: {config.threads}", f"geNomad database: {config.genomad_database}",
@@ -605,7 +605,7 @@ def run_taxonomy_classification(
         )
         _write_json(run_manifest_path(config), manifest)
         _append_log(
-            log, "SUCCESS", "MetaVirome tax-classification completed successfully.",
+            log, "SUCCESS", "MetaVirome votus-tax-classification completed successfully.",
             f"Canonical taxonomy: {config.final_taxonomy}",
             f"Evidence table: {config.evidence_table}",
             f"Summary: {config.summary_table}",
@@ -619,7 +619,7 @@ def run_taxonomy_classification(
         )
         _write_json(run_manifest_path(config), manifest)
         _append_log(
-            log, "ERROR", "MetaVirome tax-classification failed.",
+            log, "ERROR", "MetaVirome votus-tax-classification failed.",
             f"Exception type: {type(error).__name__}", f"Exception message: {error}",
             "Python traceback:", traceback.format_exc().rstrip(),
             "Inspect this workflow log and the most recent step .log/.log.json files.",

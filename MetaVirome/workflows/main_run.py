@@ -98,15 +98,15 @@ def build_main_run_plan(
         3,
         "taxonomy_classification",
         "Virus taxonomy classification",
-        "tax-classification",
-        MODULE_ENVIRONMENTS["tax-classification"],
+        "votus-tax-classification",
+        MODULE_ENVIRONMENTS["votus-tax-classification"],
         ("votus_cluster",),
     )
     add_step(
         4,
         "lifestyle_prediction",
         "Virus lifestyle prediction",
-        "lifestyle-prediction",
+        "votus-lifestyle-prediction",
         ("Virome-DeePhage",),
         ("votus_cluster",),
     )

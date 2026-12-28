@@ -146,7 +146,7 @@ MetaVirome_db/
 
 VIBRANT 进一步使用 `VIBRANT_db/databases` 和 `VIBRANT_db/files`。VirSorter2
 通过运行参数 `--db-dir` 显式读取 `VirSorter2_db`；geNomad 使用
-`geNomad_db` 作为 end-to-end/annotate 的数据库位置。tax-classification
+`geNomad_db` 作为 end-to-end/annotate 的数据库位置。votus-tax-classification
 默认同时使用 `Tax_db`、`vConTACT3_db` 和 `geNomad_db`。工具适配器不保存用户服务器的
 绝对路径。
 
@@ -329,7 +329,7 @@ coverage、模型、网络聚类和 bin 过滤参数。原始动态编号结果�
 每次成功运行都会写入原始结果完成清单；续跑时同时核对步骤指纹、动态结果表、
 bin FASTA 清单和固定结果摘要，目录存在但内容缺失不会被误判为完成。
 
-## tax-classification 内部步骤
+## votus-tax-classification 内部步骤
 
 默认 `integrated` 模式由 MetaVirome 自行组织四类证据：
 
@@ -353,7 +353,7 @@ MetaVirome evidence normalization and deterministic selection
 
 `genomad` 单方法模式只保留 geNomad annotate 和 MetaVirome 标准结果发布两个步骤。
 
-## lifestyle-prediction 内部步骤
+## votus-lifestyle-prediction 内部步骤
 
 输入固定为 `02_votus_cluster/vOTUs.fasta`，主流程默认采用 DeePhage：
 

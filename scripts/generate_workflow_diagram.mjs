@@ -89,10 +89,10 @@ edge('publish_catalogue','clustering','votus',{via:[{x:2245,y:713},{x:1280,y:713
 
 text('community_heading',365,897,'TAXONOMY, LIFESTYLE & COMMUNITY PROFILING',{size:23,bold:true,color:'#2A7650'});
 box('taxonomy',60,935,550,220,'community',[
-  row('03  Taxonomic classification',37,27,true),row('run tax-classification',69,18,false,muted),row('geNomad · DIAMOND · HMMER · vConTACT3',109,21),row('Integrated evidence (default)',143,23),row('geNomad-only mode (optional)',177,21),row('Output: vOTU taxonomy',205,21,true)
+  row('03  Taxonomic classification',37,27,true),row('run votus-tax-classification',69,18,false,muted),row('geNomad · DIAMOND · HMMER · vConTACT3',109,21),row('Integrated evidence (default)',143,23),row('geNomad-only mode (optional)',177,21),row('Output: vOTU taxonomy',205,21,true)
 ]);
 box('lifestyle',690,935,550,220,'community',[
-  row('04  Lifestyle prediction',37,27,true),row('run lifestyle-prediction',69,18,false,muted),row('DeePhage (default)',112,25),row('PhaBOX2 / PhaTYP (optional)',150,22),row('Output: lifestyle annotations',201,22,true)
+  row('04  Lifestyle prediction',37,27,true),row('run votus-lifestyle-prediction',69,18,false,muted),row('DeePhage (default)',112,25),row('PhaBOX2 / PhaTYP (optional)',150,22),row('Output: lifestyle annotations',201,22,true)
 ]);
 box('mapping',1320,935,550,220,'community',[
   row('05  Mapping & abundance',37,27,true),row('run votus-mapping',69,18,false,muted),row('Inputs: final vOTUs + paired-end reads',108,22),row('Bowtie2 · samtools · CoverM',146,24),row('Sorted BAM + index · RPKM / TPM',199,23,true)

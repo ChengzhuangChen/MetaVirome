@@ -1,9 +1,9 @@
-# lifestyle-prediction 子命令
+# votus-lifestyle-prediction 子命令
 
 输出目录：`-o` 默认指定结果根目录，自动添加 `04_lifestyle_prediction/`；已指定标准模块目录则直接使用。
 已有运行记录的旧目录保留原布局。详见[输出目录与零结果说明](../../docs/OUTPUTS_AND_EMPTY_RESULTS.md)。
 
-`MetaVirome run lifestyle-prediction` 对 `votus-cluster` 产生的
+`MetaVirome run votus-lifestyle-prediction` 对 `votus-cluster` 产生的
 `vOTUs.fasta` 进行病毒生活方式预测。独立运行时，`-o` 默认是结果根目录，自动追加 `04_lifestyle_prediction/`；
 主流程使用：
 
@@ -140,7 +140,7 @@ PhaBOX2 版本生成多份候选表，可通过 `--phatyp-result-file` 明确指
 主流程默认等价的 DeePhage 方法：
 
 ```bash
-MetaVirome run lifestyle-prediction \
+MetaVirome run votus-lifestyle-prediction \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/04_lifestyle_prediction \
     -m deephage \
@@ -151,7 +151,7 @@ MetaVirome run lifestyle-prediction \
 PhaTYP 方法：
 
 ```bash
-MetaVirome run lifestyle-prediction \
+MetaVirome run votus-lifestyle-prediction \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/04_lifestyle_prediction \
     -m phatyp \
@@ -164,7 +164,7 @@ MetaVirome run lifestyle-prediction \
 使用预计算蛋白并调整 PhaTYP 蛋白比对覆盖率：
 
 ```bash
-MetaVirome run lifestyle-prediction \
+MetaVirome run votus-lifestyle-prediction \
     -i /path/to/02_votus_cluster/vOTUs.fasta \
     -o /path/to/04_lifestyle_prediction \
     -m phatyp \

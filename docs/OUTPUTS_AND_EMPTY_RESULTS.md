@@ -10,8 +10,8 @@
 | `qc_assembly` | `00_qc_assembly` |
 | `virus-identification` | `01_virus_identification` |
 | `votus-cluster` | `02_votus_cluster` |
-| `tax-classification` | `03_taxonomy_classification` |
-| `lifestyle-prediction` | `04_lifestyle_prediction` |
+| `votus-tax-classification` | `03_taxonomy_classification` |
+| `votus-lifestyle-prediction` | `04_lifestyle_prediction` |
 | `votus-mapping` | `05_votu_mapping` |
 | `virus-binning` | `06_virus_binning` |
 | `votus-diversity` | `07_votu_diversity` |
