@@ -9,16 +9,36 @@ English · [简体中文](README.zh-CN.md) · [Installation guide (中文)](docs
 **Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
 School of Engineering, Westlake University
 
-
-MetaVirome is a modular command-line workflow for viral metagenomics on Linux x86_64. It accepts assembled contigs and paired-end reads. Individual modules can also run separately.
+MetaVirome is a modular command-line workflow for viral metagenomics on Linux x86_64. It accepts assembled contigs and paired-end reads. It builds a catalog of viral operational taxonomic units (vOTUs) and reports quality, abundance, taxonomy, diversity and predicted functions. Each of the 11 modules can also run separately.
 
 **Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Review storage requirements before installing.
+
+[Instruction](#instruction) · [Installation](#installation) · [First run](#4-preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
+
+## Workflow
 
 ![MetaVirome workflow](docs/assets/metavirome-workflow.svg)
 
 [Workflow PNG](docs/assets/metavirome-workflow.png) · [Editable SVG](docs/assets/metavirome-workflow.svg) · [Output layout](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
 
-## Choose an installation profile
+## Instruction
+
+### Before you install
+
+Start with the files you have. The default workflow takes one assembled FASTA and one or more pairs of reads. If you have raw reads only, use the [standalone QC and assembly module](MetaVirome/qc_assembly/README.md) first. If you already have a vOTU catalog, go to the [module reference](#command-reference) to run individual analyses.
+
+| Input | What to supply |
+|---|---|
+| Assembly | One uncompressed `.fa` or `.fasta` file. Use unique sequence identifiers. |
+| Reads | A directory containing paired, non-empty `.fastq` or `.fq` files, optionally gzip-compressed. Only files at the top level are scanned. |
+| Output | A writable directory for this run. Use a separate directory for a different assembly or parameter set. |
+| Optional MAGs | An absolute path to a directory of metagenome-assembled genomes from the same dataset. Select the MAG profile before installation. |
+
+For example, a two-sample directory may contain `Lake01_R1.fastq.gz`, `Lake01_R2.fastq.gz`, `Lake02_R1.fastq.gz` and `Lake02_R2.fastq.gz`. The parser also recognizes `_R1_001` / `_R2_001` and `.1` / `.2`. Move unrelated FASTQ files out of the directory to avoid ambiguous pairs.
+
+Use Linux x86_64 with Bash 4+, Git, Conda and access to the required repositories. Check that `flock`, `tee`, `sha256sum`, `awk`, `find`, `tar`, `gzip` and `wget` are available. On a cluster, use an allocated node with network access and storage shared with compute jobs. For a full installation, budget 100–150 GB for software, caches and temporary files plus at least 1 TB for databases. These estimates exclude analysis outputs.
+
+### Choose an installation profile
 
 | Goal | Options for both setup commands | Environments including core |
 |---|---|---:|
@@ -26,16 +46,14 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 | Default workflow with custom MAG support | `--with-mags` | 16 |
 | All modules, including standalone read QC and assembly | `--profile all` | 19 |
 
-The installation profile controls available resources. It does not change which steps run. Existing users who need the former full CLI installation must select `--profile all` for both setup and verification.
+The installation profile controls available resources. It does not change which steps run. For a complete installation, select `--profile all` for both setup and verification.
 
-## Quick start
-
-Use Bash 4+, Git, an initialized Conda installation and a network-enabled Linux compute node. For the full installation, budget 100–150 GB for software and caches plus at least 1 TB for databases. These are planning estimates. Check [prerequisites and recovery](docs/INSTALL.md) first.
+## Installation
 
 ```mermaid
 flowchart LR
-    A["Core CLI"] --> B["Tool environments"]
-    B --> C["Database preview"]
+    A["Core CLI"] --> B["Database preview"]
+    B --> C["Tool environments"]
     C --> D["Database setup"]
     D --> E["Resource check"]
 ```
@@ -71,17 +89,72 @@ MetaVirome set_up_env
 MetaVirome download
 ```
 
-For a single shared prefix, [install.sh](install.sh) is an alternative to these installation steps. Use only one installation route.
+On a cluster, export the paths and activate the core environment again inside each job. If installation stops, retain the logs and caches under the selected roots. For a single shared prefix, [install.sh](install.sh) is an alternative to these installation steps. Use only one installation route.
 
-### 3. Check resources before your first run
+### 3. Verify your installation
 
-Provide a FASTA assembly ending in `.fa` or `.fasta` and a directory of paired files such as `sample_R1.fastq.gz` and `sample_R2.fastq.gz`. Use a new output directory.
+Check the CLI before submitting a long job. The commands below use the default profile. If you installed a different profile, supply the same options to both checks.
 
 ```bash
-MetaVirome main-run -i /path/to/contigs.fasta -r /path/to/reads -o /path/to/results --check-only
+MetaVirome --version
+MetaVirome set_up_env --check-only
+MetaVirome download --check-only
 ```
 
-After a successful check, repeat the command without `--check-only` to start. The default workflow skips assembly. Steps run sequentially, even where the diagram shows shared inputs.
+The version should be `0.1.0`. Database installation reports `DATABASE_INSTALL_STATUS=VALIDATED` on success. A later read-only check reports `DATABASE_VALIDATION_STATUS=VALIDATED`. The environment checker writes reports under `$METAVIROME_CONDA_ENV_DIR/.install/`. Skip the two additional checks if setup has just validated the same resources.
+
+### 4. Preview and run
+
+Edit the three paths below. They refer to your own data. The example assumes that the core environment is active and both installation paths are exported.
+
+```bash
+ASSEMBLY="/path/to/contigs.fasta"
+READS="/path/to/clean_reads"
+OUT="/path/to/results"
+
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" --plan-only
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" --check-only
+```
+
+Read `$OUT/MetaVirome_plan.json` to confirm the selected steps and output paths. The second command checks resources. Neither command runs the analysis or verifies the biological contents of the input files. If both commands succeed, start the workflow with the same paths.
+
+```bash
+MetaVirome main-run -i "$ASSEMBLY" -r "$READS" -o "$OUT" -t 8
+```
+
+This example uses eight threads. Set `-t` to match the CPUs allocated to the job. The workflow runs modules sequentially. The directory numbers identify modules and do not specify execution order.
+
+### 5. Run a single module
+
+Use `MetaVirome run` when you need one analysis. For example, after the default workflow produces a catalog, preview a separate mapping job without changing the original results.
+
+```bash
+MetaVirome run votus-mapping --help
+MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" -o "${OUT}_mapping" --dry-run
+```
+
+Remove `--dry-run` to execute the module. MetaVirome adds `05_votu_mapping/` to the output root. If you supply a directory already named `05_votu_mapping`, the module uses it directly.
+
+## Parameters
+
+| Main command option | Default | Meaning |
+|---|---|---|
+| `-i`, `--input_contigs` | Required | Assembly FASTA |
+| `-r`, `--input_reads` | Required | Paired-read directory or a quoted expression such as `'A_R1.fq,A_R2.fq;B_R1.fq,B_R2.fq'` |
+| `-o`, `--output_dir` | Required | Run directory |
+| `-c`, `--conda_env_dir` | `METAVIROME_CONDA_ENV_DIR` | Parent of all tool environments |
+| `-d`, `--db_dir` | `METAVIROME_DB_DIR` | Shared database root |
+| `-t`, `--threads` | `8` | Thread budget per sequential module |
+| `-m`, `--methods` | `all` | Support from at least two of three callers. `int` requires all three, `un` accepts any one. `vb`, `vs2` and `gn` select VIBRANT, VirSorter2 and geNomad, respectively. |
+| `-l`, `--len` | `5000` | Minimum input length in bp for identification. Downstream modules retain their own thresholds. |
+| `--checkv-provirus-policy` | `retain` | Keep whole contigs after evidence filtering. Alternatives are `trim` and `exclude`. |
+| `--host-method` | `iphop` | Host prediction backend. The optional `phabox2` backend requires the full installation. |
+| `-p`, `--provide_MAGs` | Omitted | Absolute path to optional MAGs |
+| `--no-host-predictions` | Off | Skip host prediction. Omit MAG and host-method options when using this flag. |
+
+**Two uses of `all`.** The installation flag `--profile all` installs all supported methods. The analysis flag `--methods all` selects the two-of-three consensus rule. Installing a larger profile never changes the default analysis.
+
+### Preview and validation modes
 
 | Command option | What happens |
 |---|---|
@@ -116,6 +189,112 @@ MetaVirome run --help
 | `votus-anti-defense` | [Anti-defense annotation](MetaVirome/votus_anti_defense/README.md) |
 
 Aliases include `setup-env` for `set_up_env`, `qc-assembly` for `qc_assembly`, and `votus-amg` for `votus-AMG`. Use `--help` after any command for its options.
+
+## Output guide
+
+Start with `MetaVirome_execution.json` in the output root. Check `status` and `completed_modules` before opening downstream tables. The files below are relative to `$OUT` and reflect a default run that retained viruses.
+
+| Question | File or directory |
+|---|---|
+| Which contigs passed the caller consensus? | `01_virus_identification/consensus/final_virus_contigs.fasta` |
+| What did the initial quality filter remove? | `02_votus_cluster/checkv_filter/filter_summary.tsv` |
+| Which sequences represent the vOTUs? | `02_votus_cluster/vOTUs.fasta` |
+| Which sequences belong to each cluster? | `02_votus_cluster/vOTU_clusters.tsv` |
+| What is the quality of each representative? | `02_votus_cluster/vOTUs_quality_summary.tsv` |
+| What taxonomic and lifestyle predictions are available? | `03_taxonomy_classification/vOTU_taxonomy.tsv` and `04_lifestyle_prediction/vOTU_lifestyle.tsv` |
+| How abundant is each vOTU across samples? | `05_votu_mapping/vOTU_abundance_rpkm_tpm.tsv` |
+| How were contigs binned? | `06_virus_binning/vRhyme_binning_summary.tsv` |
+| Where are the diversity results and logs? | `07_votu_diversity/` |
+| Which auxiliary metabolic genes were predicted? | `08_votus_amg/vOTUs_AMGs.tsv` |
+| Which hosts were predicted? | `09_votus_host_prediction/vOTU_host_predictions.tsv` for the default backend |
+| Where is the per-vOTU anti-defense summary? | `10_votus_anti_defense/02_summary/vOTU_antidefense_summary.tsv` |
+
+**Two quality assessments.** Before clustering, MetaVirome excludes `Not-determined` records and applies the configured evidence filters. The final CheckV table describes the selected representatives. Its rows need not match the initial table.
+
+**Two mapping steps.** Contig mapping provides coverage for binning. The BAM files under `05_votu_mapping/bam/` use the final vOTU catalog and support diversity analysis. These files have different reference sequences. See [output layout and empty results](docs/OUTPUTS_AND_EMPTY_RESULTS.md).
+
+## Troubleshooting
+
+| What you see | What to check |
+|---|---|
+| `MetaVirome: command not found` | Activate the core environment and run `command -v MetaVirome`. Confirm that the executable belongs to the intended installation. |
+| Missing environment or database | Check the exported paths in this shell. Compare the profile used for setup with the requested module. Repeat the matching `--check-only` command. |
+| Read pairing error | Confirm that both mates are present, non-empty and uniquely named in the top-level reads directory. |
+| Interrupted installation | Check the first error in the installation log. Retain existing downloads and rerun the same setup command after correcting the cause. |
+| Previous analysis records exist | Use `--resume` only with matching inputs, resources and parameters. For a changed analysis, choose a new output directory. `--force` can remove managed results. |
+| `completed-no-viruses` | The workflow completed with no retained sequences. Inspect `stop_stage`, `reason` and `skipped_modules`. Missing downstream tables are expected in this case. |
+| `failed` | Inspect `error` and the module logs before retrying. A failed module does not establish a biological absence. |
+
+## Citation
+
+Chen, C. (2026). *MetaVirome* (version 0.1.0) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
+
+For a reproducible methods section, record the Git commit, profile, software versions, database releases and any changes to defaults. A machine-readable citation is available in [CITATION.cff](CITATION.cff).
+
+## Acknowledgement
+
+We thank the developers and maintainers of the software and reference resources below. We also thank the authors of [ViOTUcluster](https://github.com/liusihang/ViOTUcluster) ([paper](https://doi.org/10.1002/imo2.70023)) and [ViWrap](https://github.com/AnantharamanLab/ViWrap) ([paper](https://doi.org/10.1002/imt2.118)) for their public examples of how to document virome workflows. These two projects are documentation references. Neither is required to run MetaVirome.
+
+Please cite the tools and versions used in your analysis and report the database releases. The references below cover core tools, optional modules and underlying methods. For PhaBOX2, also cite PhaTYP for lifestyle prediction or CHERRY for host prediction, as applicable.
+
+### Read processing and assembly
+
+- **fastp** — Chen S et al. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics* **34**, i884–i890. [DOI](https://doi.org/10.1093/bioinformatics/bty560)
+- **MEGAHIT** — Li D et al. (2015). MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph. *Bioinformatics* **31**, 1674–1676. [DOI](https://doi.org/10.1093/bioinformatics/btv033)
+- **SPAdes** — Bankevich A et al. (2012). SPAdes: a new genome assembly algorithm and its applications to single-cell sequencing. *Journal of Computational Biology* **19**, 455–477. [DOI](https://doi.org/10.1089/cmb.2012.0021)
+- **metaSPAdes** — Nurk S et al. (2017). metaSPAdes: a new versatile metagenomic assembler. *Genome Research* **27**, 824–834. [DOI](https://doi.org/10.1101/gr.213959.116)
+
+### Virus identification, quality assessment and clustering
+
+- **VIBRANT** — Kieft K, Zhou Z, Anantharaman K (2020). VIBRANT: automated recovery, annotation and curation of microbial viruses, and evaluation of viral community function from genomic sequences. *Microbiome* **8**, 90. [DOI](https://doi.org/10.1186/s40168-020-00867-0)
+- **VirSorter2** — Guo J et al. (2021). VirSorter2: a multi-classifier, expert-guided approach to detect diverse DNA and RNA viruses. *Microbiome* **9**, 37. [DOI](https://doi.org/10.1186/s40168-020-00990-y)
+- **geNomad** — Camargo AP et al. (2024). Identification of mobile genetic elements with geNomad. *Nature Biotechnology* **42**, 1303–1312. [DOI](https://doi.org/10.1038/s41587-023-01953-y)
+- **CheckV** — Nayfach S et al. (2021). CheckV assesses the quality and completeness of metagenome-assembled viral genomes. *Nature Biotechnology* **39**, 578–585. [DOI](https://doi.org/10.1038/s41587-020-00774-7)
+- **vRhyme** — Kieft K et al. (2022). vRhyme enables binning of viral genomes from metagenomes. *Nucleic Acids Research* **50**, e83. [DOI](https://doi.org/10.1093/nar/gkac341)
+- **MMseqs2** — Steinegger M, Söding J (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. *Nature Biotechnology* **35**, 1026–1028. [DOI](https://doi.org/10.1038/nbt.3988)
+
+### Read mapping and abundance
+
+- **Bowtie 2** — Langmead B, Salzberg SL (2012). Fast gapped-read alignment with Bowtie 2. *Nature Methods* **9**, 357–359. [DOI](https://doi.org/10.1038/nmeth.1923)
+- **SAMtools** — Li H et al. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics* **25**, 2078–2079. [DOI](https://doi.org/10.1093/bioinformatics/btp352)
+- **SAMtools update** — Danecek P et al. (2021). Twelve years of SAMtools and BCFtools. *GigaScience* **10**, giab008. [DOI](https://doi.org/10.1093/gigascience/giab008)
+- **CoverM** — Aroney STN et al. (2025). CoverM: read alignment statistics for metagenomics. *Bioinformatics* **41**, btaf147. [DOI](https://doi.org/10.1093/bioinformatics/btaf147)
+
+### Sequence searches and taxonomy
+
+- **DIAMOND** — Buchfink B, Xie C, Huson DH (2015). Fast and sensitive protein alignment using DIAMOND. *Nature Methods* **12**, 59–60. [DOI](https://doi.org/10.1038/nmeth.3176)
+- **DIAMOND v2** — Buchfink B, Reuter K, Drost HG (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods* **18**, 366–368. [DOI](https://doi.org/10.1038/s41592-021-01101-x)
+- **BLAST+** — Camacho C et al. (2009). BLAST+: architecture and applications. *BMC Bioinformatics* **10**, 421. [DOI](https://doi.org/10.1186/1471-2105-10-421)
+- **HMMER3** — Eddy SR (2011). Accelerated Profile HMM Searches. *PLOS Computational Biology* **7**, e1002195. [DOI](https://doi.org/10.1371/journal.pcbi.1002195)
+- **vConTACT2** — Jang HB et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature Biotechnology* **37**, 632–639. [DOI](https://doi.org/10.1038/s41587-019-0100-8)
+- **ClusterONE** — Nepusz T, Yu H, Paccanaro A (2012). Detecting overlapping protein complexes in protein-protein interaction networks. *Nature Methods* **9**, 471–472. [DOI](https://doi.org/10.1038/nmeth.1938)
+
+### Lifestyle and host prediction
+
+- **DeePhage** — Wu S et al. (2021). DeePhage: distinguishing virulent and temperate phage-derived sequences in metavirome data with a deep learning approach. *GigaScience* **10**, giab056. [DOI](https://doi.org/10.1093/gigascience/giab056)
+- **PhaBOX2** — Shang J et al. (2026). PhaBOX2: an enhanced web server for discovering and analyzing viral contigs in metagenomic data. *Nucleic Acids Research* **54**, W169–W176. [DOI](https://doi.org/10.1093/nar/gkag382)
+- **PhaTYP** — Shang J, Tang X, Sun Y (2023). PhaTYP: predicting the lifestyle for bacteriophages using BERT. *Briefings in Bioinformatics* **24**, bbac487. [DOI](https://doi.org/10.1093/bib/bbac487)
+- **CHERRY** — Shang J, Sun Y (2022). CHERRY: a Computational metHod for accuratE pRediction of virus–pRokarYotic interactions using a graph encoder–decoder model. *Briefings in Bioinformatics* **23**, bbac182. [DOI](https://doi.org/10.1093/bib/bbac182)
+- **iPHoP** — Roux S et al. (2023). iPHoP: An integrated machine learning framework to maximize host prediction for metagenome-derived viruses of archaea and bacteria. *PLOS Biology* **21**, e3002083. [DOI](https://doi.org/10.1371/journal.pbio.3002083)
+- **GTDB-Tk** — Chaumeil PA et al. (2020). GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database. *Bioinformatics* **36**, 1925–1927. [DOI](https://doi.org/10.1093/bioinformatics/btz848)
+- **GTDB-Tk v2** — Chaumeil PA et al. (2022). GTDB-Tk v2: memory friendly classification with the genome taxonomy database. *Bioinformatics* **38**, 5315–5316. [DOI](https://doi.org/10.1093/bioinformatics/btac672)
+
+### Population diversity and functional annotation
+
+- **MetaPop** — Gregory AC et al. (2022). MetaPop: a pipeline for macro- and microdiversity analyses and visualization of microbial and viral metagenome-derived populations. *Microbiome* **10**, 49. [DOI](https://doi.org/10.1186/s40168-022-01231-0)
+- **DRAM-v** — Shaffer M et al. (2020). DRAM for distilling microbial metabolism to automate the curation of microbiome function. *Nucleic Acids Research* **48**, 8883–8900. [DOI](https://doi.org/10.1093/nar/gkaa621)
+- **DefenseFinder** — Tesson F et al. (2022). Systematic and quantitative view of the antiviral arsenal of prokaryotes. *Nature Communications* **13**, 2561. [DOI](https://doi.org/10.1038/s41467-022-30269-9)
+- **AntiDefenseFinder** — Tesson F et al. (2025). Exploring the diversity of anti-defense systems across prokaryotes, phages and mobile genetic elements. *Nucleic Acids Research* **53**, gkae1171. [DOI](https://doi.org/10.1093/nar/gkae1171)
+
+### Reference databases
+
+We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [IMG/VR](https://genome.jgi.doe.gov/portal/IMG_VR/IMG_VR.home.html), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#官方来源与引用) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+For installation problems or unexpected outputs, [open an issue](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose). Include the version, operating system, profile, redacted command and first error message. Do not attach private samples or credentials.
+
+**Chengzhuang Chen** · School of Engineering, Westlake University · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)
 
 ## Project information
 
