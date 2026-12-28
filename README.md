@@ -19,10 +19,8 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 | Version | Date | Changes |
 |---|---|---|
-| **v0.1.1** | 28 Dec 2026 | Integrated taxonomy now uses **vConTACT3 3.1.6** with the [v230 reference database](https://doi.org/10.5281/zenodo.15598380). MetaVirome retains the original `final_assignments.csv` and uses only unambiguous, named predictions for input vOTUs. |
-| **v0.1.0** | 25 Dec 2026 | Initial development preview with the main workflow, standalone modules, Conda environments and setup guides in English and Chinese. |
-
-**Upgrading to v0.1.1?** Install the [vConTACT3 environment](environments/Virome-vConTACT3.yml) and [reference database](docs/INSTALL.md#vcontact3). Use a new taxonomy output directory because the checkpoint format has changed.
+| **v0.1.1** | 28 Dec 2026 | Integrated taxonomy now uses **vConTACT3 3.1.6** and the **v230** reference database. Both are included in the default installation. |
+| **v0.1.0** | 25 Dec 2026 | Initial development preview with the main workflow, standalone modules and installation guides in English and Chinese. |
 
 [Full changelog](CHANGELOG.md)
 
