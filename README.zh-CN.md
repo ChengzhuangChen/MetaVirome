@@ -1,17 +1,35 @@
-# MetaVirome
+<h1 align="center">
+  <a name="metavirome"></a>
+  <img src="docs/assets/metavirome-wordmark.svg" alt="MetaVirome" width="480">
+</h1>
 
-[English](README.md) · 简体中文 · [安装说明](docs/INSTALL.zh-CN.md) · [使用说明](MetaVirome/README.md)
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.1-147D77" alt="MetaVirome v0.1.1"></a>
+  <a href="docs/INSTALL.zh-CN.md"><img src="https://img.shields.io/badge/Linux-x86__64-42668B" alt="Linux x86_64"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-696390" alt="MIT 许可"></a>
+  <a href="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml"><img src="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml/badge.svg?branch=master" alt="打包与命令行检查"></a>
+</p>
 
-![MetaVirome logo](docs/assets/metavirome-wordmark.svg)
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong>
+</p>
 
-**MetaVirome v0.1.1** · Dec 2026
+<p align="center">
+  <strong>Chengzhuang Chen</strong> · School of Engineering, Westlake University<br>
+  <a href="mailto:chengzhuangchen@gmail.com">chengzhuangchen@gmail.com</a> · Dec 2026
+</p>
 
-**Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
-School of Engineering, Westlake University
+MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流程以组装序列和双端 reads 为输入，构建病毒操作分类单元（vOTU）目录，汇总质量、丰度、分类、多样性和功能预测结果。11 个模块也可独立运行。
 
-MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，目前处于框架开发阶段。
+| 🚀 快速上手 | 🧬 分析流程 | 📚 文档与支持 |
+| :--- | :--- | :--- |
+| [快速安装](#安装) | [工作流程图](#分析流程) | [更新说明](#更新说明) |
+| [完整安装指南](docs/INSTALL.zh-CN.md) | [命令与功能](#命令与功能) | [常见问题](#常见问题) |
+| [首次运行](#首次运行) | [参数与检查](#参数与检查) | [引用与许可](#引用与许可) |
+| [独立模块示例](#独立模块示例) | [结果速查](#结果速查) | [致谢](#致谢) · [反馈问题](https://github.com/ChengzhuangChen/MetaVirome/issues/new/choose) |
 
-[更新说明](#更新说明) · [安装](#安装) · [首次运行](#首次运行) · [参数与检查](#参数与检查) · [结果速查](#结果速查) · [常见问题](#常见问题) · [命令与功能](#命令与功能) · [致谢](#致谢)
+> [!NOTE]
+> **开发预览版。** 全新 Linux 部署和端到端分析仍待验证。安装前请先核对[存储空间需求](docs/INSTALL.zh-CN.md#空间和时间估算)。
 
 ## 更新说明
 
@@ -28,8 +46,8 @@ MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，�
 
 图中分支表示数据依赖，`main-run` 按顺序执行。质控与组装为独立可选步骤。
 
+🖼️ [高清 PNG](docs/assets/metavirome-workflow.png) ·
 [可编辑 SVG](docs/assets/metavirome-workflow.svg) ·
-[高清 PNG](docs/assets/metavirome-workflow.png) ·
 [图形文件说明](docs/VISUALS.md)
 
 ## 安装
@@ -129,6 +147,8 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 
 ## 命令与功能
 
+📖 [各模块详细使用说明](MetaVirome/README.md)
+
 ```text
 MetaVirome
 ├── set_up_env
@@ -174,7 +194,6 @@ metaSPAdes 逐样本组装。所有已完成模块的
 vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原始 vOTU ID。该模块既可
 独立运行，也作为 `main-run` 的默认最终步骤写入 `10_votus_anti_defense/`。
 
-- [完整使用说明](MetaVirome/README.md)
 - [输出目录、零结果与旧结果恢复](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
 - [完整安装说明](docs/INSTALL.zh-CN.md)
 - [架构设计](docs/architecture.md)
@@ -249,5 +268,6 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 
 建议引用：Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
 
-
 引用信息见 [CITATION.cff](CITATION.cff)。原创代码使用 [MIT](LICENSE)，第三方代码与权重见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+<p align="right"><a href="#metavirome">↑ 返回顶部</a></p>

@@ -1,19 +1,35 @@
-# MetaVirome
+<h1 align="center">
+  <a name="metavirome"></a>
+  <img src="docs/assets/metavirome-wordmark.svg" alt="MetaVirome" width="480">
+</h1>
 
-English · [简体中文](README.zh-CN.md) · [Installation guide](docs/INSTALL.md) · [Module reference (中文)](MetaVirome/README.md)
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.1-147D77" alt="MetaVirome v0.1.1"></a>
+  <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/Linux-x86__64-42668B" alt="Linux x86_64"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-696390" alt="MIT license"></a>
+  <a href="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml"><img src="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml/badge.svg?branch=master" alt="Package and CLI checks"></a>
+</p>
 
-![MetaVirome](docs/assets/metavirome-wordmark.svg)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-**MetaVirome v0.1.1** · Dec 2026
-
-**Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
-School of Engineering, Westlake University
+<p align="center">
+  <strong>Chengzhuang Chen</strong> · School of Engineering, Westlake University<br>
+  <a href="mailto:chengzhuangchen@gmail.com">chengzhuangchen@gmail.com</a> · Dec 2026
+</p>
 
 MetaVirome is a modular command-line workflow for viral metagenomics on Linux x86_64. It accepts assembled contigs and paired-end reads. It builds a catalog of viral operational taxonomic units (vOTUs) and reports quality, abundance, taxonomy, diversity and predicted functions. Each of the 11 modules can also run separately.
 
-**Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Review storage requirements before installing.
+| 🚀 Get started | 🧬 Explore the workflow | 📚 Reference & support |
+| :--- | :--- | :--- |
+| [Before you install](#instruction) | [Workflow diagram](#workflow) | [Release notes](#release-notes) |
+| [Quick installation](#installation) | [Commands and modules](#command-reference) | [Troubleshooting](#troubleshooting) |
+| [Installation guide](docs/INSTALL.md) | [Parameters](#parameters) | [Citation](#citation) · [Acknowledgement](#acknowledgement) |
+| [First run](#preview-and-run) | [Output files](#output-guide) | [Contact](#contact) · [License](#project-information) |
 
-[Release notes](#release-notes) · [Instruction](#instruction) · [Installation](#installation) · [First run](#preview-and-run) · [Parameters](#parameters) · [Modules](#command-reference) · [Outputs](#output-guide) · [Troubleshooting](#troubleshooting) · [Citation](#citation) · [Acknowledgement](#acknowledgement) · [Contact](#contact)
+> [!NOTE]
+> **Alpha preview.** A fresh Linux deployment and an end-to-end analysis are still awaiting validation. Check [storage requirements](docs/INSTALL.md#storage-and-time) before installing.
 
 ## Release notes
 
@@ -28,7 +44,7 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 ![MetaVirome workflow](docs/assets/metavirome-workflow.svg)
 
-[Workflow PNG](docs/assets/metavirome-workflow.png) · [Editable SVG](docs/assets/metavirome-workflow.svg) · [Output layout](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
+🖼️ [High-resolution PNG](docs/assets/metavirome-workflow.png) · [Editable SVG](docs/assets/metavirome-workflow.svg) · [Output layout](docs/OUTPUTS_AND_EMPTY_RESULTS.md)
 
 ## Instruction
 
@@ -157,6 +173,8 @@ Remove `--dry-run` to execute the module. MetaVirome adds `05_votu_mapping/` to 
 If preflight fails before execution, correct the reported paths and retry. After execution starts, inspect `MetaVirome_execution.json`. Use `--resume` with the same configuration or select a new output directory. A successful run with no retained viruses records `completed-no-viruses`.
 
 ## Command reference
+
+📖 [Module reference (中文)](MetaVirome/README.md)
 
 ```bash
 MetaVirome main-run --help
@@ -289,3 +307,5 @@ For installation problems or unexpected outputs, [open an issue](https://github.
 [Changelog](CHANGELOG.md) · [Report an issue or contribute](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 Original MetaVirome code is released under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for separate terms covering upstream code and assets.
+
+<p align="right"><a href="#metavirome">↑ Back to top</a></p>
