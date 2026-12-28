@@ -93,7 +93,7 @@ MetaVirome --version
 
 主流程需要一个已组装的 `.fa` 或 `.fasta` 文件，以及一个包含双端 reads 的目录。若只有原始 reads，先阅读[独立质控和组装说明](MetaVirome/qc_assembly/README.md)。若已有 vOTU 代表序列，可直接选择独立模块。
 
-程序只扫描 reads 目录第一层。支持 `.fastq`、`.fq` 和对应的 gzip 压缩文件。每个样本应有唯一的一对非空文件，例如 `Lake01_R1.fastq.gz` 和 `Lake01_R2.fastq.gz`。也支持 `_R1_001` 与 `_R2_001`、`.1` 与 `.2`。
+程序只扫描 reads 目录第一层，支持 `.fastq`、`.fq` 和对应的 gzip 压缩文件。每个样本应有唯一的一对非空文件。[examples/reads](examples/reads) 目录中，Demo01 对应 `Demo01_R1.fastq.gz` 和 `Demo01_R2.fastq.gz`，Demo02 对应 `Demo02_R1.fastq.gz` 和 `Demo02_R2.fastq.gz`。程序也支持 `_R1_001` 与 `_R2_001`、`.1` 与 `.2`。
 
 ```bash
 ASSEMBLY="/path/to/contigs.fasta"
