@@ -35,8 +35,6 @@ REQUIRED_FILES=(
     pro2ictv_8_rank_tax.txt
     marker_VOG.hmm
     VOG_marker_table.txt
-    IMGVR_high-quality_phage_vOTU_representatives.faa
-    IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv
 )
 
 for required_file in "${REQUIRED_FILES[@]}"; do

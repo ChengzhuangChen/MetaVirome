@@ -15,7 +15,7 @@ FULL_ICTV_RANKS = (
     "class", "subclass", "order", "suborder", "family", "subfamily",
     "genus", "subgenus", "species",
 )
-SOURCES = ("refseq", "vog", "vcontact2", "genomad")
+SOURCES = ("refseq", "vog", "vcontact3", "genomad")
 UNCLASSIFIED = ("NA",) * len(RANKS)
 
 
@@ -42,15 +42,13 @@ def parse_arguments():
     parser.add_argument("--refseq-tax-map", type=Path)
     parser.add_argument("--hmm-tblout", type=Path)
     parser.add_argument("--vog-marker-table", type=Path)
-    parser.add_argument("--vcontact-overview", type=Path)
-    parser.add_argument("--imgvr-map", type=Path)
+    parser.add_argument("--vcontact-assignments", type=Path)
     parser.add_argument("--refseq-min-protein-fraction", type=float, default=0.30)
     parser.add_argument("--refseq-min-consensus", type=float, default=0.50)
     parser.add_argument("--vog-hit-evalue", type=float, default=1e-5)
     parser.add_argument("--vog-min-bitscore", type=float, default=40.0)
-    parser.add_argument("--vcontact-min-confidence", type=float, default=0.90)
     parser.add_argument(
-        "--evidence-priority", default="refseq,vog,vcontact2,genomad"
+        "--evidence-priority", default="refseq,vog,vcontact3,genomad"
     )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--evidence-output", required=True, type=Path)
@@ -131,7 +129,7 @@ def parse_priority(value: str):
     items = [item.strip().lower() for item in value.split(",") if item.strip()]
     if len(items) != len(SOURCES) or set(items) != set(SOURCES):
         raise ValueError(
-            "evidence priority must contain refseq,vog,vcontact2,genomad exactly once"
+            "evidence priority must contain refseq,vog,vcontact3,genomad exactly once"
         )
     return {source: index for index, source in enumerate(items)}
 
@@ -310,87 +308,38 @@ def vog_evidence(hmm_path, marker_path, protein_to_votu, max_evalue, min_bitscor
     return output
 
 
-def read_reference_taxonomy(path: Path):
-    output = {}
-    with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if reader.fieldnames is None:
-            raise ValueError(f"IMG/VR reference map has no header: {path}")
-        genome_column = "contig_id" if "contig_id" in reader.fieldnames else reader.fieldnames[1]
-        taxonomy_column = "keywords" if "keywords" in reader.fieldnames else reader.fieldnames[2]
-        for row in reader:
-            genome = str(row[genome_column]).strip()
-            taxonomy = normalize_taxonomy(row[taxonomy_column])
-            if genome and taxonomy != UNCLASSIFIED:
-                if genome in output and output[genome] != taxonomy:
-                    raise ValueError(f"Conflicting IMG/VR taxonomy for genome: {genome}")
-                output[genome] = taxonomy
-    return output
-
-
-def resolve_column(header, candidates, fallback):
-    normalized = {name.strip().lower().replace(" ", "_"): index for index, name in enumerate(header)}
-    for candidate in candidates:
-        if candidate in normalized:
-            return normalized[candidate]
-    if fallback >= len(header):
-        raise ValueError("vContact2 overview does not contain the expected columns")
-    return fallback
-
-
-def vcontact_evidence(overview_path, reference_map_path, votu_ids, min_confidence):
-    reference_taxonomy = read_reference_taxonomy(reference_map_path)
-    overlap = set(votu_ids) & set(reference_taxonomy)
-    if overlap:
-        raise ValueError(
-            "Input vOTU IDs collide with IMG/VR reference IDs: " + ", ".join(sorted(overlap)[:10])
-        )
-    clusters = defaultdict(set)
-    with overview_path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.reader(handle)
-        header = next(reader, None)
-        if header is None:
-            raise ValueError(f"vContact2 overview is empty: {overview_path}")
-        genome_index = resolve_column(header, ("genome", "contig_id", "name"), 0)
-        cluster_index = resolve_column(header, ("vc", "viral_cluster"), 3)
-        confidence_index = resolve_column(
-            header,
-            ("genus_confidence_score", "confidence_score", "genus_confidence"),
-            9,
-        )
-        for row in reader:
-            if len(row) <= max(genome_index, cluster_index, confidence_index):
-                continue
-            genome, cluster, confidence_text = (
-                row[genome_index].strip(), row[cluster_index].strip(), row[confidence_index].strip()
-            )
-            if not genome or not cluster or not confidence_text:
-                continue
-            try:
-                confidence = float(confidence_text)
-            except ValueError:
-                continue
-            if confidence >= min_confidence:
-                clusters[cluster].add(genome)
-
+def vcontact_evidence(path, votu_ids):
+    """Read query predictions only, retaining named, unambiguous ICTV ranks."""
+    queries = set(votu_ids)
+    seen = set()
     assignments = {}
-    votu_set = set(votu_ids)
-    for cluster, members in clusters.items():
-        reference_taxa = {reference_taxonomy[item] for item in members if item in reference_taxonomy}
-        if len(reference_taxa) != 1:
-            continue
-        taxonomy = next(iter(reference_taxa))
-        reference_count = sum(item in reference_taxonomy for item in members)
-        for votu in members & votu_set:
-            assignment = Evidence(
-                "vcontact2", taxonomy,
-                f"viral_cluster={cluster};consistent_references={reference_count}",
-            )
-            if votu in assignments and assignments[votu].taxonomy != taxonomy:
-                raise ValueError(
-                    f"vContact2 assigned conflicting reference lineages to vOTU: {votu}"
-                )
-            assignments[votu] = assignment
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = csv.DictReader(handle)
+        required = {"Genome", "Reference", "realm_prediction", "genus_prediction"}
+        missing = required.difference(rows.fieldnames or ())
+        if missing:
+            raise ValueError(f"Missing vConTACT3 columns: {sorted(missing)}")
+        for row in rows:
+            genome = row["Genome"].strip()
+            if genome not in queries:
+                continue
+            flag = row["Reference"].strip().lower()
+            if flag in {"true", "1"}:
+                raise ValueError(f"Query ID collides with a vConTACT3 reference: {genome}")
+            if flag not in {"false", "0"} or genome in seen:
+                raise ValueError(f"Invalid or duplicate vConTACT3 query: {genome}")
+            seen.add(genome)
+            lineage = []
+            for rank in RANKS:
+                value = (row.get(f"{rank}_prediction") or "").strip()
+                if "|" in value or value.lower().startswith(("novel_", "unclassified", "unknown")):
+                    break
+                lineage.append("NA" if value.lower() in {"", "na", "none", "nan", "-"} else value)
+            taxonomy = normalize_taxonomy(";".join(lineage))
+            if taxonomy != UNCLASSIFIED:
+                assignments[genome] = Evidence("vcontact3", taxonomy, "RefSeq v230")
+    if not seen:
+        raise ValueError(f"No matching vConTACT3 queries in {path}")
     return assignments
 
 
@@ -471,7 +420,7 @@ def main() -> int:
         required = (
             args.protein_map, args.diamond_tsv, args.refseq_tax_map,
             args.hmm_tblout, args.vog_marker_table,
-            args.vcontact_overview, args.imgvr_map,
+            args.vcontact_assignments,
         )
         if any(path is None for path in required):
             raise ValueError("Integrated mode requires every protein and network evidence input")
@@ -493,9 +442,8 @@ def main() -> int:
             args.hmm_tblout, args.vog_marker_table, protein_to_votu,
             args.vog_hit_evalue, args.vog_min_bitscore,
         )
-        evidence["vcontact2"] = vcontact_evidence(
-            args.vcontact_overview, args.imgvr_map, votu_ids,
-            args.vcontact_min_confidence,
+        evidence["vcontact3"] = vcontact_evidence(
+            args.vcontact_assignments, votu_ids,
         )
 
     write_results(

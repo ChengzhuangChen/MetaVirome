@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run GTDB-Tk classify_wf inside the Virome-gtdb-tk environment."""
+"""Run GTDB-Tk classify_wf inside the Virome-GTDB-Tk environment."""
 
 import argparse
 from datetime import datetime, timezone

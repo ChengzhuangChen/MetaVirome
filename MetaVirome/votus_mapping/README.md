@@ -13,7 +13,7 @@
 /path/to/MetaVirome_conda_environments/Virome-mapping
 ```
 
-该环境需安装 Bowtie2、samtools 和 CoverM。MetaVirome 通过环境绝对路径调用工具，
+该环境需安装 Bowtie2、SAMtools 和 CoverM。MetaVirome 通过环境绝对路径调用工具，
 用户无需手动执行 `conda activate`。
 
 ## reads 输入格式
@@ -64,9 +64,9 @@ vOTUs.fasta
 ```
 
 `--threads` 是总线程预算。未指定 `--sample-jobs` 时，程序会结合样本数和线程数
-自动并发最多 4 个样本，并为每个并发样本分别分配 Bowtie2 与 samtools 线程，避免
-简单地让每个样本占用全部线程。BAM 默认采用 samtools 自身的压缩设置；独立子命令
-允许用户调整。主流程保持参考脚本的 Bowtie2 和 samtools 默认行为。
+自动并发最多 4 个样本，并为每个并发样本分别分配 Bowtie2 与 SAMtools 线程，避免
+简单地让每个样本占用全部线程。BAM 默认采用 SAMtools 自身的压缩设置；独立子命令
+允许用户调整。主流程保持参考脚本的 Bowtie2 和 SAMtools 默认行为。
 
 ## 参数
 
@@ -79,9 +79,9 @@ vOTUs.fasta
 | `--conda_env_dir`, `-c` | 是 | — | 包含 `Virome-mapping` 环境的上级目录 |
 | `--sample-jobs` | 否 | 自动 | 并发处理的样本数；自动模式最多 4 个 |
 | `--bowtie2-threads` | 否 | 自动 | 每个并发样本的 Bowtie2 线程数 |
-| `--samtools-threads` | 否 | 自动 | 每个并发样本的 samtools 附加线程数；允许 `0` |
+| `--samtools-threads` | 否 | 自动 | 每个并发样本的 SAMtools 附加线程数；允许 `0` |
 | `--sort-memory` | 否 | `4G` | samtools sort 每线程内存，支持整数或 K/M/G 后缀 |
-| `--sort-compression-level` | 否 | samtools 默认 | BAM 压缩等级 `0–9`；低值更快、高值更省磁盘 |
+| `--sort-compression-level` | 否 | SAMtools 默认 | BAM 压缩等级 `0–9`；低值更快、高值更省磁盘 |
 | `--bowtie2-index-offrate` | 否 | Bowtie2 默认 | Bowtie2 索引 SA 采样率；较低值增加索引内存并可能加快多命中搜索 |
 | `--bowtie2-preset` | 否 | `very-sensitive` | `very-fast`、`fast`、`sensitive`、`very-sensitive` |
 | `--bowtie2-orientation` | 否 | `fr` | 双端方向：`fr`、`rf` 或 `ff` |
@@ -160,7 +160,7 @@ vOTUs.fasta
 └── vOTU_abundance_rpkm_tpm.tsv
 ```
 
-Bowtie2 比对率摘要保存在每个样本的 `*.bowtie2.stderr.log`；samtools 的总 reads、
+Bowtie2 比对率摘要保存在每个样本的 `*.bowtie2.stderr.log`；SAMtools 的总 reads、
 mapped、properly paired 等统计保存在 `flagstat/`；完整命令、线程分配、环境检查、
 步骤状态和错误 traceback 记录在 `logs/votus_mapping.log`。
 

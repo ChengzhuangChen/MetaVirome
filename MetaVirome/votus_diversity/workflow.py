@@ -78,7 +78,7 @@ class VOTUDiversityConfig:
 
     @property
     def environment(self) -> Path:
-        return environment_path(self.conda_environment_root, "Virome-metapop")
+        return environment_path(self.conda_environment_root, "Virome-MetaPop")
 
     @property
     def input_dir(self) -> Path:

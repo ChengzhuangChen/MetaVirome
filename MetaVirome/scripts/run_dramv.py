@@ -197,7 +197,7 @@ def main() -> int:
     executable = shutil.which("DRAM-v.py")
     if executable is None:
         raise FileNotFoundError(
-            "DRAM-v.py was not found in the Virome-dramv Conda environment"
+            "DRAM-v.py was not found in the Virome-DRAM-v Conda environment"
         )
     log_event(f"Wrapper started for step: {args.step}")
     if args.step == "annotate":

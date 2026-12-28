@@ -35,7 +35,7 @@ def make_config(tmp_path):
     (db_root / "checkv_db").mkdir(parents=True)
     env_root = tmp_path / "envs"
     (env_root / "Virome-CheckV").mkdir(parents=True)
-    (env_root / "Virome-mmseq2").mkdir(parents=True)
+    (env_root / "Virome-MMseqs2").mkdir(parents=True)
     return VOTUClusterConfig(
         input_viruses=input_fasta,
         output_dir=tmp_path / "votus",
@@ -50,7 +50,7 @@ def test_default_command_chain_and_path_resolution(tmp_path):
 
     assert MODULE_ENVIRONMENTS["votus-cluster"] == (
         "Virome-CheckV",
-        "Virome-mmseq2",
+        "Virome-MMseqs2",
     )
     assert MAIN_RUN_VOTUS_CLUSTER_PROFILE["mmseqs_min_seq_id"] == 0.95
     assert MAIN_RUN_VOTUS_CLUSTER_PROFILE["mmseqs_coverage"] == 0.85
@@ -68,8 +68,8 @@ def test_default_command_chain_and_path_resolution(tmp_path):
     ]
     assert commands[0].environment.name == "Virome-CheckV"
     assert commands[1].environment.name == "Virome-CheckV"
-    assert commands[2].environment.name == "Virome-mmseq2"
-    assert commands[3].environment.name == "Virome-mmseq2"
+    assert commands[2].environment.name == "Virome-MMseqs2"
+    assert commands[3].environment.name == "Virome-MMseqs2"
     assert commands[4].environment.name == "Virome-CheckV"
 
     mmseqs = commands[2].argv
@@ -601,12 +601,12 @@ def test_resume_rejects_changed_clustering_parameters(tmp_path):
 
 def test_all_environments_are_checked_before_first_step(tmp_path):
     config = make_config(tmp_path)
-    (config.conda_environment_root / "Virome-mmseq2").rmdir()
+    (config.conda_environment_root / "Virome-MMseqs2").rmdir()
     executor = CreatingExecutor()
     try:
         run_votus_cluster(config, executor=executor)
     except FileNotFoundError as error:
-        assert "Virome-mmseq2" in str(error)
+        assert "Virome-MMseqs2" in str(error)
     else:
         raise AssertionError("A missing MMseqs2 environment must fail preflight")
     assert executor.ran == []

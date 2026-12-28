@@ -7,7 +7,7 @@ Usage:
   install_databases.sh DB_ROOT CONDA_ENV_ROOT [OPTIONS] [DATABASE ...]
 
 Database keys:
-  vibrant virsorter2 genomad checkv tax phabox2 gtdb iphop cherry antidefense dram
+  vibrant virsorter2 genomad checkv tax vcontact3 phabox2 gtdb iphop cherry antidefense dram
 
 If no key is supplied, all databases are selected.
 Tax_db is downloaded and built automatically unless a prepared source is set.
@@ -71,10 +71,10 @@ for argument in "$@"; do
     esac
 done
 
-ALL_DATABASES=(vibrant virsorter2 genomad checkv tax phabox2 gtdb iphop cherry antidefense dram)
+ALL_DATABASES=(vibrant virsorter2 genomad checkv tax vcontact3 phabox2 gtdb iphop cherry antidefense dram)
 if [[ "${MAIN_RUN_ONLY}" == 1 ]]; then
     [[ ${#SELECTED[@]} == 0 ]] || { echo "Do not combine --main-run with database keys." >&2; exit 2; }
-    SELECTED=(vibrant virsorter2 genomad checkv tax iphop antidefense dram)
+    SELECTED=(vibrant virsorter2 genomad checkv tax vcontact3 iphop antidefense dram)
     if [[ "${WITH_MAGS}" == 1 ]]; then SELECTED+=(gtdb); fi
 elif [[ ${#SELECTED[@]} == 0 ]]; then
     SELECTED=("${ALL_DATABASES[@]}")
@@ -287,10 +287,19 @@ tax_payload() {
 
 validate_tax_payload() {
     local payload=$1
-    local required=(NCBI_RefSeq_viral.dmnd pro2ictv_8_rank_tax.txt marker_VOG.hmm VOG_marker_table.txt IMGVR_high-quality_phage_vOTU_representatives.faa IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv)
+    local required=(NCBI_RefSeq_viral.dmnd pro2ictv_8_rank_tax.txt marker_VOG.hmm VOG_marker_table.txt)
     for name in "${required[@]}"; do
         [[ -s "${payload}/${name}" ]] || { echo "Prepared Tax_db is missing ${name}." >&2; exit 1; }
     done
+}
+
+install_vcontact3() {
+    local stage
+    stage=$(new_stage vcontact3)
+    mkdir "${stage}/payload"
+    run_in_environment Virome-vConTACT3 vcontact3 prepare_databases \
+        --get-version 230 --set-location "${stage}/payload"
+    publish_payload vcontact3 "${stage}/payload" "${DB_ROOT}/vConTACT3_db"
 }
 
 install_tax() {
@@ -424,7 +433,7 @@ install_iphop() {
 install_dram() {
     local target="${DB_ROOT}/dram_db"
     require_absent "${target}"
-    require_environment Virome-dramv
+    require_environment Virome-DRAM-v
     local command=(DRAM-setup.py prepare_databases --output_dir "${target}" --threads "${THREADS}" --keep_database_files --verbose)
     if [[ "${DRAM_INCLUDE_UNIREF}" != "1" ]]; then command+=(--skip_uniref); fi
     if [[ -n "${METAVIROME_DRAM_INPUT_DIR:-}" ]]; then
@@ -447,20 +456,20 @@ install_dram() {
             fi
         done
     fi
-    run_in_environment Virome-dramv "${command[@]}"
-    run_in_environment Virome-dramv DRAM-setup.py export_config --output_file "${target}/DRAM_CONFIG.json"
+    run_in_environment Virome-DRAM-v "${command[@]}"
+    run_in_environment Virome-DRAM-v DRAM-setup.py export_config --output_file "${target}/DRAM_CONFIG.json"
     [[ -s "${target}/DRAM_CONFIG.json" ]] || { echo "DRAM configuration export failed." >&2; exit 1; }
 }
 
 install_antidefense() {
     local target="${DB_ROOT}/antidefense-finder_db"
     require_absent "${target}"
-    require_environment Virome-antidefense
+    require_environment Virome-AntiDefenseFinder
     local stage payload
     stage=$(new_stage antidefense)
     payload="${stage}/payload"
     mkdir -p "${payload}"
-    run_in_environment Virome-antidefense defense-finder update --models-dir "${payload}"
+    run_in_environment Virome-AntiDefenseFinder defense-finder update --models-dir "${payload}"
     [[ -d "${payload}/defense-finder-models" && -d "${payload}/CasFinder" ]] || {
         echo "DefenseFinder update produced an unexpected model layout." >&2; exit 1;
     }
@@ -490,7 +499,7 @@ final_validation() {
 # Existing payloads are never overwritten. Opt-in reuse requires validation.
 declare -A TARGETS=(
     [vibrant]=VIBRANT_db [virsorter2]=VirSorter2_db [genomad]=geNomad_db
-    [checkv]=checkv_db [tax]=Tax_db [phabox2]=phabox2_db [gtdb]=GTDB_R232_db
+    [checkv]=checkv_db [tax]=Tax_db [vcontact3]=vConTACT3_db [phabox2]=phabox2_db [gtdb]=GTDB_R232_db
     [iphop]=iPHoP_db [cherry]=cherry_db [antidefense]=antidefense-finder_db [dram]=dram_db
 )
 TO_INSTALL=()
@@ -557,13 +566,14 @@ for key in "${SELECTED[@]}"; do
         virsorter2) require_absent "${DB_ROOT}/VirSorter2_db"; require_environment Virome-VirSorter2 ;;
         genomad) require_absent "${DB_ROOT}/geNomad_db"; require_environment Virome-geNomad ;;
         checkv) require_absent "${DB_ROOT}/checkv_db"; require_environment Virome-CheckV ;;
+        vcontact3) require_absent "${DB_ROOT}/vConTACT3_db" ;;
         tax) require_absent "${DB_ROOT}/Tax_db" ;;
         phabox2) require_absent "${DB_ROOT}/phabox2_db" ;;
         gtdb) require_absent "${DB_ROOT}/GTDB_R232_db" ;;
         iphop) require_absent "${DB_ROOT}/iPHoP_db" ;;
         cherry) require_absent "${DB_ROOT}/cherry_db" ;;
-        antidefense) require_absent "${DB_ROOT}/antidefense-finder_db"; require_environment Virome-antidefense ;;
-        dram) require_absent "${DB_ROOT}/dram_db"; require_environment Virome-dramv ;;
+        antidefense) require_absent "${DB_ROOT}/antidefense-finder_db"; require_environment Virome-AntiDefenseFinder ;;
+        dram) require_absent "${DB_ROOT}/dram_db"; require_environment Virome-DRAM-v ;;
     esac
 done
 
@@ -593,6 +603,7 @@ for key in "${SELECTED[@]}"; do
         virsorter2) install_virsorter2 ;;
         genomad) install_genomad ;;
         checkv) install_checkv ;;
+        vcontact3) install_vcontact3 ;;
         tax) install_tax ;;
         phabox2) install_phabox_payload "${DB_ROOT}/phabox2_db" ;;
         gtdb) install_gtdb ;;

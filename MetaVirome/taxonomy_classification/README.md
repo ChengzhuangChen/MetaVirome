@@ -27,7 +27,7 @@
    分类证据；
 2. 使用 DIAMOND 将预测蛋白比对到 NCBI RefSeq viral protein 数据库；
 3. 使用 HMMER 搜索 marker VOG；
-4. 将查询蛋白与 IMG/VR 参考蛋白共同输入 vContact2，构建基因共享网络；
+4. vConTACT3 3.1.6 读取原始 vOTU 核酸序列，使用 v230 参考库的 prokaryotes 子集预测分类；
 5. 由 MetaVirome 自己的证据引擎统一标准化和选择分类结果。
 
 本页列出的高级参数供独立子命令灵活调整；`main-run` 不会自动采用用户曾在独立
@@ -37,7 +37,7 @@
 
 - 优先选择能够注释到更低分类等级的证据；
 - 只有最低注释等级相同时，才按
-  `refseq,vog,vcontact2,genomad` 的默认顺序决胜；
+  `refseq,vog,vcontact3,genomad` 的默认顺序决胜；
 - 用户可通过 `--evidence-priority` 修改平级证据顺序；
 - 所有输入 vOTU 都会出现在最终表中，没有可靠证据的序列明确标记为
   `Unclassified`。
@@ -48,12 +48,12 @@
 |---|---|---|
 | RefSeq | DIAMOND `E-value≤1e-5`、query coverage≥50%、subject coverage≥50%，每个蛋白只采用最高 bit score 命中。 | 至少 30% 的 vOTU 蛋白具有最佳命中，且出现频率最高的完整谱系占有效命中的比例不低于 50%。最高频谱系并列时不强行分类。 |
 | marker VOG | HMMER 报告阈值 `0.01`；只保留 `E-value≤1e-5` 且 full-sequence bit score≥40 的命中；每个蛋白采用 bit score 最高、E-value 更低的 marker。 | 对一个 vOTU 的有效 marker 谱系执行 plurality；最高票并列时不强行分类。VOG 谱系默认最多到 family，genus 和 species 填写为 `NA`。 |
-| vContact2 | 默认使用 `Diamond` 生成蛋白关系、`MCL` 生成 protein clusters、`ClusterONE` 生成 viral clusters。 | 仅使用 genus confidence≥0.90 的 cluster；cluster 内至少存在一个 IMG/VR 参考序列，且所有有效参考序列的完整谱系唯一一致，才向同 cluster 的输入 vOTU 传播。 |
+| vConTACT3 | 读取 `final_assignments.csv` 的 `Genome`、`Reference` 和各级 `*_prediction` 字段。 | 仅采用与输入 ID 匹配的查询记录。保留明确命名的等级，跳过亚科，未提供的等级填 `NA`。 |
 | geNomad | 运行当前 `genomad annotate`，默认 sensitivity 4.2、E-value `1e-3`。 | geNomad 给出非空分类谱系。默认限制到 family；启用 lenient taxonomy 后可提供更低等级。 |
 
 最终整合不进行跨方法投票。每个 vOTU 先比较四类证据的最低非 `NA` 等级，选择
 能够到达最深分类等级的证据；只有深度完全相同才使用 `--evidence-priority`。
-默认平级顺序为 `refseq,vog,vcontact2,genomad`。这种处理避免较浅的高优先级证据
+默认平级顺序为 `refseq,vog,vcontact3,genomad`。这种处理避免较浅的高优先级证据
 覆盖更具体的分类结果。
 
 为了保证结果可重复，RefSeq/VOG 最高频谱系并列或同一 cluster 的参考谱系不一致
@@ -73,9 +73,9 @@ genomad annotate INPUT OUTPUT MetaVirome_db/geNomad_db \
 ```
 
 随后由 MetaVirome 将 geNomad 的 `*_taxonomy.tsv` 转换为相同的标准结果表。
-该模式不会运行 DIAMOND、HMMER 或 vContact2，因此只要求
+该模式不会运行 DIAMOND、HMMER 或 vConTACT3，因此只要求
 `Virome-geNomad` 环境和 `geNomad_db`。
-在 `-m genomad` 下显式提供 RefSeq、marker VOG、vContact2 或
+在 `-m genomad` 下显式提供 RefSeq、marker VOG 或
 `--evidence-priority` 参数会立即报错，避免参数被静默忽略。
 
 ## 基本参数
@@ -115,7 +115,7 @@ kingdom、phylum、class、order、family、genus 和 species，避免 subrank �
 
 ## integrated 模式参数
 
-下表参数仅在 `-m integrated` 时影响 RefSeq、VOG、vContact2 或证据整合。
+下表参数仅在 `-m integrated` 时影响 RefSeq、VOG 或证据整合。
 `-m genomad` 不会启动这些工具。
 
 | 参数 | 默认值 | 说明 |
@@ -137,23 +137,17 @@ kingdom、phylum、class、order、family、genus 和 species，避免 subrank �
 | `--vog-min-bitscore` | `40` | marker VOG 命中的最低 full-sequence bit score。 |
 | `--vog-max-sensitivity` | 关闭 | 使用 HMMER `--max`，提高灵敏度但会显著降低速度。 |
 | `--vog-disable-bias-filter` | 关闭 | 使用 HMMER `--nobias` 关闭 composition-bias filter。 |
-| `--vcontact-min-confidence` | `0.90` | 使用 vContact2 cluster 证据的最低 genus confidence。 |
-| `--vcontact-rel-mode` | `Diamond` | vContact2 蛋白关系计算方法：`Diamond` 或 `BLASTP`。当前配套 vContact2 0.11.3 没有实现其帮助中列出的 MMSeqs2 分支，因此不开放该选项。 |
-| `--vcontact-pcs-mode` | `MCL` | protein cluster 方法：`MCL` 或 `ClusterONE`。 |
-| `--vcontact-vcs-mode` | `ClusterONE` | viral cluster 方法：`ClusterONE` 或 `MCL`。 |
-| `--vcontact-cluster-one-jar` | 环境内默认路径 | ClusterONE JAR 的可选覆盖路径。 |
-| `--evidence-priority` | `refseq,vog,vcontact2,genomad` | 最低注释等级相同时的证据优先顺序。 |
+| `--evidence-priority` | `refseq,vog,vcontact3,genomad` | 最低注释等级相同时的证据优先顺序。 |
 
 RefSeq 证据要求“蛋白命中比例”和“主导谱系比例”同时达到阈值。发生主导谱系
-并列时不强行分类。marker VOG 同票并列时同样不产生该类证据。vContact2 只在同一
-cluster 中的 IMG/VR 参考序列具有唯一一致谱系时才向查询 vOTU 传播分类。
+并列时不强行分类。marker VOG 同票并列时同样不产生该类证据。vConTACT3 返回多个候选（以 `|` 分隔）、未分类或 `novel_*` 临时标签时，只保留该等级以上已解析的分类。原始表保留所有预测，供后续核对。
 
 ## 环境和数据库
 
 ```text
 MetaVirome_conda_environments/
 ├── Virome-Tax/
-├── Virome-vContact2/
+├── Virome-vConTACT3/
 └── Virome-geNomad/
 
 MetaVirome_db/
@@ -161,22 +155,14 @@ MetaVirome_db/
 │   ├── NCBI_RefSeq_viral.dmnd
 │   ├── pro2ictv_8_rank_tax.txt
 │   ├── marker_VOG.hmm
-│   ├── VOG_marker_table.txt
-│   ├── IMGVR_high-quality_phage_vOTU_representatives.faa
-│   └── IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv
+│   └── VOG_marker_table.txt
+├── vConTACT3_db/
+│   ├── 230.json
+│   └── v230/
 └── geNomad_db/
 ```
 
-默认 ClusterONE 文件位置为：
-
-```text
-MetaVirome_conda_environments/Virome-vContact2/bin/cluster_one-1.0.jar
-```
-
-如安装位置不同，可通过 `--vcontact-cluster-one-jar` 指定。只有 PC 或 VC 模式选择
-`ClusterONE` 时才检查并传入该 JAR；两者都选择 `MCL` 时不要求 ClusterONE。integrated 模式会在
-第一个耗时步骤开始前统一检查三个环境、两个数据库目录、六个分类数据库文件和
-ClusterONE JAR；geNomad 模式只检查自己实际使用的环境和数据库。
+环境安装和数据库准备见[安装说明](../../docs/INSTALL.md#vcontact3)。单独使用 geNomad 时无需安装 vConTACT3。
 
 ## 使用示例
 
@@ -201,9 +187,6 @@ MetaVirome run tax-classification \
     --refseq-sensitivity very-sensitive \
     --refseq-min-identity 30 \
     --vog-max-sensitivity \
-    --vcontact-rel-mode Diamond \
-    --vcontact-pcs-mode MCL \
-    --vcontact-vcs-mode ClusterONE \
     -d /path/to/MetaVirome_db \
     -c /path/to/MetaVirome_conda_environments
 ```
@@ -235,9 +218,8 @@ MetaVirome run tax-classification \
 │   ├── refseq/viral_refseq.diamond.tsv
 │   └── vog/marker_vog.hmmsearch.tblout
 ├── 03_gene_sharing_network/           # 仅 integrated
-│   ├── input/
-│   ├── vcontact2_output/
-│   └── genome_by_genome_overview.csv
+│   ├── vcontact3_output/              # 上游原始输出
+│   └── final_assignments.csv          # 整合步骤读取的副本
 ├── logs/
 ├── vOTU_taxonomy.tsv
 ├── vOTU_taxonomy_evidence.tsv
@@ -275,4 +257,4 @@ MetaVirome run tax-classification \
 - [geNomad](https://github.com/apcamargo/genomad)
 - [DIAMOND](https://github.com/bbuchfink/diamond)
 - [HMMER](https://github.com/EddyRivasLab/hmmer)
-- [vContact2](https://bitbucket.org/MAVERICLab/vcontact2/)
+- [vConTACT3](https://vcontact3.readthedocs.io/) · [参考库 v230](https://doi.org/10.5281/zenodo.15598380)

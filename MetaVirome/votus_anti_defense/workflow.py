@@ -55,7 +55,7 @@ class AntiDefenseConfig:
 
     @property
     def environment(self) -> Path:
-        return environment_path(self.conda_environment_root, "Virome-antidefense")
+        return environment_path(self.conda_environment_root, "Virome-AntiDefenseFinder")
 
     @property
     def model_database(self) -> Path:

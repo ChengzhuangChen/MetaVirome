@@ -14,7 +14,7 @@ from ..core.executor import CommandSpec, CondaExecutor
 from ..core.provenance import provenance_record
 
 
-HOST_ENVIRONMENT = "Virome-cherry"
+HOST_ENVIRONMENT = "Virome-CHERRY"
 RUN_MANIFEST_NAME = "host_prediction_run.json"
 MANAGED_OUTPUT_NAMES = (
     "work",
@@ -344,7 +344,7 @@ def _blast_database_prefix_exists(prefix: Path) -> bool:
 
 
 def preflight_host_prediction_runtime(config: HostPredictionConfig) -> None:
-    """Validate Virome-cherry and all selected PhaBOX2 database assets."""
+    """Validate Virome-CHERRY and all selected PhaBOX2 database assets."""
     missing_database_paths = [
         path for path in required_database_paths(config)
         if not path.is_file() or path.stat().st_size == 0
@@ -359,7 +359,7 @@ def preflight_host_prediction_runtime(config: HostPredictionConfig) -> None:
         )
     if not config.environment.is_dir():
         raise FileNotFoundError(
-            f"Required Virome-cherry Conda environment is missing: {config.environment}"
+            f"Required Virome-CHERRY Conda environment is missing: {config.environment}"
         )
 
 

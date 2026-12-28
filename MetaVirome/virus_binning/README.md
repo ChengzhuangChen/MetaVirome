@@ -66,7 +66,7 @@ MetaVirome run virus-binning \
 
 `-b/--bam-input` 可以是单个 BAM 或目录，并可重复使用。目录只扫描顶层的 `*.bam`，不递归扫描子目录。MetaVirome 会在运行 vRhyme 前同时检查 BAM header 的 reference ID 与 reference length 是否和输入 FASTA 完全一致，防止误用针对旧 FASTA 建立的 BAM。
 
-如果没有提供 `-b` 和 `--coverage-table`，可以使用 `-r/--input-reads` 让独立子命令自动调用 `Virome-mapping` 环境中的 Bowtie2 和 samtools。reads 支持目录自动配对或 `R1,R2;R1,R2` 表达式：
+如果没有提供 `-b` 和 `--coverage-table`，可以使用 `-r/--input-reads` 让独立子命令自动调用 `Virome-mapping` 环境中的 Bowtie2 和 SAMtools。reads 支持目录自动配对或 `R1,R2;R1,R2` 表达式：
 
 ```bash
 MetaVirome run virus-binning \

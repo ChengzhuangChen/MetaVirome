@@ -7,4 +7,4 @@ Usage:
     MetaVirome run votus-host-prediction --help
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

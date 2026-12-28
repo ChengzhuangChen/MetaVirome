@@ -96,7 +96,7 @@ VirSorter2 默认数据库配置。数据库下载、初始化和版本选择由
 | `--virsorter-include-groups` | 工具默认值 | 英文逗号分隔的病毒组或自定义分类器名称 |
 | `--virsorter-provirus-off` | 关闭 | 跳过前病毒步骤以缩短运行时间 |
 | `--virsorter-max-orf-per-seq` | 不设置 | 长序列 ORF 抽样上限；要求同时关闭前病毒步骤 |
-| `--virsorter-prep-for-dramv` | 关闭 | 可选；启用时生成并检查 DRAMv 兼容文件 |
+| `--virsorter-prep-for-dramv` | 关闭 | 可选；启用时生成并检查 DRAM-v 兼容文件 |
 | `--virsorter-keep-original-seq` / `--virsorter-trim-original-seq` | 保留 | 是否保留完整病毒预测的原始序列 |
 | `--virsorter-remove-tmpdir` / `--virsorter-keep-tmpdir` | 删除 | 是否删除临时目录 |
 

@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the working cluster export: miniforge__gtdbtk-2.7.2.yml
-name: Virome-gtdb-tk
+name: Virome-GTDB-Tk
 channels:
   - conda-forge
   - bioconda

@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -45,10 +44,6 @@ def fasta_ids(path: Path) -> set[str]:
 
 def validate_inputs(source: Path) -> dict:
     refseq = fasta_ids(source / "NCBI_RefSeq_viral.faa")
-    imgvr = fasta_ids(source / "IMGVR_high-quality_phage_vOTU_representatives.faa")
-    overlap = refseq & imgvr
-    if overlap:
-        raise ValueError(f"RefSeq and IMG/VR contain overlapping protein IDs: {sorted(overlap)[:5]}")
     tax_ids = set()
     with (source / "pro2ictv_8_rank_tax.txt").open(encoding="utf-8-sig") as handle:
         for line in handle:
@@ -59,18 +54,6 @@ def validate_inputs(source: Path) -> dict:
     # The runtime mapper looks up DIAMOND subject IDs without changing them.
     if refseq != tax_ids:
         raise ValueError("RefSeq FASTA IDs and taxonomy map keys must match exactly, including accession versions")
-    img_ids = set()
-    with (source / "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv").open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if not {"protein_id", "contig_id", "keywords"}.issubset(reader.fieldnames or ()):
-            raise ValueError("IMG/VR map requires protein_id, contig_id, keywords columns")
-        for row in reader:
-            identifier = row["protein_id"]
-            if not identifier or identifier in img_ids or not row["contig_id"] or len(row["keywords"].split(";")) != 8:
-                raise ValueError("Invalid or duplicate IMG/VR protein mapping")
-            img_ids.add(identifier)
-    if img_ids != imgvr:
-        raise ValueError("IMG/VR protein FASTA and protein-to-genome map do not contain identical IDs")
     hmm_ids = set()
     with (source / "marker_VOG.hmm").open(encoding="utf-8") as handle:
         for line in handle:
@@ -90,7 +73,7 @@ def validate_inputs(source: Path) -> dict:
             marker_ids.add(fields[0])
     if not hmm_ids or hmm_ids != marker_ids:
         raise ValueError("Marker VOG HMM names and taxonomy table must match exactly")
-    return {"refseq_proteins": len(refseq), "imgvr_proteins": len(imgvr), "marker_vogs": len(hmm_ids)}
+    return {"refseq_proteins": len(refseq), "marker_vogs": len(hmm_ids)}
 
 
 def main() -> None:
@@ -107,8 +90,8 @@ def main() -> None:
     if args.threads < 1:
         raise ValueError("threads must be positive")
     metadata = json.loads(args.source_metadata.read_text(encoding="utf-8"))
-    if not isinstance(metadata, dict) or not all(metadata.get(key) for key in ("refseq", "ictv", "vog", "imgvr")):
-        raise ValueError("Source metadata must describe refseq, ictv, vog and imgvr")
+    if not isinstance(metadata, dict) or not all(metadata.get(key) for key in ("refseq", "ictv", "vog")):
+        raise ValueError("Source metadata must describe refseq, ictv and vog")
     for tool in ("diamond", "hmmpress"):
         if not shutil.which(tool):
             raise FileNotFoundError(f"Required tool is unavailable: {tool}; use Virome-Tax")
@@ -117,8 +100,6 @@ def main() -> None:
     stage = Path(tempfile.mkdtemp(prefix=".tax-build-", dir=output.parent))
     filenames = (
         "NCBI_RefSeq_viral.faa", "pro2ictv_8_rank_tax.txt", "marker_VOG.hmm", "VOG_marker_table.txt",
-        "IMGVR_high-quality_phage_vOTU_representatives.faa",
-        "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv",
     )
     print(f"Build directory: {stage}", flush=True)
     try:

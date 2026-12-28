@@ -92,7 +92,7 @@ def run_gtdb_classification(
     dry_run: bool = False,
     executor: CondaExecutor = None,
 ):
-    """Classify MAGs in the dedicated Virome-gtdb-tk environment."""
+    """Classify MAGs in the dedicated Virome-GTDB-Tk environment."""
     validate_gtdb_classification_config(config)
     if not dry_run:
         config.output_dir.parent.mkdir(parents=True, exist_ok=True)

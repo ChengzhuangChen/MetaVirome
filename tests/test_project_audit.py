@@ -17,7 +17,6 @@ from MetaVirome.cli import cli
 from MetaVirome.core.output_safety import validate_cleanup_targets
 from MetaVirome.host_prediction.iphop import IphopHostPredictionConfig, prepare_iphop_output
 from MetaVirome.votus_amg.workflow import VOTUAMGConfig, prepare_output_directory
-from MetaVirome.taxonomy_classification.workflow import TaxonomyClassificationConfig, _validate_config
 
 
 def write(path, text="payload\n"):
@@ -162,14 +161,11 @@ def test_database_check_only_includes_installation_state(tmp_path, state):
     assert code == (0 if state in ("completed", "untracked") else 1)
 
 
-def test_vcontact_unimplemented_backend_is_rejected_by_api_and_cli(tmp_path):
-    fasta = write(tmp_path / "v.fa", ">v\nAAAA\n")
-    config = TaxonomyClassificationConfig(fasta, tmp_path / "out", tmp_path / "db", tmp_path / "env", vcontact_rel_mode="MMSeqs2")
-    with pytest.raises(ValueError, match="not implemented"):
-        _validate_config(config)
-    result = CliRunner().invoke(cli, ["run", "tax-classification", "--vcontact-rel-mode", "MMSeqs2"])
-    assert result.exit_code != 0
-    assert "MMSeqs2" in result.output
+def test_taxonomy_help_lists_current_network():
+    result = CliRunner().invoke(cli, ["run", "tax-classification", "--help"])
+    assert result.exit_code == 0
+    assert "vConTACT3" in result.output
+
 
 
 def test_all_public_help_is_english_and_options_are_unambiguous():

@@ -133,7 +133,7 @@ def predict_cherry_kmer_hosts(
         import joblib
     except ImportError as error:
         raise RuntimeError(
-            "MAG k-mer prediction requires joblib in the Virome-cherry environment"
+            "MAG k-mer prediction requires joblib in the Virome-CHERRY environment"
         ) from error
 
     models = {}

@@ -71,6 +71,6 @@ def test_gtdb_adapter_resolves_environment_and_database(tmp_path):
     )
     command = build_gtdb_command(config)
 
-    assert command.environment == tmp_path / "envs" / "Virome-gtdb-tk"
+    assert command.environment == tmp_path / "envs" / "Virome-GTDB-Tk"
     assert str(tmp_path / "MetaVirome_db" / "GTDB_R232_db") in command.argv
     assert command.expected_outputs == (config.combined_summary,)

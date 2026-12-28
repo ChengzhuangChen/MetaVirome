@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the working cluster export: miniforge__phabox2.yml
-name: Virome-cherry
+name: Virome-PhaBOX2
 channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
   - bioconda
@@ -9,7 +9,6 @@ channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/pytorch
   - defaults
 dependencies:
-  - openjdk=17
   - _openmp_mutex=4.5=20_gnu
   - _python_abi3_support=1.0=hd8ed1ab_2
   - accelerate=1.13.0=pyhcf101f3_0

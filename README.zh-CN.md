@@ -4,10 +4,12 @@
 
 ![MetaVirome logo](docs/assets/metavirome-wordmark.svg)
 
-**MetaVirome v0.1.0** · Dec 2026
+**MetaVirome v0.1.1** · Dec 2026
 
 **Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
 School of Engineering, Westlake University
+
+整合分类已采用 **vConTACT3 3.1.6** 和 v230 数据库。[环境文件](environments/Virome-vConTACT3.yml) · [安装说明](docs/INSTALL.md#vcontact3) · [升级说明](CHANGELOG.md)
 
 
 MetaVirome 是一个面向 64 位 Linux 的模块化宏病毒组分析平台，目前处于框架开发阶段。
@@ -57,7 +59,7 @@ MetaVirome --version
 MetaVirome download --plan
 ```
 
-确认版本为 `0.1.0`，核对数据库清单和空间后，再执行以下两条命令。若选择其他安装范围，预览、安装和复查都要使用同一组选项。
+确认版本为 `0.1.1`，核对数据库清单和空间后，再执行以下两条命令。若选择其他安装范围，预览、安装和复查都要使用同一组选项。
 
 ```bash
 MetaVirome set_up_env
@@ -163,10 +165,10 @@ MetaVirome
 聚类、标准 `vOTUs.fasta` 发布和代表序列 CheckV 质量评估。分类学模块支持
 MetaVirome 多证据整合和 geNomad 独立模式；生活方式模块支持纯 Python DeePhage
 和 PhaBOX2/PhaTYP，主流程默认使用 DeePhage。`votus-host-prediction` 默认使用
-iPHoP，并自动解析 `Virome-host_prediction` 环境和 `iPHoP_db`；提供 MAG 后依次执行
+iPHoP，并自动解析 `Virome-iPHoP` 环境和 `iPHoP_db`；提供 MAG 后依次执行
 GTDB-Tk `de_novo_wf`、`iphop add_to_db` 和 `iphop predict`。用户也可选择
-`--method phabox2`，此时自动调用 `Virome-cherry` 环境和 `cherry_db`。
-vOTU mapping 模块已实现 Bowtie2/samtools BAM 生成、flagstat 统计、并发样本调度及
+`--method phabox2`，此时自动调用 `Virome-CHERRY` 环境和 `cherry_db`。
+vOTU mapping 模块已实现 Bowtie2/SAMtools BAM 生成、flagstat 统计、并发样本调度及
 CoverM RPKM/TPM 丰度表，并统一使用 `Virome-mapping` 环境。主流程先将 CheckV curated 病毒
 contig 专门回贴并交给 `Virome-vRhyme`，再将 vMAG 与未分箱病毒合并后构建最终 vOTU。
 vOTU 多样性模块会安全复用 mapping BAM，调用 MetaPop 完成微多样性、宏多样性和
@@ -234,8 +236,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 - **DIAMOND v2** — Buchfink B, Reuter K, Drost HG (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods* **18**, 366–368. [DOI](https://doi.org/10.1038/s41592-021-01101-x)
 - **BLAST+** — Camacho C et al. (2009). BLAST+: architecture and applications. *BMC Bioinformatics* **10**, 421. [DOI](https://doi.org/10.1186/1471-2105-10-421)
 - **HMMER3** — Eddy SR (2011). Accelerated Profile HMM Searches. *PLOS Computational Biology* **7**, e1002195. [DOI](https://doi.org/10.1371/journal.pcbi.1002195)
-- **vConTACT2** — Jang HB et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature Biotechnology* **37**, 632–639. [DOI](https://doi.org/10.1038/s41587-019-0100-8)
-- **ClusterONE** — Nepusz T, Yu H, Paccanaro A (2012). Detecting overlapping protein complexes in protein-protein interaction networks. *Nature Methods* **9**, 471–472. [DOI](https://doi.org/10.1038/nmeth.1938)
+- **vConTACT3** — Bolduc B et al. (2025). Machine learning enables scalable and systematic hierarchical virus taxonomy. *Nature Biotechnology*. [DOI](https://doi.org/10.1038/s41587-025-02946-9) · [Database v230](https://doi.org/10.5281/zenodo.15598380)
 
 ### 生活方式与宿主预测
 
@@ -256,7 +257,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 
 ## 引用与许可
 
-建议引用：Chen, C. (2026). *MetaVirome* (version 0.1.0) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
+建议引用：Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
 
 
 引用信息见 [CITATION.cff](CITATION.cff)。原创代码使用 [MIT](LICENSE)，第三方代码与权重见[第三方声明](THIRD_PARTY_NOTICES.md)。

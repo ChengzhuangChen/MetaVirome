@@ -201,7 +201,7 @@ class ReviewFixTests(unittest.TestCase):
 
     def test_iphop_141_rejects_new_wish_option_before_tools(self):
         fasta = self.write("v.fasta", ">v\nAAAA\n")
-        self.write("envs/Virome-host_prediction/conda-meta/iphop-1.4.1.json", '{"name":"iphop","version":"1.4.1"}')
+        self.write("envs/Virome-iPHoP/conda-meta/iphop-1.4.1.json", '{"name":"iphop","version":"1.4.1"}')
         (self.root / "db/iPHoP_db").mkdir(parents=True)
         config = IphopHostPredictionConfig(fasta, self.root / "out", self.root / "db", self.root / "envs", max_thread_wish=2)
         with self.assertRaisesRegex(ValueError, "1.4.2"):
@@ -221,7 +221,7 @@ class ReviewFixTests(unittest.TestCase):
 
     def test_iphop_142_accepts_new_wish_option_during_preflight(self):
         fasta = self.write("v.fasta", ">v\nAAAA\n")
-        self.write("envs/Virome-host_prediction/conda-meta/iphop-1.4.2.json", '{"name":"iphop","version":"1.4.2"}')
+        self.write("envs/Virome-iPHoP/conda-meta/iphop-1.4.2.json", '{"name":"iphop","version":"1.4.2"}')
         (self.root / "db/iPHoP_db").mkdir(parents=True)
         config = IphopHostPredictionConfig(fasta, self.root / "out", self.root / "db", self.root / "envs", max_thread_wish=2)
         preflight_iphop_runtime(config)

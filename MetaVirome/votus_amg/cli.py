@@ -51,7 +51,7 @@ def _prepared_pair_from_directory(directory: Path):
     --dramv-fasta and --virsorter-affi. MetaVirome never reuses an unrelated
     pre-clustering VirSorter2 pair automatically.
 
-    Required core resources are --conda_env_dir/Virome-dramv and --db_dir/dram_db.
+    Required core resources are --conda_env_dir/Virome-DRAM-v and --db_dir/dram_db.
 
     Automatic preparation additionally requires the Virome-VirSorter2 Conda
     environment and the VirSorter2_db database directory.
@@ -96,7 +96,7 @@ def _prepared_pair_from_directory(directory: Path):
     "--conda_env_dir", "--conda-env-dir", "-c",
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Parent directory containing the Virome-dramv Conda environment.",
+    help="Parent directory containing the Virome-DRAM-v Conda environment.",
 )
 @click.option(
     "--threads", "-t",

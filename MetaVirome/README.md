@@ -55,7 +55,7 @@ MetaVirome
 CheckV 过滤、MMseqs2 聚类和 vOTU 代表序列 CheckV 质量评估；
 `tax-classification` 已实现 MetaVirome 多证据整合模式和 geNomad 独立模式。
 `lifestyle-prediction` 已实现 DeePhage 和 PhaTYP 双方法，主流程默认 DeePhage。
-`votus-mapping` 已实现 Bowtie2/samtools 回贴、并发样本调度及 CoverM 丰度计算。
+`votus-mapping` 已实现 Bowtie2/SAMtools 回贴、并发样本调度及 CoverM 丰度计算。
 `virus-binning` 已实现 curated contig/vOTU 双模式、BAM reference 一致性检查、vRhyme
 分箱，以及 vMAG 与未分箱病毒基因组目录发布。独立分箱未提供 BAM/coverage 时可从
 reads 自动生成专用 BAM；`votus` 模式可安全复用 `05_votu_mapping/bam`。
@@ -137,7 +137,7 @@ MetaVirome run tax-classification \
     -c /path/to/MetaVirome_conda_environments
 ```
 
-`integrated` 是主流程默认模式，综合 RefSeq、marker VOG、vContact2 和 geNomad
+`integrated` 是主流程默认模式，综合 RefSeq、marker VOG、vConTACT3 和 geNomad
 证据；使用 `-m genomad` 可仅运行 geNomad 分类。详细说明见
 [tax-classification README](taxonomy_classification/README.md)。
 
@@ -174,7 +174,7 @@ MetaVirome run votus-mapping \
     -c /path/to/MetaVirome_conda_environments
 ```
 
-该模块不需要数据库，统一调用 `Virome-mapping` 环境中的 Bowtie2、samtools 和 CoverM；
+该模块不需要数据库，统一调用 `Virome-mapping` 环境中的 Bowtie2、SAMtools 和 CoverM；
 默认直接把 Bowtie2 输出交给 samtools sort，不生成中间 SAM，并在总线程预算内并发
 处理多个样本，输出 `vOTU_abundance_rpkm_tpm.tsv`。详细说明见
 [votus-mapping README](votus_mapping/README.md)。
@@ -209,7 +209,7 @@ MetaVirome run votus-diversity \
 
 标准项目布局下会自动复用 `05_votu_mapping/bam` 和 `samples.tsv`；也可使用
 `--mapping-dir`、显式 `-b`，以及 `--norm-file` 或 `-r`。该模块不需要数据库，
-调用 `Virome-metapop` 环境。详细说明见
+调用 `Virome-MetaPop` 环境。详细说明见
 [votus-diversity README](votus_diversity/README.md)。
 
 vOTU 辅助代谢基因模块示例：
@@ -223,8 +223,8 @@ MetaVirome run votus-AMG \
     -c /path/to/MetaVirome_conda_environments
 ```
 
-默认模式先在 `Virome-VirSorter2` 环境运行 `--prep-for-dramv`，再在 `Virome-dramv` 环境执行
-annotate 和 distill；如已提供匹配的 DRAM-v FASTA 与 affi 表，则只调用 `Virome-dramv` 环境。
+默认模式先在 `Virome-VirSorter2` 环境运行 `--prep-for-dramv`，再在 `Virome-DRAM-v` 环境执行
+annotate 和 distill；如已提供匹配的 DRAM-v FASTA 与 affi 表，则只调用 `Virome-DRAM-v` 环境。
 数据库从 `MetaVirome_db/VirSorter2_db` 和 `MetaVirome_db/dram_db` 自动解析。详细说明见
 [votus-AMG README](votus_amg/README.md)。
 
@@ -239,7 +239,7 @@ MetaVirome run votus-anti-defense \
     -c /path/to/MetaVirome_conda_environments
 ```
 
-该模块自动调用 `Virome-antidefense` 环境，并解析
+该模块自动调用 `Virome-AntiDefenseFinder` 环境，并解析
 `MetaVirome_db/antidefense-finder_db`。默认采用官方 `--coverage 0.4`、
 `--db-type gembase` 和模型 GA cutoff；高级用户可以调整 coverage、数据库组织方式、原始结果
 保留和日志级别。详细说明见
@@ -324,7 +324,7 @@ PhaBOX2/CHERRY 流程。`--provide_MAGs` 会自动启用 MAG 增强模式。只�
 `--no-host-predictions` 才会跳过宿主预测；该选项不能与 `--provide_MAGs` 或非默认
 `--host-method` 同时使用。所有宿主预测环境和数据库都会在主流程第一步前检查。
 无论是否显式跳过宿主预测，主流程都会在最后运行 AntiDefenseFinder，并将结果写入
-`10_votus_anti_defense/`；其 `Virome-antidefense` 环境、模型目录和 ADF XML 也会在第一步前检查。
+`10_votus_anti_defense/`；其 `Virome-AntiDefenseFinder` 环境、模型目录和 ADF XML 也会在第一步前检查。
 
 每次真实执行都会生成 `MetaVirome_execution.json`。十个默认模块（包括宿主预测和抗防御
 系统鉴定）必须全部成功，状态才会写为 `completed-implemented-stage`；使用
@@ -339,16 +339,16 @@ PhaBOX2/CHERRY 流程。`--provide_MAGs` 会自动启用 MAG 增强模式。只�
 | `MetaVirome main-run` | `MetaVirome`，并按主流程调用下列模块环境 |
 | `run qc_assembly` | `Virome-qc_assembly`（fastp、MEGAHIT、metaSPAdes） |
 | `run virus-identification` | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` |
-| `run votus-cluster` | `Virome-CheckV`、`Virome-mmseq2` |
-| `run tax-classification` | `Virome-Tax`、`Virome-vContact2`、`Virome-geNomad`（`genomad` 单方法只使用最后一个） |
-| `run lifestyle-prediction` | `Virome-DeePhage` 或 `Virome-phabox2`（按方法选择） |
-| `run votus-mapping` | `Virome-mapping`（包含 Bowtie2、samtools、CoverM） |
+| `run votus-cluster` | `Virome-CheckV`、`Virome-MMseqs2` |
+| `run tax-classification` | `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`（`genomad` 单方法只使用最后一个） |
+| `run lifestyle-prediction` | `Virome-DeePhage` 或 `Virome-PhaBOX2`（按方法选择） |
+| `run votus-mapping` | `Virome-mapping`（包含 Bowtie2、SAMtools、CoverM） |
 | `run virus-binning` | `Virome-vRhyme`；从 reads 自动生成 BAM 时还需要 `Virome-mapping` |
-| `run votus-diversity` | `Virome-metapop` |
-| `run votus-host-prediction --method iphop` | `Virome-host_prediction`；MAG 模式还使用 `Virome-gtdb-tk` |
-| `run votus-host-prediction --method phabox2` | `Virome-cherry`；自动 MAG 模式还使用 `Virome-gtdb-tk` |
-| `run votus-AMG` | `Virome-dramv`；自动准备输入时还调用 `Virome-VirSorter2` |
-| `run votus-anti-defense` | `Virome-antidefense`（DefenseFinder/AntiDefenseFinder） |
+| `run votus-diversity` | `Virome-MetaPop` |
+| `run votus-host-prediction --method iphop` | `Virome-iPHoP`；MAG 模式还使用 `Virome-GTDB-Tk` |
+| `run votus-host-prediction --method phabox2` | `Virome-CHERRY`；自动 MAG 模式还使用 `Virome-GTDB-Tk` |
+| `run votus-AMG` | `Virome-DRAM-v`；自动准备输入时还调用 `Virome-VirSorter2` |
+| `run votus-anti-defense` | `Virome-AntiDefenseFinder`（DefenseFinder/AntiDefenseFinder） |
 
 程序后续通过这些环境的绝对路径调用工具，不要求用户在各步骤之间手动切换环境。
 
@@ -365,6 +365,7 @@ MetaVirome_db/
 ├── geNomad_db/
 ├── checkv_db/
 ├── Tax_db/
+├── vConTACT3_db/
 ├── GTDB_R232_db/
 ├── iPHoP_db/
 ├── cherry_db/
@@ -378,7 +379,7 @@ virus-identification 会从该根目录自动解析三个数据库，不需要�
 VirSorter2 的运行命令会显式传入 `MetaVirome_db/VirSorter2_db`，避免依赖某个
 Linux 用户主目录中的 VirSorter2 配置。
 votus-cluster 同样只接收数据库根目录，并自动解析 `MetaVirome_db/checkv_db`。
-tax-classification 会自动解析 `MetaVirome_db/Tax_db` 和
+tax-classification 会自动解析 `MetaVirome_db/Tax_db`、`MetaVirome_db/vConTACT3_db` 和
 `MetaVirome_db/geNomad_db`；默认 integrated 模式使用三个分类环境，`genomad`
 单方法只使用 `Virome-geNomad`。
 lifestyle-prediction 的 DeePhage 方法不使用数据库；PhaTYP 方法自动解析

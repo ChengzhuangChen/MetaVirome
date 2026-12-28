@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the working cluster export: miniforge__metapop.yml
-name: Virome-metapop
+name: Virome-MetaPop
 channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
   - r

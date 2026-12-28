@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from MetaVirome.config import MODULE_ENVIRONMENTS
 from MetaVirome.core.executor import CondaExecutor
-from MetaVirome.scripts import integrate_taxonomy_evidence
+from MetaVirome.scripts import integrate_taxonomy_evidence, run_vcontact_taxonomy
 from MetaVirome.scripts.run_genomad_taxonomy import map_protein_to_votu
 from MetaVirome.taxonomy_classification.workflow import (
     MAIN_RUN_TAXONOMY_PROFILE,
@@ -35,13 +35,10 @@ def make_config(tmp_path, method="integrated"):
         (tax_database / name).write_text("test\n", encoding="utf-8")
     (database_root / "geNomad_db").mkdir()
     environment_root = tmp_path / "envs"
-    for name in ("Virome-Tax", "Virome-vContact2", "Virome-geNomad"):
+    for name in ("Virome-Tax", "Virome-vConTACT3", "Virome-geNomad"):
         (environment_root / name).mkdir(parents=True)
-    cluster_one = environment_root / "Virome-vContact2" / "bin" / "cluster_one-1.0.jar"
-    cluster_one.parent.mkdir()
-    cluster_one.write_text(
-        "test\n", encoding="utf-8"
-    )
+    (database_root / "vConTACT3_db/v230").mkdir(parents=True)
+    (database_root / "vConTACT3_db/230.json").write_text('{"version":230}')
     return TaxonomyClassificationConfig(
         input_votus=input_votus,
         output_dir=tmp_path / "03_taxonomy_classification",
@@ -81,21 +78,20 @@ def test_integrated_mode_builds_meta_taxonomy_chain(tmp_path):
 
     assert MODULE_ENVIRONMENTS["tax-classification"] == (
         "Virome-Tax",
-        "Virome-vContact2",
+        "Virome-vConTACT3",
         "Virome-geNomad",
     )
     assert MAIN_RUN_TAXONOMY_PROFILE["method"] == "integrated"
     assert MAIN_RUN_TAXONOMY_PROFILE["refseq_sensitivity"] == "default"
-    assert MAIN_RUN_TAXONOMY_PROFILE["vcontact_rel_mode"] == "Diamond"
     assert [command.name for command in commands] == [
         "geNomad protein and taxonomy annotation",
         "RefSeq and marker VOG evidence search",
-        "vContact2 reference network",
+        "vConTACT3 reference network",
         "MetaVirome taxonomy evidence integration",
     ]
     assert commands[0].environment.name == "Virome-geNomad"
     assert commands[1].environment.name == "Virome-Tax"
-    assert commands[2].environment.name == "Virome-vContact2"
+    assert commands[2].environment.name == "Virome-vConTACT3"
     assert commands[3].environment.name == "Virome-Tax"
     assert "--min-seq-id" not in commands[2].argv
     assert str(config.final_taxonomy) in commands[3].argv
@@ -106,15 +102,14 @@ def test_integrated_mode_builds_meta_taxonomy_chain(tmp_path):
     assert search[search.index("--refseq-max-targets") + 1] == "10000"
     assert search[search.index("--vog-report-evalue") + 1] == "0.01"
     network = commands[2].argv
-    assert network[network.index("--rel-mode") + 1] == "Diamond"
-    assert network[network.index("--pcs-mode") + 1] == "MCL"
-    assert network[network.index("--vcs-mode") + 1] == "ClusterONE"
+    assert network[network.index("--input") + 1] == str(config.input_votus)
+    assert network[network.index("--database") + 1] == str(config.vcontact_database)
     integration = commands[3].argv
     assert integration[integration.index("--refseq-min-protein-fraction") + 1] == "0.3"
     assert integration[integration.index("--refseq-min-consensus") + 1] == "0.5"
     assert integration[integration.index("--vog-hit-evalue") + 1] == "1e-05"
     assert integration[integration.index("--vog-min-bitscore") + 1] == "40.0"
-    assert integration[integration.index("--vcontact-min-confidence") + 1] == "0.9"
+    assert integration[integration.index("--vcontact-assignments") + 1] == network[network.index("--assignments") + 1]
 
 
 def test_genomad_mode_uses_only_genomad_environment(tmp_path):
@@ -127,7 +122,7 @@ def test_genomad_mode_uses_only_genomad_environment(tmp_path):
     ]
     assert {command.environment.name for command in commands} == {"Virome-geNomad"}
     assert all("run_vcontact_taxonomy.py" not in command.argv for command in commands)
-    assert all("--vcontact-overview" not in command.argv for command in commands)
+    assert all("--vcontact-assignments" not in command.argv for command in commands)
 
 
 def test_current_genomad_and_evidence_parameters_are_forwarded(tmp_path):
@@ -154,10 +149,6 @@ def test_current_genomad_and_evidence_parameters_are_forwarded(tmp_path):
         refseq_min_protein_fraction=0.4,
         vog_max_sensitivity=True,
         vog_disable_bias_filter=True,
-        vcontact_min_confidence=0.95,
-        vcontact_rel_mode="BLASTP",
-        vcontact_pcs_mode="MCL",
-        vcontact_vcs_mode="MCL",
     )
     commands = build_taxonomy_commands(config)
     genomad = commands[0].argv
@@ -179,14 +170,8 @@ def test_current_genomad_and_evidence_parameters_are_forwarded(tmp_path):
     assert search[search.index("--refseq-matrix") + 1] == "PAM70"
     assert "--vog-max-sensitivity" in search
     assert "--vog-disable-bias-filter" in search
-    vcontact = commands[2].argv
-    assert vcontact[vcontact.index("--rel-mode") + 1] == "BLASTP"
-    assert vcontact[vcontact.index("--pcs-mode") + 1] == "MCL"
-    assert vcontact[vcontact.index("--vcs-mode") + 1] == "MCL"
-    assert "--cluster-one-jar" not in vcontact
     assert "--genomad-full-ictv-lineage" in integration
     assert integration[integration.index("--refseq-min-protein-fraction") + 1] == "0.4"
-    assert integration[integration.index("--vcontact-min-confidence") + 1] == "0.95"
 
 
 def test_main_run_records_integrated_taxonomy_as_default(tmp_path):
@@ -196,7 +181,7 @@ def test_main_run_records_integrated_taxonomy_as_default(tmp_path):
     assert taxonomy_step.output_dir.name == "03_taxonomy_classification"
     assert taxonomy_step.environments == (
         "Virome-Tax",
-        "Virome-vContact2",
+        "Virome-vConTACT3",
         "Virome-geNomad",
     )
     assert plan.metadata["taxonomy_classification"]["method"] == "integrated"
@@ -247,7 +232,7 @@ def test_taxonomy_resume_skips_only_fingerprint_verified_steps(tmp_path):
     run_taxonomy_classification(config, executor=tampered_resume, resume=True)
     assert tampered_resume.ran == [
         "RefSeq and marker VOG evidence search",
-        "vContact2 reference network",
+        "vConTACT3 reference network",
         "MetaVirome taxonomy evidence integration",
     ]
 
@@ -280,17 +265,13 @@ def test_meta_integration_selects_deepest_evidence_and_keeps_all_votus(tmp_path)
     hmm.write_text("p2 - VOG1 - 1e-20 50 0 - - -\n", encoding="utf-8")
     vog_map = tmp_path / "vog.tsv"
     vog_map.write_text("VOG1\tmarker\tR;K;P;C;O;F\n", encoding="utf-8")
-    reference_map = tmp_path / "imgvr.csv"
-    with reference_map.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(("protein_id", "contig_id", "keywords"))
-        writer.writerow(("ref_protein", "reference_1", "R;K;P;C;O;F;G;NA"))
-    overview = tmp_path / "overview.csv"
-    with overview.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(("Genome", "x1", "x2", "VC", "x4", "x5", "x6", "x7", "x8", "Genus Confidence Score"))
-        writer.writerow(("reference_1", "", "", "VC_1", "", "", "", "", "", "0.95"))
-        writer.writerow(("v3", "", "", "VC_1", "", "", "", "", "", "0.95"))
+    overview = tmp_path / "final_assignments.csv"
+    overview.write_text(
+        "Genome,Reference,realm_prediction,family_prediction,genus_prediction\n"
+        "ref,True,R,F,G\n"
+        "v3,False,R,F,G\n"
+        "v4,False,,,novel_genus_1\n"
+    )
 
     output = tmp_path / "vOTU_taxonomy.tsv"
     evidence = tmp_path / "evidence.tsv"
@@ -300,8 +281,8 @@ def test_meta_integration_selects_deepest_evidence_and_keeps_all_votus(tmp_path)
         "--input-votus", str(votus), "--genomad-taxonomy", str(genomad),
         "--protein-map", str(protein_map), "--diamond-tsv", str(diamond),
         "--refseq-tax-map", str(refseq_map), "--hmm-tblout", str(hmm),
-        "--vog-marker-table", str(vog_map), "--vcontact-overview", str(overview),
-        "--imgvr-map", str(reference_map), "--output", str(output),
+        "--vog-marker-table", str(vog_map), "--vcontact-assignments", str(overview),
+        "--output", str(output),
         "--evidence-output", str(evidence), "--summary", str(summary),
     ]
     with patch.object(sys, "argv", argv):
@@ -315,7 +296,7 @@ def test_meta_integration_selects_deepest_evidence_and_keeps_all_votus(tmp_path)
     assert rows["v1"]["evidence_source"] == "refseq"
     assert rows["v1"]["assigned_rank"] == "species"
     assert rows["v2"]["evidence_source"] == "vog"
-    assert rows["v3"]["evidence_source"] == "vcontact2"
+    assert rows["v3"]["evidence_source"] == "vcontact3"
     assert rows["v4"]["status"] == "Unclassified"
 
 
@@ -370,7 +351,7 @@ def test_integrated_selection_uses_depth_before_source_priority(tmp_path):
                 "vog", ("R", "K", "P", "C", "O", "F2", "NA", "NA"), "vog"
             )
         },
-        "vcontact2": {},
+        "vcontact3": {},
         "genomad": {
             "v1": integrate_taxonomy_evidence.Evidence(
                 "genomad", ("R", "K", "P", "C", "O", "F", "G", "NA"), "genomad"
@@ -385,7 +366,7 @@ def test_integrated_selection_uses_depth_before_source_priority(tmp_path):
         ["v1", "v2", "v3"],
         evidence,
         integrate_taxonomy_evidence.parse_priority(
-            "refseq,vog,vcontact2,genomad"
+            "refseq,vog,vcontact3,genomad"
         ),
         output,
         evidence_output,
@@ -433,3 +414,34 @@ def test_refseq_and_vog_ties_are_conservative(tmp_path):
     assert integrate_taxonomy_evidence.vog_evidence(
         hmm, marker_map, protein_map, 1e-5, 40
     ) == {}
+
+
+def test_vcontact3_wrapper_and_prediction_columns(tmp_path):
+    config = make_config(tmp_path)
+    spec = build_taxonomy_commands(config)[2]
+    table = spec.expected_outputs[0]
+
+    def simulate_run(argv, check):
+        assert check and argv[:2] == ["vcontact3", "run"]
+        assert argv[argv.index("--nucleotide") + 1] == str(config.input_votus)
+        assert argv[argv.index("--db-version") + 1] == "230"
+        assert argv[argv.index("--db-path") + 1] == str(config.vcontact_database)
+        assert argv[argv.index("--threads") + 1] == str(config.threads)
+        exports = Path(argv[argv.index("--output") + 1]) / "exports"
+        exports.mkdir(parents=True)
+        (exports / "final_assignments.csv").write_text(
+            "Genome,Reference,realm_prediction,family_prediction,genus_reference,genus_prediction\n"
+            "ref,True,R,F,G,G\n"
+            "a,False,R,F,,G|H\n"
+            "b,False,R,F,,novel_genus_1\n"
+            "c,False,R,F,,G\n"
+        )
+
+    with patch.object(sys, "argv", list(spec.argv[1:])), patch.object(
+        run_vcontact_taxonomy.subprocess, "run", side_effect=simulate_run
+    ):
+        run_vcontact_taxonomy.main()
+    result = integrate_taxonomy_evidence.vcontact_evidence(table, ["a", "b", "c"])
+    assert set(result) == {"a", "b", "c"}
+    assert result["a"].taxonomy[-3:] == result["b"].taxonomy[-3:] == ("F", "NA", "NA")
+    assert result["c"].taxonomy[-3:] == ("F", "G", "NA")

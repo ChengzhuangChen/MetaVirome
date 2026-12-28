@@ -30,7 +30,7 @@ MANAGED_OUTPUT_NAMES = (
 )
 METHOD_ENVIRONMENTS = {
     "deephage": "Virome-DeePhage",
-    "phatyp": "Virome-phabox2",
+    "phatyp": "Virome-PhaBOX2",
 }
 MAIN_RUN_LIFESTYLE_PROFILE = {
     "method": "deephage",

@@ -16,6 +16,7 @@ DATABASE_DIRECTORIES = {
     "genomad": "geNomad_db",
     "checkv": "checkv_db",
     "tax": "Tax_db",
+    "vcontact3": "vConTACT3_db",
     "phabox2": "phabox2_db",
     "gtdb": "GTDB_R232_db",
     "iphop": "iPHoP_db",
@@ -42,14 +43,13 @@ REQUIRED_PATHS = {
         "genome_db/checkv_reps.dmnd", "genome_db/checkv_reps.tsv",
         "hmm_db/checkv_hmms.tsv", "hmm_db/genome_lengths.tsv",
     ),
+    "vcontact3": ("230.json", "v230"),
     "tax": (
         "NCBI_RefSeq_viral.dmnd",
         "pro2ictv_8_rank_tax.txt",
         "marker_VOG.hmm",
         "marker_VOG.hmm.h3f", "marker_VOG.hmm.h3i", "marker_VOG.hmm.h3m", "marker_VOG.hmm.h3p",
         "VOG_marker_table.txt",
-        "IMGVR_high-quality_phage_vOTU_representatives.faa",
-        "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv",
     ),
     "phabox2": (
         "RefVirus.faa", "RefVirus.dmnd", "database_aai.tsv", "RefVirus_anno.pkl",
@@ -129,7 +129,16 @@ def validate_database(root: Path, key: str, database_path: Path | None = None) -
         if not existing_nonempty(path):
             problems.append(f"missing or empty: {path}")
 
-    if key == "vibrant":
+    if key == "vcontact3":
+        try:
+            metadata = json.loads((database / "230.json").read_text(encoding="utf-8"))
+            if not isinstance(metadata, dict) or not metadata:
+                problems.append("Empty or invalid vConTACT3 metadata")
+        except (OSError, ValueError) as error:
+            problems.append(f"Cannot read vConTACT3 metadata: {error}")
+        if not (database / "v230").is_dir():
+            problems.append("Missing vConTACT3 v230 directory")
+    elif key == "vibrant":
         for model in ("KEGG_profiles_prokaryotes.HMM", "Pfam-A_v32.HMM", "VOGDB94_phage.HMM"):
             for suffix in (".h3f", ".h3i", ".h3m", ".h3p"):
                 path = database / "databases" / (model + suffix)

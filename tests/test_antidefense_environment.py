@@ -14,7 +14,7 @@ from MetaVirome.workflows.main_run import build_main_run_plan
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENVIRONMENT = "Virome-antidefense"
+ENVIRONMENT = "Virome-AntiDefenseFinder"
 
 
 class AntiDefenseEnvironmentTests(unittest.TestCase):

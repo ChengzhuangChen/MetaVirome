@@ -48,7 +48,7 @@ from .workflow import DEFAULT_QUALITIES, VOTUClusterConfig, run_votus_cluster, w
     REQUIRED LAYOUT:
       --db_dir/checkv_db
       --conda_env_dir/Virome-CheckV
-      --conda_env_dir/Virome-mmseq2
+      --conda_env_dir/Virome-MMseqs2
 
     MetaVirome checks the database and both environments before the first
     analysis step. Commands are executed through conda run --prefix; users do
@@ -110,7 +110,7 @@ from .workflow import DEFAULT_QUALITIES, VOTUClusterConfig, run_votus_cluster, w
     "--conda_env_dir", "-c",
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Parent directory containing Virome-CheckV and Virome-mmseq2.",
+    help="Parent directory containing Virome-CheckV and Virome-MMseqs2.",
 )
 @click.option(
     "--checkv-remove-tmp/--checkv-keep-tmp",

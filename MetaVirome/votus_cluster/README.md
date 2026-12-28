@@ -101,7 +101,7 @@ checkv end_to_end vOTUs.fasta checkv_votus \
 | `--output_dir`, `--out`, `-o` | 是 | — | 结果根目录；自动追加 `02_votus_cluster/`，已指定标准模块目录则直接使用。 |
 | `--threads`, `-t` | 否 | `8` | CheckV 和 MMseqs2 使用的线程数。 |
 | `--db_dir`, `--db`, `-d` | 是 | — | MetaVirome 数据库根目录；自动使用其中的 `checkv_db`。 |
-| `--conda_env_dir`, `-c` | 是 | — | Conda 环境根目录；自动使用 `Virome-CheckV` 和 `Virome-mmseq2`。 |
+| `--conda_env_dir`, `-c` | 是 | — | Conda 环境根目录；自动使用 `Virome-CheckV` 和 `Virome-MMseqs2`。 |
 | `--checkv-remove-tmp` / `--checkv-keep-tmp` | 否 | 删除 | 删除或保留两次 CheckV 的临时文件。 |
 | `--checkv-filter-host-evidence` / `--no-checkv-filter-host-evidence` | 否 | 开启 | 开启或关闭默认宿主/前噬菌体证据过滤规则。 |
 | `--checkv-require-viral-genes` | 否 | 关闭 | 删除 CheckV 报告 `viral_genes=0` 的全部序列。 |
@@ -192,7 +192,7 @@ MetaVirome run votus-cluster \
 ```text
 MetaVirome_conda_environments/
 ├── Virome-CheckV/
-└── Virome-mmseq2/
+└── Virome-MMseqs2/
 
 MetaVirome_db/
 └── checkv_db/

@@ -28,7 +28,7 @@ DRAM-v 的 `-v` 参数需要与输入 FASTA 配套的 VirSorter2 affi-contigs �
 核心 DRAM-v 环境：
 
 ```text
-/path/to/MetaVirome_conda_environments/Virome-dramv
+/path/to/MetaVirome_conda_environments/Virome-DRAM-v
 ```
 
 数据库：
@@ -49,7 +49,7 @@ dbCAN、MEROPS 或 UniRef 等数据库会直接影响 `annotations.tsv` 和 AMG 
 /path/to/MetaVirome_db/VirSorter2_db
 ```
 
-如果用户已经提供配套的 DRAM-v FASTA 与 affi 表，则只调用 `Virome-dramv` 环境。
+如果用户已经提供配套的 DRAM-v FASTA 与 affi 表，则只调用 `Virome-DRAM-v` 环境。
 
 ## 基础用法
 

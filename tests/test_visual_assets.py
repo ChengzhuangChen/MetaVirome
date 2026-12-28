@@ -21,7 +21,7 @@ class VisualAssetTests(unittest.TestCase):
         self.assertFalse(root.findall(".//svg:image", NS))
         for term in ("MetaVirome Workflow", "vOTUs.fasta", "VIBRANT", "VirSorter2",
                      "geNomad", "vRhyme", "MMseqs2", "DeePhage", "MetaPop", "DRAM-v",
-                     "iPHoP", "AntiDefenseFinder", "vConTACT2", "Bowtie2", "CoverM"):
+                     "iPHoP", "AntiDefenseFinder", "vConTACT3", "RefSeq v230", "v0.1.1", "Bowtie2", "CoverM"):
             self.assertIn(term, labels)
         self.assertEqual(labels.count("CheckV"), 2)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the optional PhaBOX2 engine in the Virome-cherry environment."""
+"""Run the optional PhaBOX2 engine in the Virome-CHERRY environment."""
 
 import argparse
 from collections import Counter
@@ -140,7 +140,7 @@ def main() -> int:
             missing_executables.append(executable)
     if missing_executables:
         raise RuntimeError(
-            "Required executables are unavailable in the Virome-cherry environment: "
+            "Required executables are unavailable in the Virome-CHERRY environment: "
             + ", ".join(missing_executables)
         )
 

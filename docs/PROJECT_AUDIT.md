@@ -34,15 +34,15 @@ Assembled contigs
 |---|---|---|
 | `qc_assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes；独立执行 | `Virome-qc_assembly`；无数据库 |
 | `virus-identification` | `-m all` 表示至少 2/3 支持；`int` 为 3/3、`un` 为 1/3；统一 `-l 5000`，最低 1000 | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` 按方法选择；对应 `VIBRANT_db`、`VirSorter2_db`、`geNomad_db` |
-| `votus-cluster` | CheckV 过滤后 MMseqs2；默认 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-mmseq2`；`checkv_db` |
-| `tax-classification` | 默认 integrated，可选 genomad；vContact2 关系方法为 Diamond 或 BLASTP | integrated 使用 `Virome-Tax`、`Virome-vContact2`、`Virome-geNomad`；`Tax_db`、`geNomad_db` |
-| `lifestyle-prediction` | 默认 DeePhage，可选 PhaTYP；四个 DeePhage 模型随源码提供 | `Virome-DeePhage` 或 `Virome-phabox2`；后者使用 `phabox2_db` |
-| `votus-mapping` | Bowtie2、samtools、CoverM；丰度指标默认 `rpkm,tpm` | `Virome-mapping`；无数据库 |
+| `votus-cluster` | CheckV 过滤后 MMseqs2；默认 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-MMseqs2`；`checkv_db` |
+| `tax-classification` | 默认 integrated，可选 genomad；vConTACT3 采用 v230 参考库 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |
+| `lifestyle-prediction` | 默认 DeePhage，可选 PhaTYP；四个 DeePhage 模型随源码提供 | `Virome-DeePhage` 或 `Virome-PhaBOX2`；后者使用 `phabox2_db` |
+| `votus-mapping` | Bowtie2、SAMtools、CoverM；丰度指标默认 `rpkm,tpm` | `Virome-mapping`；无数据库 |
 | `virus-binning` | 默认 contigs 模式；最短 scaffold 默认且最低 2000；未提供 BAM/coverage 时可由 reads 建 BAM | `Virome-vRhyme`；自动 mapping 另需 `Virome-mapping` |
-| `votus-diversity` | MetaPop；复用与输入 FASTA 一致的 BAM；full/macro 需要归一化来源；`-r` 不负责生成 BAM | `Virome-metapop`；无数据库 |
-| `votus-AMG` | 针对最终 vOTU 准备 VirSorter2 DRAM-v 配套输入，再 annotate/distill；可提供已准备输入对 | `Virome-dramv`、`dram_db`；自动准备另需 `Virome-VirSorter2`、`VirSorter2_db` |
-| `votus-host-prediction` | 默认 iPHoP，可选 phabox2；提供 MAG 时自动进入增强模式 | iPHoP：`Virome-host_prediction`、`iPHoP_db`；PhaBOX：`Virome-cherry`、`cherry_db`；自动 MAG 处理另需 `Virome-gtdb-tk`、`GTDB_R232_db` |
-| `votus-anti-defense` | DefenseFinder 的 AntiDefenseFinder 模型；保留独立 vOTU replicon | `Virome-antidefense`、`antidefense-finder_db` |
+| `votus-diversity` | MetaPop；复用与输入 FASTA 一致的 BAM；full/macro 需要归一化来源；`-r` 不负责生成 BAM | `Virome-MetaPop`；无数据库 |
+| `votus-AMG` | 针对最终 vOTU 准备 VirSorter2 DRAM-v 配套输入，再 annotate/distill；可提供已准备输入对 | `Virome-DRAM-v`、`dram_db`；自动准备另需 `Virome-VirSorter2`、`VirSorter2_db` |
+| `votus-host-prediction` | 默认 iPHoP，可选 phabox2；提供 MAG 时自动进入增强模式 | iPHoP：`Virome-iPHoP`、`iPHoP_db`；PhaBOX：`Virome-CHERRY`、`cherry_db`；自动 MAG 处理另需 `Virome-GTDB-Tk`、`GTDB_R232_db` |
+| `votus-anti-defense` | DefenseFinder 的 AntiDefenseFinder 模型；保留独立 vOTU replicon | `Virome-AntiDefenseFinder`、`antidefense-finder_db` |
 
 所有独立子命令的 `-o` 默认指定结果根目录，自动添加编号模块目录；已经指定标准模块目录
 则不重复嵌套。旧版带运行记录的自定义模块目录仍按原布局读取，详见[输出与恢复规则](OUTPUTS_AND_EMPTY_RESULTS.md)。
@@ -59,9 +59,7 @@ Assembled contigs
    的记录不会仅因关键文件存在而通过。无状态的外部导入库仍只能获得结构级验证。
 4. 环境安装器补充根目录检查、核心环境与其专用命令入口检查，以及复用环境的 YAML
    基线校验记录。环境版本/build 约束保持不变，GTDB-Tk 仍使用用户指定的 2.7.2。
-5. 移除 vContact2 未实现的 MMSeqs2 关系分支；保留默认 Diamond 与可选 BLASTP，
-   环境检查补充 BLAST 与 MCL 的相关入口。依据[上游执行实现](https://github.com/MAVERIC-Labs/vcontact2/blob/master/bin/vcontact2)，
-   不能仅凭工具 argparse 列出了选项，就认为运行分支可用。
+5. 分类模块从 vConTACT3 的 `final_assignments.csv` 读取查询记录的预测列，保留原始结果供复核。
 6. 修正聚类、分类和生活方式教程的旧 `-o` 说明，清除已接入模块仍“待实现”的描述；
    常用教程及 CLI 示例统一采用 `/path/to/`。代码注释、帮助与日志保持英文，教程保持中文。
 7. 修正过时的测试：reads 已支持 `.fq`、帮助自动换行、复用测试目录的 fixture。

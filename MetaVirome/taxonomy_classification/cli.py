@@ -21,24 +21,24 @@ from .workflow import (
 
     METHOD=integrated is the MetaVirome multi-evidence workflow and the default
     used by main-run. It combines RefSeq viral-protein similarity, marker VOGs,
-    vContact2 reference-network evidence, and current geNomad taxonomy. For each
+    vConTACT3 reference-network evidence, and current geNomad taxonomy. For each
     vOTU, the deepest supported lineage is selected; evidence priority resolves
     ties only.
 
     METHOD=genomad runs the current geNomad annotate module and converts its
     taxonomy output into the same canonical MetaVirome tables. This mode does
-    not run DIAMOND, HMMER, or vContact2.
+    not run DIAMOND, HMMER, or vConTACT3.
 
     The integrated workflow is implemented by MetaVirome and produces stable,
     auditable evidence and canonical taxonomy tables.
 
     Required database layout:
-      integrated: DB_DIR/Tax_db and DB_DIR/geNomad_db
+      integrated: DB_DIR/Tax_db, DB_DIR/vConTACT3_db and DB_DIR/geNomad_db
       genomad:    DB_DIR/geNomad_db only
 
     Required integrated-mode environments:
       CONDA_ENV_DIR/Virome-Tax
-      CONDA_ENV_DIR/Virome-vContact2
+      CONDA_ENV_DIR/Virome-vConTACT3
       CONDA_ENV_DIR/Virome-geNomad
 
     Detailed English logs are written below OUTPUT_DIR/logs.
@@ -77,7 +77,7 @@ from .workflow import (
 )
 @click.option(
     "--threads", "-t", type=click.IntRange(min=1), default=8,
-    show_default=True, help="Number of threads for geNomad, DIAMOND, HMMER, and vContact2.",
+    show_default=True, help="Number of threads for geNomad, DIAMOND, HMMER, and vConTACT3.",
 )
 @click.option(
     "--db_dir", "--db", "-d", required=True,
@@ -202,33 +202,7 @@ from .workflow import (
     help="Use HMMER --nobias to disable composition-bias filtering.",
 )
 @click.option(
-    "--vcontact-min-confidence", type=click.FloatRange(0, 1), default=0.90,
-    show_default=True, help="Minimum vContact2 genus confidence used as network evidence.",
-)
-@click.option(
-    "--vcontact-rel-mode",
-    type=click.Choice(("Diamond", "BLASTP"), case_sensitive=False),
-    default="Diamond", show_default=True,
-    help="vContact2 protein relationship method. MMSeqs2 is not implemented by the bundled vContact2 0.11.3.",
-)
-@click.option(
-    "--vcontact-pcs-mode",
-    type=click.Choice(("MCL", "ClusterONE"), case_sensitive=False),
-    default="MCL", show_default=True, help="vContact2 protein-cluster algorithm.",
-)
-@click.option(
-    "--vcontact-vcs-mode",
-    type=click.Choice(("ClusterONE", "MCL"), case_sensitive=False),
-    default="ClusterONE", show_default=True, help="vContact2 viral-cluster algorithm.",
-)
-@click.option(
-    "--vcontact-cluster-one-jar",
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    default=None,
-    help="Optional ClusterONE JAR override; default is Virome-vContact2/bin/cluster_one-1.0.jar.",
-)
-@click.option(
-    "--evidence-priority", default="refseq,vog,vcontact2,genomad",
+    "--evidence-priority", default="refseq,vog,vcontact3,genomad",
     show_default=True, metavar="SOURCES",
     help="Comma-separated tie-break priority containing each integrated evidence source once.",
 )
@@ -258,11 +232,6 @@ def taxonomy_classification_cmd(ctx, **kwargs):
         "vog_min_bitscore",
         "vog_max_sensitivity",
         "vog_disable_bias_filter",
-        "vcontact_min_confidence",
-        "vcontact_rel_mode",
-        "vcontact_pcs_mode",
-        "vcontact_vcs_mode",
-        "vcontact_cluster_one_jar",
         "evidence_priority",
     )
     if method != "integrated" and any(
@@ -270,7 +239,7 @@ def taxonomy_classification_cmd(ctx, **kwargs):
         for name in integrated_options
     ):
         raise click.UsageError(
-            "RefSeq, marker VOG, vContact2, and evidence-priority options "
+            "RefSeq, marker VOG, vConTACT3, and evidence-priority options "
             "require --method integrated."
         )
     if kwargs["resume"] and kwargs["force"]:

@@ -123,10 +123,10 @@ class TaxPreparationTests(unittest.TestCase):
         self.assertEqual((source / "NCBI_RefSeq_viral.faa").read_text(), ">YP_000001.2\nMAA\n")
         self.assertTrue((source / "pro2ictv_8_rank_tax.txt").read_text().startswith("YP_000001.2\t"))
 
-    def test_source_manifest_uses_immutable_curated_revision_and_three_parts(self):
+    def test_source_manifest_uses_immutable_revision_and_only_required_tables(self):
         config = json.loads((DATABASES / "tax_sources.json").read_text())
         self.assertIn(config["curated_revision"], config["curated_base_url"])
-        self.assertEqual(len([name for name in config["curated_files"] if ".tar.gz" in name]), 3)
+        self.assertEqual(set(config["curated_files"]), {"ICTV_Master_Species_List.txt", "VOG_marker_table.txt"})
         self.assertEqual(config["vog_md5"], "433eaabf1405a10a5170ce3e3d334602")
 
     def test_refseq_head_requires_a_version_signature(self):

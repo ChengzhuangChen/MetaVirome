@@ -187,7 +187,7 @@ class BoundaryTests(unittest.TestCase):
 
     def cluster_config(self, policy="retain"):
         source = self.write("viruses.fasta", ">v1\n" + "A" * 5000 + "\n")
-        for directory in ("env/Virome-CheckV", "env/Virome-mmseq2", "db/checkv_db"):
+        for directory in ("env/Virome-CheckV", "env/Virome-MMseqs2", "db/checkv_db"):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         return VOTUClusterConfig(source, self.root / "cluster", self.root / "db", self.root / "env", checkv_provirus_policy=policy)
 

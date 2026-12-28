@@ -123,7 +123,7 @@ def test_main_database_preflight_selects_all_default_downstream_resources(tmp_pa
     with pytest.raises(FileNotFoundError) as error:
         mainrun._preflight_installed_databases([virus], host)
     message = str(error.value)
-    for key in ("genomad", "checkv", "tax", "virsorter2", "dram", "antidefense"):
+    for key in ("genomad", "checkv", "tax", "vcontact3", "virsorter2", "dram", "antidefense"):
         assert f"{key}:" in message
     assert "vibrant:" not in message
     if expected:

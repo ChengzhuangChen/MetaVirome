@@ -17,10 +17,9 @@ import tarfile
 import tempfile
 from urllib.request import Request, urlopen
 
-from database_utils import download_file as fetch, extract_archive, git_blob_hash
+from database_utils import download_file as fetch, git_blob_hash
 
 
-IMGVR_STEM = "IMGVR_high-quality_phage_vOTU_representatives"
 RANKS = ("Realm", "Kingdom", "Phylum", "Class", "Order", "Family", "Genus")
 
 
@@ -180,27 +179,13 @@ def main() -> None:
     counts = prepare_refseq(cache, snapshot["files"], source, load_ictv(cache / "ICTV_Master_Species_List.txt"))
     shutil.copy2(cache / "VOG_marker_table.txt", source / "VOG_marker_table.txt")
     counts["marker_vogs"] = prepare_markers(cache / "vog97.hmm.tar.gz", source / "VOG_marker_table.txt", source / "marker_VOG.hmm")
-    combined = source / "imgvr.tar.gz"
-    with combined.open("wb") as output:
-        for name in sorted(config["curated_files"]):
-            if name.startswith(IMGVR_STEM + ".tar.gz"):
-                with (cache / name).open("rb") as part:
-                    shutil.copyfileobj(part, output, 8 * 1024 * 1024)
-    extracted = source / "imgvr"
-    extract_archive(combined, extracted)
-    for suffix in (".faa", "_pro2viral_gn_map.csv"):
-        matches = list(extracted.rglob(IMGVR_STEM + suffix))
-        if len(matches) != 1:
-            raise ValueError(f"Expected exactly one IMG/VR file: {IMGVR_STEM + suffix}")
-        shutil.copy2(matches[0], source / matches[0].name)
     metadata = {
         "refseq": {**snapshot, "policy": "Exact versioned protein IDs; exclude unmatched GPFF records", "counts": counts},
         "ictv": {"release": config["ictv_release"], "policy": "Exact upper-rank name matches; NCBI organism as species label; unknown ranks NA"},
         "vog": {"release": "97", "official_md5": config["vog_md5"]},
-        "imgvr": {"curated_revision": config["curated_revision"], "policy": "Use the matched curated high-quality representatives and protein map unchanged"},
         "downloads": records, "source_config": config,
         "integrity_note": "Pinned curated Git blobs and official VOG MD5 checked. RefSeq gzip integrity and local SHA256 recorded; not an independently authenticated release checksum.",
-        "redistribution_note": "Retain upstream provenance. Check NCBI, ICTV, VOGDB and IMG/VR data terms before redistribution."
+        "redistribution_note": "Retain upstream provenance. Check NCBI, ICTV and VOGDB data terms before redistribution."
     }
     provenance = source / "sources.json"
     provenance.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")

@@ -21,7 +21,7 @@
 ## 环境和数据库
 
 ```text
-/path/to/MetaVirome_conda_environments/Virome-antidefense
+/path/to/MetaVirome_conda_environments/Virome-AntiDefenseFinder
 /path/to/MetaVirome_db/antidefense-finder_db
 ```
 

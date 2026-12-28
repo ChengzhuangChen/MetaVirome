@@ -12,7 +12,8 @@ from verify_databases import DATABASE_DIRECTORIES
 INSTALL_ENVIRONMENTS = {
     "vibrant": "Virome-VIBRANT", "virsorter2": "Virome-VirSorter2",
     "genomad": "Virome-geNomad", "checkv": "Virome-CheckV", "tax": "Virome-Tax",
-    "antidefense": "Virome-antidefense", "dram": "Virome-dramv",
+    "vcontact3": "Virome-vConTACT3",
+    "antidefense": "Virome-AntiDefenseFinder", "dram": "Virome-DRAM-v",
 }
 
 SETUP_PROGRAMS = {
@@ -21,6 +22,7 @@ SETUP_PROGRAMS = {
     "genomad": ("genomad", "python"),
     "checkv": ("checkv", "python"),
     "tax": ("python", "diamond", "hmmpress"),
+    "vcontact3": ("vcontact3",),
     "antidefense": ("defense-finder", "python"),
     "dram": ("DRAM-setup.py", "python", "mmseqs", "hmmpress"),
 }

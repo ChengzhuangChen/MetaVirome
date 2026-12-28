@@ -18,19 +18,19 @@ REQUIREMENTS = {
     "Virome-VirSorter2": (("virsorter",), ("numpy", "sklearn")),
     "Virome-geNomad": (("genomad", "mmseqs", "aragorn"), ("genomad",)),
     "Virome-CheckV": (("checkv", "diamond", "hmmsearch"), ("checkv",)),
-    "Virome-mmseq2": (("mmseqs",), ()),
+    "Virome-MMseqs2": (("mmseqs",), ()),
     "Virome-Tax": (("diamond", "hmmsearch", "hmmpress"), ()),
-    "Virome-vContact2": (("vcontact2", "diamond", "blastp", "makeblastdb", "mcl", "mcxload", "mcxdump", "java"), ()),
+    "Virome-vConTACT3": (("vcontact3",), ()),
     "Virome-DeePhage": ((), ("numpy", "h5py", "tensorflow", "keras")),
-    "Virome-phabox2": (("phabox2", "diamond", "blastn", "mcl", "mafft"), ("torch", "transformers")),
+    "Virome-PhaBOX2": (("phabox2", "diamond", "blastn", "mcl", "mafft"), ("torch", "transformers")),
     "Virome-mapping": (("bowtie2", "bowtie2-build", "samtools", "coverm"), ()),
     "Virome-vRhyme": (("vRhyme", "mmseqs", "samtools", "prodigal"), ("sklearn",)),
-    "Virome-metapop": (("metapop", "samtools", "bcftools", "prodigal", "Rscript"), ()),
-    "Virome-dramv": (("DRAM-v.py", "DRAM-setup.py", "mmseqs", "hmmsearch"), ("mag_annotator",)),
-    "Virome-antidefense": (("defense-finder", "hmmsearch"), ("pyrodigal", "pyhmmer")),
-    "Virome-host_prediction": (("iphop", "blastn", "diamond"), ("tensorflow", "tensorflow_decision_forests")),
-    "Virome-cherry": (("phabox2", "diamond", "blastn", "mcl", "mafft", "java"), ("torch", "transformers")),
-    "Virome-gtdb-tk": (("gtdbtk", "hmmsearch", "FastTree", "pplacer"), ("gtdbtk",)),
+    "Virome-MetaPop": (("metapop", "samtools", "bcftools", "prodigal", "Rscript"), ()),
+    "Virome-DRAM-v": (("DRAM-v.py", "DRAM-setup.py", "mmseqs", "hmmsearch"), ("mag_annotator",)),
+    "Virome-AntiDefenseFinder": (("defense-finder", "hmmsearch"), ("pyrodigal", "pyhmmer")),
+    "Virome-iPHoP": (("iphop", "blastn", "diamond"), ("tensorflow", "tensorflow_decision_forests")),
+    "Virome-CHERRY": (("phabox2", "diamond", "blastn", "mcl", "mafft", "java"), ("torch", "transformers")),
+    "Virome-GTDB-Tk": (("gtdbtk", "hmmsearch", "FastTree", "pplacer"), ("gtdbtk",)),
 }
 
 
@@ -39,19 +39,19 @@ WRAPPER_SCRIPTS = {
     "Virome-VIBRANT": ("scripts/run_vibrant.py",),
     "Virome-VirSorter2": ("scripts/run_virsorter2.py",),
     "Virome-geNomad": ("scripts/run_genomad.py", "scripts/run_genomad_taxonomy.py"),
-    "Virome-mmseq2": ("scripts/run_mmseqs_votu_cluster.py",),
+    "Virome-MMseqs2": ("scripts/run_mmseqs_votu_cluster.py",),
     "Virome-Tax": ("scripts/run_taxonomy_evidence_search.py", "scripts/integrate_taxonomy_evidence.py"),
-    "Virome-vContact2": ("scripts/run_vcontact_taxonomy.py",),
+    "Virome-vConTACT3": ("scripts/run_vcontact_taxonomy.py",),
     "Virome-DeePhage": ("lifestyle_prediction/deephage.py", "scripts/normalize_lifestyle_predictions.py"),
-    "Virome-phabox2": ("scripts/run_phatyp.py",),
+    "Virome-PhaBOX2": ("scripts/run_phatyp.py",),
     "Virome-mapping": ("scripts/build_bowtie2_index.py", "scripts/run_bowtie2_sample.py", "scripts/run_coverm_contig.py"),
     "Virome-vRhyme": ("scripts/run_vrhyme.py", "scripts/finalize_vrhyme_outputs.py"),
-    "Virome-metapop": ("scripts/prepare_metapop_inputs.py", "scripts/run_metapop.py"),
-    "Virome-dramv": ("scripts/run_dramv.py",),
-    "Virome-antidefense": ("scripts/prepare_antidefense_input.py", "scripts/summarize_antidefense.py"),
-    "Virome-host_prediction": ("scripts/run_iphop.py",),
-    "Virome-cherry": ("scripts/run_host_prediction.py",),
-    "Virome-gtdb-tk": ("scripts/run_gtdbtk_denovo.py",),
+    "Virome-MetaPop": ("scripts/prepare_metapop_inputs.py", "scripts/run_metapop.py"),
+    "Virome-DRAM-v": ("scripts/run_dramv.py",),
+    "Virome-AntiDefenseFinder": ("scripts/prepare_antidefense_input.py", "scripts/summarize_antidefense.py"),
+    "Virome-iPHoP": ("scripts/run_iphop.py",),
+    "Virome-CHERRY": ("scripts/run_host_prediction.py",),
+    "Virome-GTDB-Tk": ("scripts/run_gtdbtk_denovo.py",),
     "Virome-CheckV": ("scripts/run_checkv.py", "scripts/curate_checkv_regions.py"),
 }
 
@@ -76,10 +76,6 @@ def inspect_environment(name, prefix, wrapper_root=None):
             modules[module_name] = str(getattr(module, "__version__", "imported"))
         except Exception as error:
             problems.append("Cannot import {}: {}".format(module_name, error))
-    if name == "Virome-vContact2":
-        jar = prefix / "bin" / "cluster_one-1.0.jar"
-        if not jar.is_file() or not jar.stat().st_size:
-            problems.append("ClusterONE JAR is missing: {}".format(jar))
     wrappers = {}
     if wrapper_root is not None:
         for relative in WRAPPER_SCRIPTS.get(name, ()):

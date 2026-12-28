@@ -24,7 +24,7 @@ from .workflow import AntiDefenseConfig, run_votus_anti_defense
 
     Required resources:
 
-      CONDA_ENV_DIR/Virome-antidefense
+      CONDA_ENV_DIR/Virome-AntiDefenseFinder
 
       DB_DIR/antidefense-finder_db
 
@@ -70,7 +70,7 @@ from .workflow import AntiDefenseConfig, run_votus_anti_defense
     "--conda_env_dir", "--conda-env-dir", "-c",
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Parent directory containing the Virome-antidefense Conda environment.",
+    help="Parent directory containing the Virome-AntiDefenseFinder Conda environment.",
 )
 @click.option(
     "--threads", "-t",

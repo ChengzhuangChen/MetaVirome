@@ -77,10 +77,11 @@ class DatabaseDownloadTests(unittest.TestCase):
 
     def test_plan_preview_does_not_create_installation_roots(self):
         db, envs = self.root / "db", self.root / "envs"
-        result = subprocess.run([sys.executable, str(DATABASES / "database_plan.py"), str(db), str(envs), "genomad", "checkv", "tax"], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, str(DATABASES / "database_plan.py"), str(db), str(envs), "genomad", "checkv", "tax", "vcontact3"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("DATABASE_INSTALL_PLAN", result.stdout)
         self.assertIn("Virome-Tax", result.stdout)
+        self.assertIn("Virome-vConTACT3", result.stdout)
         self.assertFalse(db.exists())
         self.assertFalse(envs.exists())
 

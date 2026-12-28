@@ -89,7 +89,7 @@ edge('publish_catalogue','clustering','votus',{via:[{x:2245,y:713},{x:1280,y:713
 
 text('community_heading',365,897,'TAXONOMY, LIFESTYLE & COMMUNITY PROFILING',{size:23,bold:true,color:'#2A7650'});
 box('taxonomy',60,935,550,220,'community',[
-  row('03  Taxonomic classification',37,27,true),row('run tax-classification',69,18,false,muted),row('geNomad · DIAMOND · HMMER · vContact2',109,21),row('Integrated evidence (default)',143,23),row('geNomad-only mode (optional)',177,21),row('Output: vOTU taxonomy',205,21,true)
+  row('03  Taxonomic classification',37,27,true),row('run tax-classification',69,18,false,muted),row('geNomad · DIAMOND · HMMER · vConTACT3',109,21),row('Integrated evidence (default)',143,23),row('geNomad-only mode (optional)',177,21),row('Output: vOTU taxonomy',205,21,true)
 ]);
 box('lifestyle',690,935,550,220,'community',[
   row('04  Lifestyle prediction',37,27,true),row('run lifestyle-prediction',69,18,false,muted),row('DeePhage (default)',112,25),row('PhaBOX2 / PhaTYP (optional)',150,22),row('Output: lifestyle annotations',201,22,true)
@@ -114,7 +114,7 @@ box('host',910,1270,740,250,'function',[
   row('09  Virus–host prediction',37,28,true),row('run votus-host-prediction',69,19,false,muted),row('iPHoP (default) / PhaBOX2 (optional)',110,24),row('Output: predicted virus–host links',147,23,true),row('Optional MAGs: GTDB-Tk → iPHoP add_to_db',193,22),row('Custom reference database → host prediction',228,22)
 ]);
 box('antidefense',1760,1270,740,250,'function',[
-  row('10  Anti-defense systems',37,28,true),row('run votus-anti-defense',69,19,false,muted),row('AntiDefenseFinder',115,27),row('Environment: Virome-antidefense',156,22),row('Output: systems, genes & HMM evidence',215,24,true)
+  row('10  Anti-defense systems',37,28,true),row('run votus-anti-defense',69,19,false,muted),row('AntiDefenseFinder',115,27),row('Environment: Virome-AntiDefenseFinder',156,22),row('Output: systems, genes & HMM evidence',215,24,true)
 ]);
 edge('fasta_amg','votus','amg',{from:'left',to:'top',via:[{x:25,y:800},{x:25,y:1185},{x:430,y:1185}]});
 edge('fasta_host','votus','host',{sf:(1278-60)/2440,via:[{x:1278,y:1200},{x:1280,y:1200}]});

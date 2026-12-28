@@ -157,7 +157,7 @@ def main() -> int:
     args = parse_arguments()
     if shutil.which("iphop") is None:
         raise FileNotFoundError(
-            "iphop was not found in the Virome-host_prediction environment"
+            "iphop was not found in the Virome-iPHoP environment"
         )
     if args.step == "add-to-db":
         run_add_to_db(args)

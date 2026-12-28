@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the working cluster export: miniforge__mmseqs2-env.yml
-name: Virome-mmseq2
+name: Virome-MMseqs2
 channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/bioconda

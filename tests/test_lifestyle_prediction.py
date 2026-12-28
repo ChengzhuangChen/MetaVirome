@@ -42,7 +42,7 @@ def make_config(tmp_path, method="deephage"):
     )
     env_root = tmp_path / "envs"
     (env_root / "Virome-DeePhage").mkdir(parents=True)
-    (env_root / "Virome-phabox2").mkdir(parents=True)
+    (env_root / "Virome-PhaBOX2").mkdir(parents=True)
     db_root = tmp_path / "MetaVirome_db"
     (db_root / "phabox2_db").mkdir(parents=True)
     return LifestylePredictionConfig(
@@ -94,7 +94,7 @@ def test_deephage_default_command_and_main_run_profile(tmp_path):
 
     assert MODULE_ENVIRONMENTS["lifestyle-prediction"] == (
         "Virome-DeePhage",
-        "Virome-phabox2",
+        "Virome-PhaBOX2",
     )
     assert MAIN_RUN_LIFESTYLE_PROFILE["method"] == "deephage"
     assert MAIN_RUN_LIFESTYLE_PROFILE["deephage_cutoff"] == 0.4
@@ -154,7 +154,7 @@ def test_phatyp_command_uses_phabox2_environment_and_database(tmp_path):
     tool = commands[0]
 
     assert tool.name == "PhaTYP lifestyle prediction"
-    assert tool.environment.name == "Virome-phabox2"
+    assert tool.environment.name == "Virome-PhaBOX2"
     assert config.phabox2_database == base.database_root / "phabox2_db"
     assert tool.argv[tool.argv.index("--database") + 1] == str(
         base.database_root / "phabox2_db"

@@ -22,8 +22,7 @@
 
 ## 代码依据与核对范围
 
-依据 2026-10-16 的本地源码核对。当前目录没有可固定的 Git 提交，
-因此不附虚构的提交哈希或在线源码证据链接。
+MetaVirome v0.1.1 的分类节点展示 vConTACT3 和 RefSeq v230。SVG 为可编辑源图，PNG 按两倍分辨率导出。
 
 | 图中内容 | 本地源码 |
 |---|---|
@@ -34,5 +33,5 @@
 | CheckV 策略及 MMseqs2 默认阈值 | [votus_cluster/workflow.py](../MetaVirome/votus_cluster/workflow.py) |
 | 宿主默认后端与 MAG 增强分支 | [host_branch.py](../MetaVirome/workflows/host_branch.py) |
 
-抗防御环境统一为 `Virome-antidefense`，数据库仍是 `antidefense-finder_db`。
+抗防御环境统一为 `Virome-AntiDefenseFinder`，数据库仍是 `antidefense-finder_db`。
 此图不表示数据库已下载、软件已部署，或真实生物学数据已经完成运行。

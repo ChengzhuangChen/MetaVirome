@@ -351,7 +351,7 @@ def _preflight_ready_modules(configs, host_branch_config=None) -> None:
         )
     )
     for label, path in taxonomy_resource_paths(taxonomy):
-        kind = "file" if "file" in label.lower() or "jar" in label.lower() else "directory"
+        kind = "file" if "file" in label.lower() else "directory"
         requirements.append((label, path, kind))
     requirements.extend(lifestyle_resource_paths(lifestyle))
     requirements.extend(mapping_resource_paths(contig_mapping))
@@ -406,7 +406,7 @@ def _preflight_installed_databases(configs, host_branch_config=None):
     virus = configs[0]
     # geNomad taxonomy and VirSorter2 DRAM-v preparation remain required even
     # when identification itself selects a single other tool.
-    keys = ["genomad", "checkv", "tax", "virsorter2", "dram", "antidefense"]
+    keys = ["genomad", "checkv", "tax", "vcontact3", "virsorter2", "dram", "antidefense"]
     if "VIBRANT" in virus.selected_methods:
         keys.append("vibrant")
     if host_branch_config is not None:

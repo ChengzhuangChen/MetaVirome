@@ -35,7 +35,7 @@ class DeploymentTests(unittest.TestCase):
             root = Path(directory)
             (root / "conda-meta").mkdir()
             with patch.object(sys, "prefix", str(root)), patch.object(probe.shutil, "which", return_value=str(root.parent / "other/bin/mmseqs")):
-                result = probe.inspect_environment("Virome-mmseq2", root)
+                result = probe.inspect_environment("Virome-MMseqs2", root)
             self.assertEqual(result["status"], "failed")
             self.assertTrue(any("mmseqs" in message for message in result["problems"]))
 

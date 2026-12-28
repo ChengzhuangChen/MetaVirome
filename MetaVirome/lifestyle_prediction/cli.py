@@ -36,7 +36,7 @@ from .workflow import (
       deephage  CONDA_ENV_DIR/Virome-DeePhage
                  four DeePhage .h5 models bundled with MetaVirome
 
-      phatyp    CONDA_ENV_DIR/Virome-phabox2
+      phatyp    CONDA_ENV_DIR/Virome-PhaBOX2
                  DB_DIR/phabox2_db
 
     PhaTYP may omit vOTUs shorter than --phatyp-min-length. MetaVirome retains

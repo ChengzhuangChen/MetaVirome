@@ -23,7 +23,7 @@ def make_config(tmp_path):
         encoding="utf-8",
     )
     environment_root = tmp_path / "envs"
-    (environment_root / "Virome-antidefense").mkdir(parents=True)
+    (environment_root / "Virome-AntiDefenseFinder").mkdir(parents=True)
     database_root = tmp_path / "MetaVirome_db"
     model_root = database_root / "antidefense-finder_db"
     (model_root / "defense-finder-models" / "definitions" / "ADF").mkdir(
@@ -47,9 +47,9 @@ def test_environment_database_and_default_command(tmp_path):
     config = make_config(tmp_path)
     commands = build_antidefense_commands(config)
 
-    assert MODULE_ENVIRONMENTS["votus-anti-defense"] == ("Virome-antidefense",)
+    assert MODULE_ENVIRONMENTS["votus-anti-defense"] == ("Virome-AntiDefenseFinder",)
     assert DATABASE_SUBDIRECTORIES["votus-anti-defense"] == "antidefense-finder_db"
-    assert config.environment.name == "Virome-antidefense"
+    assert config.environment.name == "Virome-AntiDefenseFinder"
     assert config.model_database.name == "antidefense-finder_db"
     assert [command.name for command in commands] == [
         "Validate AntiDefenseFinder runtime compatibility",
@@ -75,7 +75,7 @@ def test_main_run_includes_default_antidefense_step(tmp_path):
 
     assert step.module == "votus-anti-defense"
     assert step.output_dir.name == "10_votus_anti_defense"
-    assert step.environments == ("Virome-antidefense",)
+    assert step.environments == ("Virome-AntiDefenseFinder",)
     assert step.dependencies == ("votus_cluster",)
     metadata = plan.metadata["votus_anti_defense"]
     assert Path(metadata["input_votus"]).name == "vOTUs.fasta"

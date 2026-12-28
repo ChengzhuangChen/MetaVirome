@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the supplied working antidefense export.
-name: Virome-antidefense
+name: Virome-AntiDefenseFinder
 channels:
   - conda-forge
   - bioconda

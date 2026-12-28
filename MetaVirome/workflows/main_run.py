@@ -139,9 +139,9 @@ def build_main_run_plan(
         if host_method not in ("iphop", "phabox2"):
             raise ValueError("host_method must be 'iphop' or 'phabox2'")
         if host_method == "iphop":
-            host_environments = ("Virome-host_prediction",)
+            host_environments = ("Virome-iPHoP",)
         else:
-            host_environments = ("Virome-cherry",)
+            host_environments = ("Virome-CHERRY",)
         if provide_mags is not None:
             host_environments = (*host_environments, GTDB_ENVIRONMENT)
         add_step(

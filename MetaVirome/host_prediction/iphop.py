@@ -16,7 +16,7 @@ from ..core.provenance import file_fingerprint, provenance_record
 from ..core.output_safety import validate_cleanup_targets
 
 
-IPHOP_ENVIRONMENT = "Virome-host_prediction"
+IPHOP_ENVIRONMENT = "Virome-iPHoP"
 RUN_MANIFEST_NAME = "votus_host_prediction_run.json"
 FASTA_SUFFIXES = (".fa", ".fna", ".fasta")
 

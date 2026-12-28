@@ -87,7 +87,7 @@ class VOTUAMGConfig:
 
     @property
     def environment(self) -> Path:
-        return environment_path(self.conda_environment_root, "Virome-dramv")
+        return environment_path(self.conda_environment_root, "Virome-DRAM-v")
 
     @property
     def virsorter_environment(self) -> Path:

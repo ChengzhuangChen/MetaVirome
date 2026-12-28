@@ -13,13 +13,13 @@
 MetaVirome 只接收数据库根目录和 Conda 环境根目录，然后自动解析：
 
 ```text
-<CONDA_ENV_DIR>/Virome-host_prediction    # iPHoP
+<CONDA_ENV_DIR>/Virome-iPHoP    # iPHoP
 <DB_DIR>/iPHoP_db                  # iPHoP 数据库
 
-<CONDA_ENV_DIR>/Virome-cherry             # PhaBOX2/CHERRY
+<CONDA_ENV_DIR>/Virome-CHERRY             # PhaBOX2/CHERRY
 <DB_DIR>/cherry_db                 # PhaBOX2 数据库
 
-<CONDA_ENV_DIR>/Virome-gtdb-tk            # 自动 MAG 增强模式
+<CONDA_ENV_DIR>/Virome-GTDB-Tk            # 自动 MAG 增强模式
 <DB_DIR>/GTDB_R232_db              # GTDB-Tk R232 数据库
 ```
 

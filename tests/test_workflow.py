@@ -30,19 +30,19 @@ def test_explicit_host_opt_out_plan_excludes_assembly_and_host(tmp_path):
         step for step in plan.steps if step.step_id == "votu_diversity"
     )
     assert diversity.output_dir.name == "07_votu_diversity"
-    assert diversity.environments == ("Virome-metapop",)
+    assert diversity.environments == ("Virome-MetaPop",)
     assert diversity.dependencies == ("votu_mapping",)
     amg = next(step for step in plan.steps if step.step_id == "votus_amg")
     assert amg.module == "votus-AMG"
     assert amg.output_dir.name == "08_votus_amg"
-    assert amg.environments == ("Virome-VirSorter2", "Virome-dramv")
+    assert amg.environments == ("Virome-VirSorter2", "Virome-DRAM-v")
     assert amg.dependencies == ("votus_cluster",)
     anti_defense = next(
         step for step in plan.steps if step.step_id == "votus_anti_defense"
     )
     assert anti_defense.module == "votus-anti-defense"
     assert anti_defense.output_dir.name == "10_votus_anti_defense"
-    assert anti_defense.environments == ("Virome-antidefense",)
+    assert anti_defense.environments == ("Virome-AntiDefenseFinder",)
     assert anti_defense.dependencies == ("votus_cluster",)
     assert plan.metadata["votus_anti_defense"]["profile"]["coverage"] == 0.4
     virus_binning = next(
@@ -74,7 +74,7 @@ def test_default_main_run_plan_includes_host_and_antidefense(tmp_path):
     host = plan.steps[-2]
     assert host.module == "votus-host-prediction"
     assert host.output_dir.name == "09_votus_host_prediction"
-    assert host.environments == ("Virome-host_prediction",)
+    assert host.environments == ("Virome-iPHoP",)
     assert plan.metadata["votus_host_prediction"]["method"] == "iphop"
     assert plan.metadata["votus_host_prediction"]["mode"] == "basic"
 
@@ -134,8 +134,8 @@ def test_mag_host_plan_uses_one_iphop_host_step(tmp_path):
         step for step in plan.steps if step.step_id == "votus_host_prediction"
     )
     assert host_step.environments == (
-        "Virome-host_prediction",
-        "Virome-gtdb-tk",
+        "Virome-iPHoP",
+        "Virome-GTDB-Tk",
     )
     assert host_step.dependencies == ("votus_cluster",)
     branch = plan.metadata["votus_host_prediction"]
@@ -170,11 +170,11 @@ def test_mag_host_branch_builds_custom_iphop_database_before_prediction(tmp_path
     )
     prepare, gtdb_command, add_database, host_command = build_main_run_host_commands(config)
     assert prepare.name == "Prepare custom MAG FASTA files for iPHoP"
-    assert gtdb_command.environment == tmp_path / "envs" / "Virome-gtdb-tk"
+    assert gtdb_command.environment == tmp_path / "envs" / "Virome-GTDB-Tk"
     assert "run_gtdbtk_denovo.py" in gtdb_command.argv[1]
     assert add_database.name == "Add custom MAGs to the iPHoP database"
     assert host_command.environment == (
-        tmp_path / "envs" / "Virome-host_prediction"
+        tmp_path / "envs" / "Virome-iPHoP"
     )
     assert str(config.host_output_dir / "01_custom_iphop_database" / "02_iphop_custom_db") in host_command.argv
 
@@ -192,7 +192,7 @@ def test_missing_iphop_environment_stops_before_host_prediction(tmp_path):
     (database_root / "iPHoP_db").mkdir()
 
     environment_root = tmp_path / "envs"
-    (environment_root / "Virome-gtdb-tk").mkdir(parents=True)
+    (environment_root / "Virome-GTDB-Tk").mkdir(parents=True)
     config = MainRunHostBranchConfig(
         votus_fasta=votus,
         output_root=tmp_path / "out",
@@ -204,7 +204,7 @@ def test_missing_iphop_environment_stops_before_host_prediction(tmp_path):
     try:
         run_main_run_host_branch(config)
     except FileNotFoundError as error:
-        assert "Virome-host_prediction" in str(error)
+        assert "Virome-iPHoP" in str(error)
     else:
         raise AssertionError("Host prediction started without its iPHoP environment")
 
@@ -303,14 +303,14 @@ def test_mainrun_builds_ready_module_configs_including_mapping(tmp_path):
     assert diversity.output_dir.name == "07_votu_diversity"
     assert diversity.bam_files == (mapping.bam_dir / "S.sorted.bam",)
     assert diversity.read_pairs == mapping.read_pairs
-    assert diversity.environment.name == "Virome-metapop"
+    assert diversity.environment.name == "Virome-MetaPop"
     assert diversity.analysis_mode == "full"
     assert amg.input_votus == votus.final_fasta
     assert amg.output_dir.name == "08_votus_amg"
-    assert amg.environment.name == "Virome-dramv"
+    assert amg.environment.name == "Virome-DRAM-v"
     assert anti_defense.input_votus == votus.final_fasta
     assert anti_defense.output_dir.name == "10_votus_anti_defense"
-    assert anti_defense.environment.name == "Virome-antidefense"
+    assert anti_defense.environment.name == "Virome-AntiDefenseFinder"
     assert anti_defense.coverage == 0.4
     assert anti_defense.db_type == "gembase"
     assert binning.output_dir.name == "06_virus_binning"

@@ -30,11 +30,11 @@ from .workflow import HostPredictionConfig
 
     
     AUTOMATIC PATH RESOLUTION:
-      iPHoP environment  <CONDA_ENV_DIR>/Virome-host_prediction
+      iPHoP environment  <CONDA_ENV_DIR>/Virome-iPHoP
       iPHoP database     <DB_DIR>/iPHoP_db
-      PhaBOX environment <CONDA_ENV_DIR>/Virome-cherry
+      PhaBOX environment <CONDA_ENV_DIR>/Virome-CHERRY
       PhaBOX database    <DB_DIR>/cherry_db
-      GTDB environment   <CONDA_ENV_DIR>/Virome-gtdb-tk (automatic MAG mode)
+      GTDB environment   <CONDA_ENV_DIR>/Virome-GTDB-Tk (automatic MAG mode)
       GTDB database      <DB_DIR>/GTDB_R232_db        (automatic MAG mode)
 
     
@@ -92,7 +92,7 @@ from .workflow import HostPredictionConfig
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     help=(
-        "Conda environment root; Virome-host_prediction or Virome-cherry "
+        "Conda environment root; Virome-iPHoP or Virome-CHERRY "
         "is selected automatically."
     ),
 )
@@ -229,7 +229,7 @@ from .workflow import HostPredictionConfig
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
     help=(
         "Optional existing GTDB-Tk summary for --mag_dir. If omitted, "
-        "MetaVirome runs classify_wf in Virome-gtdb-tk automatically."
+        "MetaVirome runs classify_wf in Virome-GTDB-Tk automatically."
     ),
 )
 @click.option(

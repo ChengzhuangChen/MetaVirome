@@ -145,7 +145,7 @@ def check_runtime_compatibility() -> None:
         transformers_version = metadata.version("transformers")
     except metadata.PackageNotFoundError as error:
         raise RuntimeError(
-            "PhaTYP requires both torch and transformers in Virome-phabox2"
+            "PhaTYP requires both torch and transformers in Virome-PhaBOX2"
         ) from error
     print(f"torch={torch_version}")
     print(f"transformers={transformers_version}")
@@ -282,7 +282,7 @@ def main() -> int:
         raise ValueError("PhaTYP protein coverage must be between 0 and 100")
     executable = shutil.which("phabox2")
     if executable is None:
-        raise FileNotFoundError("The phabox2 executable is unavailable in Virome-phabox2")
+        raise FileNotFoundError("The phabox2 executable is unavailable in Virome-PhaBOX2")
     if not args.skip_runtime_check:
         check_runtime_compatibility()
     args.output_dir.mkdir(parents=True, exist_ok=True)

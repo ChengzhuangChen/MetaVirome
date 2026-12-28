@@ -9,10 +9,10 @@
 该模块固定调用：
 
 ```text
-/path/to/MetaVirome_conda_environments/Virome-metapop
+/path/to/MetaVirome_conda_environments/Virome-MetaPop
 ```
 
-不需要 `MetaVirome_db` 数据库目录。MetaPop 环境内需要安装 MetaPop、samtools、
+不需要 `MetaVirome_db` 数据库目录。MetaPop 环境内需要安装 MetaPop、SAMtools、
 bcftools、Prodigal、R 及其官方要求的 R/Python 依赖。MetaVirome 使用环境绝对路径
 执行，无需用户手动运行 `conda activate`。
 
@@ -43,10 +43,10 @@ MetaPop 当前源码实际要求 `--reference` 指向一个包含 FASTA 文件�
 通过 `-i` 提供单个 `vOTUs.fasta`，MetaVirome 会自动建立兼容目录，并生成大写、每条
 完整序列占一行的暂存 FASTA。程序会核对规范化前后的序列 ID 和长度完全一致，原始
 输入文件不会被修改。运行前还会检查
-MetaPop、samtools、bcftools、Prodigal、Rscript 以及官方要求的 Python/R packages 是否
-可用，并要求 samtools、bcftools 版本不低于 1.10。受控包装器会为 MetaPop 内部
+MetaPop、SAMtools、BCFtools、Prodigal、Rscript 以及官方要求的 Python/R packages 是否
+可用，并要求 SAMtools、BCFtools 版本不低于 1.10。受控包装器会为 MetaPop 内部
 mpileup 调用补建缺失的 FASTA 索引，
-同时捕获 samtools、bcftools、Prodigal 和 Rscript 的所有非零退出；失败会写入明确记录
+同时捕获 SAMtools、BCFtools、Prodigal 和 Rscript 的所有非零退出；失败会写入明确记录
 并使模块失败。由于
 MetaPop 当前 FASTA 合并逻辑只接受 `A/C/G/T/N`，MetaVirome 会在启动前拒绝包含其他
 字符的序列。规范化也避免换行后的最后一行恰好只有一个碱基时被 MetaPop 静默忽略。
@@ -146,7 +146,7 @@ Sample2	43000000
 | `--sample-regex` | 否 | — | 通过正则表达式筛选 BAM 样本 ID |
 | `--output_dir`, `--out`, `-o` | 是 | — | 输出目录；主流程固定为 `07_votu_diversity` |
 | `--threads`, `-t` | 否 | `8` | MetaPop 线程数 |
-| `--conda_env_dir`, `-c` | 是 | — | 包含 `Virome-metapop` 环境的上级目录 |
+| `--conda_env_dir`, `-c` | 是 | — | 包含 `Virome-MetaPop` 环境的上级目录 |
 | `--analysis-mode` | 否 | `full` | `full`、`preprocess`、`micro` 或 `macro` |
 | `--genes` | 否 | MetaPop/Prodigal 自动预测 | Prodigal `-d` 格式的核酸基因 FASTA |
 | `--r-library` | 否 | R 默认库 | MetaPop 使用的 R package 目录 |

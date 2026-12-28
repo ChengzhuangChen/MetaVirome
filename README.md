@@ -4,10 +4,12 @@ English · [简体中文](README.zh-CN.md) · [Installation guide (中文)](docs
 
 ![MetaVirome](docs/assets/metavirome-wordmark.svg)
 
-**MetaVirome v0.1.0** · Dec 2026
+**MetaVirome v0.1.1** · Dec 2026
 
 **Chengzhuang Chen** · [chengzhuangchen@gmail.com](mailto:chengzhuangchen@gmail.com)<br>
 School of Engineering, Westlake University
+
+Integrated taxonomy now uses **vConTACT3 3.1.6** with database v230. [YAML](environments/Virome-vConTACT3.yml) · [Setup](docs/INSTALL.md#vcontact3) · [Upgrade notes](CHANGELOG.md)
 
 MetaVirome is a modular command-line workflow for viral metagenomics on Linux x86_64. It accepts assembled contigs and paired-end reads. It builds a catalog of viral operational taxonomic units (vOTUs) and reports quality, abundance, taxonomy, diversity and predicted functions. Each of the 11 modules can also run separately.
 
@@ -101,7 +103,7 @@ MetaVirome set_up_env --check-only
 MetaVirome download --check-only
 ```
 
-The version should be `0.1.0`. Database installation reports `DATABASE_INSTALL_STATUS=VALIDATED` on success. A later read-only check reports `DATABASE_VALIDATION_STATUS=VALIDATED`. The environment checker writes reports under `$METAVIROME_CONDA_ENV_DIR/.install/`. Skip the two additional checks if setup has just validated the same resources.
+The version should be `0.1.1`. Database installation reports `DATABASE_INSTALL_STATUS=VALIDATED` on success. A later read-only check reports `DATABASE_VALIDATION_STATUS=VALIDATED`. The environment checker writes reports under `$METAVIROME_CONDA_ENV_DIR/.install/`. Skip the two additional checks if setup has just validated the same resources.
 
 ### 4. Preview and run
 
@@ -227,7 +229,7 @@ Start with `MetaVirome_execution.json` in the output root. Check `status` and `c
 
 ## Citation
 
-Chen, C. (2026). *MetaVirome* (version 0.1.0) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
+Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
 
 For a reproducible methods section, record the Git commit, profile, software versions, database releases and any changes to defaults. A machine-readable citation is available in [CITATION.cff](CITATION.cff).
 
@@ -266,8 +268,7 @@ Please cite the tools and versions used in your analysis and report the database
 - **DIAMOND v2** — Buchfink B, Reuter K, Drost HG (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods* **18**, 366–368. [DOI](https://doi.org/10.1038/s41592-021-01101-x)
 - **BLAST+** — Camacho C et al. (2009). BLAST+: architecture and applications. *BMC Bioinformatics* **10**, 421. [DOI](https://doi.org/10.1186/1471-2105-10-421)
 - **HMMER3** — Eddy SR (2011). Accelerated Profile HMM Searches. *PLOS Computational Biology* **7**, e1002195. [DOI](https://doi.org/10.1371/journal.pcbi.1002195)
-- **vConTACT2** — Jang HB et al. (2019). Taxonomic assignment of uncultivated prokaryotic virus genomes is enabled by gene-sharing networks. *Nature Biotechnology* **37**, 632–639. [DOI](https://doi.org/10.1038/s41587-019-0100-8)
-- **ClusterONE** — Nepusz T, Yu H, Paccanaro A (2012). Detecting overlapping protein complexes in protein-protein interaction networks. *Nature Methods* **9**, 471–472. [DOI](https://doi.org/10.1038/nmeth.1938)
+- **vConTACT3** — Bolduc B et al. (2025). Machine learning enables scalable and systematic hierarchical virus taxonomy. *Nature Biotechnology*. [DOI](https://doi.org/10.1038/s41587-025-02946-9) · [Database v230](https://doi.org/10.5281/zenodo.15598380)
 
 ### Lifestyle and host prediction
 
@@ -288,7 +289,7 @@ Please cite the tools and versions used in your analysis and report the database
 
 ### Reference databases
 
-We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [IMG/VR](https://genome.jgi.doe.gov/portal/IMG_VR/IMG_VR.home.html), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#官方来源与引用) and [third-party notices](THIRD_PARTY_NOTICES.md).
+We thank the teams behind [NCBI RefSeq](https://www.ncbi.nlm.nih.gov/refseq/), [VOGDB](https://vogdb.org/), [ICTV](https://ictv.global/msl) and [GTDB](https://gtdb.ecogenomic.org/) for maintaining the reference data and taxonomies used by these workflows. See the [resource guide](docs/INSTALL.md#官方来源与引用) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Contact
 

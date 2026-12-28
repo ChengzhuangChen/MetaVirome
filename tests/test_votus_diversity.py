@@ -34,7 +34,7 @@ def make_config(tmp_path):
     read1.write_text("@r1\nACGT\n+\nIIII\n", encoding="utf-8")
     read2.write_text("@r1\nTGCA\n+\nIIII\n", encoding="utf-8")
     environment_root = tmp_path / "envs"
-    (environment_root / "Virome-metapop").mkdir(parents=True, exist_ok=True)
+    (environment_root / "Virome-MetaPop").mkdir(parents=True, exist_ok=True)
     return VOTUDiversityConfig(
         input_votus=votus,
         bam_files=(bam,),
@@ -45,7 +45,7 @@ def make_config(tmp_path):
 
 
 def test_metapop_environment_name_and_main_profile():
-    assert MODULE_ENVIRONMENTS["votus-diversity"] == ("Virome-metapop",)
+    assert MODULE_ENVIRONMENTS["votus-diversity"] == ("Virome-MetaPop",)
     assert MAIN_RUN_VOTU_DIVERSITY_PROFILE["analysis_mode"] == "full"
     assert MAIN_RUN_VOTU_DIVERSITY_PROFILE["id_min"] == 95.0
     assert MAIN_RUN_VOTU_DIVERSITY_PROFILE["min_alignment_length"] == 50
@@ -62,7 +62,7 @@ def test_commands_stage_reference_directory_and_run_full_metapop(tmp_path):
     config = make_config(tmp_path)
     prepare, metapop = build_votu_diversity_commands(config)
 
-    assert prepare.environment.name == "Virome-metapop"
+    assert prepare.environment.name == "Virome-MetaPop"
     assert "prepare_metapop_inputs.py" in prepare.argv[1]
     assert "--read-pair" in prepare.argv
     reference_index = metapop.argv.index("--reference")

@@ -61,7 +61,7 @@ from .workflow import (
 
     
     REQUIRED ENVIRONMENT:
-      --conda_env_dir/Virome-metapop
+      --conda_env_dir/Virome-MetaPop
 
     No MetaVirome database directory is required.
 
@@ -155,7 +155,7 @@ from .workflow import (
     "--conda_env_dir", "-c",
     required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="Parent directory containing the Virome-metapop Conda environment.",
+    help="Parent directory containing the Virome-MetaPop Conda environment.",
 )
 @click.option(
     "--analysis-mode",

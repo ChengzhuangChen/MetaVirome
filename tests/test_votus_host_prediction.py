@@ -15,14 +15,14 @@ def _config(tmp_path, *, mags=False):
     db_root = tmp_path / "MetaVirome_db"
     (db_root / "iPHoP_db").mkdir(parents=True)
     env_root = tmp_path / "MetaVirome_conda_environments"
-    (env_root / "Virome-host_prediction").mkdir(parents=True)
+    (env_root / "Virome-iPHoP").mkdir(parents=True)
     mag_dir = None
     if mags:
         mag_dir = tmp_path / "MAGs"
         mag_dir.mkdir()
         (mag_dir / "1.fa").write_text(">contig_1\nACGT\n", encoding="utf-8")
         (db_root / "GTDB_R232_db").mkdir()
-        (env_root / "Virome-gtdb-tk").mkdir()
+        (env_root / "Virome-GTDB-Tk").mkdir()
     return IphopHostPredictionConfig(
         input_votus=votus,
         output_dir=tmp_path / "09_votus_host_prediction",
@@ -36,7 +36,7 @@ def _config(tmp_path, *, mags=False):
 def test_iphop_paths_and_basic_command(tmp_path):
     config = _config(tmp_path)
     commands = build_iphop_commands(config)
-    assert config.environment.name == "Virome-host_prediction"
+    assert config.environment.name == "Virome-iPHoP"
     assert config.database.name == "iPHoP_db"
     assert len(commands) == 1
     command = commands[0]
@@ -55,8 +55,8 @@ def test_iphop_mag_mode_builds_official_custom_database_sequence(tmp_path):
         "Predict vOTU hosts with iPHoP",
     ]
     assert "run_gtdbtk_denovo.py" in commands[1].argv[1]
-    assert commands[1].environment.name == "Virome-gtdb-tk"
-    assert commands[2].environment.name == "Virome-host_prediction"
+    assert commands[1].environment.name == "Virome-GTDB-Tk"
+    assert commands[2].environment.name == "Virome-iPHoP"
     assert str(config.custom_database) in commands[3].argv
 
 
@@ -101,7 +101,7 @@ def test_main_run_defaults_to_iphop_host_prediction(tmp_path):
     )
     assert host.module == "votus-host-prediction"
     assert host.output_dir.name == "09_votus_host_prediction"
-    assert host.environments == ("Virome-host_prediction",)
+    assert host.environments == ("Virome-iPHoP",)
     assert plan.metadata["votus_host_prediction"]["method"] == "iphop"
 
 

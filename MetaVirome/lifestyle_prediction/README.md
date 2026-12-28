@@ -76,7 +76,7 @@ phabox2 \
 对应资源：
 
 ```text
-MetaVirome_conda_environments/Virome-phabox2/
+MetaVirome_conda_environments/Virome-PhaBOX2/
 MetaVirome_db/phabox2_db/
 ```
 

@@ -54,29 +54,29 @@ ALL_ENVIRONMENTS=(
     Virome-VirSorter2
     Virome-geNomad
     Virome-CheckV
-    Virome-mmseq2
+    Virome-MMseqs2
     Virome-Tax
-    Virome-vContact2
+    Virome-vConTACT3
     Virome-DeePhage
-    Virome-phabox2
+    Virome-PhaBOX2
     Virome-mapping
     Virome-vRhyme
-    Virome-metapop
-    Virome-dramv
-    Virome-antidefense
-    Virome-host_prediction
-    Virome-cherry
-    Virome-gtdb-tk
+    Virome-MetaPop
+    Virome-DRAM-v
+    Virome-AntiDefenseFinder
+    Virome-iPHoP
+    Virome-CHERRY
+    Virome-GTDB-Tk
 )
 
 if [[ "${MAIN_RUN_ONLY}" == 1 ]]; then
     [[ ${#REQUESTED_ENVIRONMENTS[@]} == 0 ]] || { echo "Do not combine --main-run with environment names." >&2; exit 2; }
     REQUESTED_ENVIRONMENTS=(
         MetaVirome Virome-VIBRANT Virome-VirSorter2 Virome-geNomad Virome-CheckV
-        Virome-mmseq2 Virome-Tax Virome-vContact2 Virome-DeePhage Virome-mapping
-        Virome-vRhyme Virome-metapop Virome-dramv Virome-antidefense Virome-host_prediction
+        Virome-MMseqs2 Virome-Tax Virome-vConTACT3 Virome-DeePhage Virome-mapping
+        Virome-vRhyme Virome-MetaPop Virome-DRAM-v Virome-AntiDefenseFinder Virome-iPHoP
     )
-    if [[ "${WITH_MAGS}" == 1 ]]; then REQUESTED_ENVIRONMENTS+=(Virome-gtdb-tk); fi
+    if [[ "${WITH_MAGS}" == 1 ]]; then REQUESTED_ENVIRONMENTS+=(Virome-GTDB-Tk); fi
 elif [[ ${#REQUESTED_ENVIRONMENTS[@]} == 0 ]]; then
     REQUESTED_ENVIRONMENTS=("${ALL_ENVIRONMENTS[@]}")
 elif [[ "${WITH_MAGS}" == 1 ]]; then

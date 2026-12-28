@@ -54,7 +54,7 @@ def _make_config(tmp_path, mode="basic", crispr_enabled=True):
     for name in BASE_DATABASE_FILES:
         (phabox2_db / name).write_text("test\n", encoding="utf-8")
     environment_root = tmp_path / "MetaVirome_conda_environments"
-    (environment_root / "Virome-cherry").mkdir(parents=True)
+    (environment_root / "Virome-CHERRY").mkdir(parents=True)
 
     mag_dir = None
     gtdb_file = None
@@ -95,7 +95,7 @@ def _make_config(tmp_path, mode="basic", crispr_enabled=True):
 def test_host_paths_are_resolved_from_shared_roots(tmp_path):
     config = _make_config(tmp_path)
     assert config.environment == (
-        tmp_path / "MetaVirome_conda_environments" / "Virome-cherry"
+        tmp_path / "MetaVirome_conda_environments" / "Virome-CHERRY"
     )
     assert config.database == tmp_path / "MetaVirome_db" / "cherry_db"
     assert config.mag_crispr_task == "blastn"
@@ -135,7 +135,7 @@ def test_command_uses_votu_input_and_forwards_host_parameters(tmp_path):
     assert argv[argv.index("--mag-crispr-task") + 1] == "blastn"
     assert argv[argv.index("--mag-kmer-protein-coverage") + 1] == "65.0"
     assert argv[argv.index("--crispr-task") + 1] == "blastn-short"
-    assert command.environment.name == "Virome-cherry"
+    assert command.environment.name == "Virome-CHERRY"
 
 
 def test_mag_mode_requires_mag_directory_and_gtdb_table(tmp_path):
@@ -170,7 +170,7 @@ def test_automatic_gtdb_uses_deterministic_subdirectory_and_summary(tmp_path):
 def test_automatic_gtdb_runs_before_mag_host_prediction(tmp_path):
     config = replace(_make_config(tmp_path, mode="mag"), gtdb_file=None)
     (config.database_root / "GTDB_R232_db").mkdir()
-    (config.conda_environment_root / "Virome-gtdb-tk").mkdir()
+    (config.conda_environment_root / "Virome-GTDB-Tk").mkdir()
     calls = []
 
     class SuccessfulExecutor:
@@ -580,9 +580,9 @@ def test_host_prediction_help_is_detailed_and_english():
         "de_novo_wf",
         "--resume",
         "--force",
-        "<CONDA_ENV_DIR>/Virome-host_prediction",
+        "<CONDA_ENV_DIR>/Virome-iPHoP",
         "<DB_DIR>/iPHoP_db",
-        "<CONDA_ENV_DIR>/Virome-cherry",
+        "<CONDA_ENV_DIR>/Virome-CHERRY",
         "<DB_DIR>/cherry_db",
     ):
         assert expected in result.output

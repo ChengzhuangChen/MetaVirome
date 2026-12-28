@@ -41,7 +41,7 @@ def test_all_runtime_environments_have_matching_yaml_files():
 
 
 def test_gtdbtk_uses_the_requested_complete_272_export():
-    text = (ENVIRONMENT_ROOT / "Virome-gtdb-tk.yml").read_text(encoding="utf-8")
+    text = (ENVIRONMENT_ROOT / "Virome-GTDB-Tk.yml").read_text(encoding="utf-8")
     assert "miniforge__gtdbtk-2.7.2.yml" in text
     assert re.search(r"(?m)^\s*- gtdbtk=2\.7\.2(?:=|\s*$)", text)
     assert "gtdbtk=2.6.1" not in text
@@ -60,15 +60,15 @@ def test_specialized_environment_entry_points_are_present():
         "Virome-VirSorter2.yml": "virsorter=",
         "Virome-geNomad.yml": "genomad=",
         "Virome-CheckV.yml": "checkv=",
-        "Virome-mmseq2.yml": "mmseqs2=",
-        "Virome-vContact2.yml": "vcontact2=",
+        "Virome-MMseqs2.yml": "mmseqs2=",
+        "Virome-vConTACT3.yml": "vcontact3=",
         "Virome-mapping.yml": "coverm=",
         "Virome-vRhyme.yml": "vrhyme=",
-        "Virome-metapop.yml": "metapop==",
-        "Virome-dramv.yml": "DRAM-bio==1.5.0",
-        "Virome-antidefense.yml": "mdmparis-defense-finder==3.0.0",
-        "Virome-host_prediction.yml": "iphop=",
-        "Virome-cherry.yml": "phabox2==",
+        "Virome-MetaPop.yml": "metapop==",
+        "Virome-DRAM-v.yml": "DRAM-bio==1.5.0",
+        "Virome-AntiDefenseFinder.yml": "mdmparis-defense-finder==3.0.0",
+        "Virome-iPHoP.yml": "iphop=",
+        "Virome-CHERRY.yml": "phabox2==",
     }
     for filename, token in required.items():
         text = (ENVIRONMENT_ROOT / filename).read_text(encoding="utf-8")

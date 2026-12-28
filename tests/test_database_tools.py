@@ -120,17 +120,13 @@ class DatabaseToolsTests(unittest.TestCase):
         source.mkdir()
         (source / "NCBI_RefSeq_viral.faa").write_text(">REF_1.1\nMKK\n")
         (source / "pro2ictv_8_rank_tax.txt").write_text("REF_1.1\tR;K;P;C;O;F;G;S\n")
-        (source / "IMGVR_high-quality_phage_vOTU_representatives.faa").write_text(">IMG_1\nMAA\n")
-        (source / "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv").write_text(
-            "protein_id,contig_id,keywords\nIMG_1,genome_1,R;K;P;C;O;F;G;S\n"
-        )
         (source / "marker_VOG.hmm").write_text("HMMER3/f\nNAME  VOG00001\n//\n")
         (source / "VOG_marker_table.txt").write_text("#VOG\tFunction\tTaxonomy\nVOG00001\tCapsid\tR;K;P;C;O;F\n")
         return source
 
     def test_tax_builder_matches_all_reference_ids(self):
         source = self.make_tax_sources()
-        self.assertEqual(builder.validate_inputs(source), {"refseq_proteins": 1, "imgvr_proteins": 1, "marker_vogs": 1})
+        self.assertEqual(builder.validate_inputs(source), {"refseq_proteins": 1, "marker_vogs": 1})
 
     def test_tax_builder_rejects_accession_version_mismatch(self):
         source = self.make_tax_sources()
@@ -138,11 +134,14 @@ class DatabaseToolsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match exactly"):
             builder.validate_inputs(source)
 
-    def test_tax_builder_rejects_missing_imgvr_mapping(self):
-        source = self.make_tax_sources()
-        (source / "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv").write_text("protein_id,contig_id,keywords\n")
-        with self.assertRaisesRegex(ValueError, "identical IDs"):
-            builder.validate_inputs(source)
+    def test_vcontact_database_requires_metadata_and_payload(self):
+        db = self.root / "vConTACT3_db"
+        (db / "v230").mkdir(parents=True)
+        (db / "230.json").write_text("invalid")
+        self.assertTrue(verifier.validate_database(self.root, "vcontact3"))
+        (db / "230.json").write_text('{"version": 230}')
+        (db / "v230/data").write_text("fixture")
+        self.assertEqual(verifier.validate_database(self.root, "vcontact3"), [])
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("bash") and shutil.which("flock"), "Linux Bash/flock integration check")
     def test_installer_validates_and_skips_existing_payload(self):

@@ -121,7 +121,7 @@ class VOTUClusterConfig:
 
     @property
     def mmseqs_environment(self) -> Path:
-        return environment_path(self.conda_environment_root, "Virome-mmseq2")
+        return environment_path(self.conda_environment_root, "Virome-MMseqs2")
 
     @property
     def checkv_database(self) -> Path:

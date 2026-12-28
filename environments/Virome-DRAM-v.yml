@@ -1,5 +1,5 @@
 # DRAM-v environment based on the official DRAM 1.5 environment specification.
-name: Virome-dramv
+name: Virome-DRAM-v
 channels:
   - conda-forge
   - bioconda

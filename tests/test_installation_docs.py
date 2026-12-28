@@ -115,7 +115,7 @@ class InstallationDocumentationTests(unittest.TestCase):
             "--profile main-run", "--with-mags", "--check-only", "--plan",
             "DRAM_INCLUDE_UNIREF", "METAVIROME_PHABOX_DB_ARCHIVE",
             "VOG_marker_table.txt", "Tax_db_manifest.json",
-            "miniforge__gtdbtk-2.7.2.yml", "Virome-host_prediction",
+            "miniforge__gtdbtk-2.7.2.yml", "Virome-iPHoP",
         ):
             self.assertIn(detail, content)
         for name in RETIRED_GUIDES:

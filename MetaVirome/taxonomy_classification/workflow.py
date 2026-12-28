@@ -24,8 +24,6 @@ TAXONOMY_DATABASE_FILES = (
     "pro2ictv_8_rank_tax.txt",
     "marker_VOG.hmm",
     "VOG_marker_table.txt",
-    "IMGVR_high-quality_phage_vOTU_representatives.faa",
-    "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv",
 )
 MANAGED_OUTPUT_NAMES = (
     "01_genomad_annotation",
@@ -64,11 +62,7 @@ MAIN_RUN_TAXONOMY_PROFILE = {
     "vog_min_bitscore": 40.0,
     "vog_max_sensitivity": False,
     "vog_disable_bias_filter": False,
-    "vcontact_min_confidence": 0.90,
-    "vcontact_rel_mode": "Diamond",
-    "vcontact_pcs_mode": "MCL",
-    "vcontact_vcs_mode": "ClusterONE",
-    "evidence_priority": "refseq,vog,vcontact2,genomad",
+    "evidence_priority": "refseq,vog,vcontact3,genomad",
 }
 
 
@@ -107,12 +101,7 @@ class TaxonomyClassificationConfig:
     vog_min_bitscore: float = 40.0
     vog_max_sensitivity: bool = False
     vog_disable_bias_filter: bool = False
-    vcontact_min_confidence: float = 0.90
-    vcontact_rel_mode: str = "Diamond"
-    vcontact_pcs_mode: str = "MCL"
-    vcontact_vcs_mode: str = "ClusterONE"
-    vcontact_cluster_one_jar: Optional[Path] = None
-    evidence_priority: str = "refseq,vog,vcontact2,genomad"
+    evidence_priority: str = "refseq,vog,vcontact3,genomad"
 
     @property
     def tax_environment(self) -> Path:
@@ -120,7 +109,7 @@ class TaxonomyClassificationConfig:
 
     @property
     def vcontact_environment(self) -> Path:
-        return environment_path(self.conda_environment_root, "Virome-vContact2")
+        return environment_path(self.conda_environment_root, "Virome-vConTACT3")
 
     @property
     def genomad_environment(self) -> Path:
@@ -135,10 +124,8 @@ class TaxonomyClassificationConfig:
         return database_path(self.database_root, "genomad")
 
     @property
-    def cluster_one_jar(self) -> Path:
-        return self.vcontact_cluster_one_jar or (
-            self.vcontact_environment / "bin" / "cluster_one-1.0.jar"
-        )
+    def vcontact_database(self) -> Path:
+        return database_path(self.database_root, "vcontact3")
 
     @property
     def final_taxonomy(self) -> Path:
@@ -190,10 +177,11 @@ def _configuration_record(config: TaxonomyClassificationConfig) -> Dict[str, obj
     environments = {"geNomad": config.genomad_environment}
     if config.method == "integrated":
         databases["taxonomy"] = config.taxonomy_database
+        databases["vcontact3"] = config.vcontact_database
         environments.update(
             {
                 "taxonomy": config.tax_environment,
-                "vContact2": config.vcontact_environment,
+                "vConTACT3": config.vcontact_environment,
             }
         )
     record["resource_fingerprints"] = provenance_record(
@@ -286,7 +274,7 @@ def _clean_step(command: CommandSpec, config: TaxonomyClassificationConfig) -> N
     owned = {
         "geNomad protein and taxonomy annotation": (config.output_dir / "01_genomad_annotation",),
         "RefSeq and marker VOG evidence search": (config.output_dir / "02_protein_evidence",),
-        "vContact2 reference network": (config.output_dir / "03_gene_sharing_network",),
+        "vConTACT3 reference network": (config.output_dir / "03_gene_sharing_network",),
         "MetaVirome taxonomy evidence integration": (
             config.final_taxonomy, config.evidence_table, config.summary_table,
         ),
@@ -312,10 +300,8 @@ def build_taxonomy_commands(config: TaxonomyClassificationConfig) -> List[Comman
     hmm_output = search_root / "vog" / "marker_vog.hmmsearch.tblout"
     hmm_log = search_root / "vog" / "marker_vog.hmmsearch.stdout.log"
     network_root = config.output_dir / "03_gene_sharing_network"
-    combined_proteins = network_root / "input" / "combined_query_reference.faa"
-    combined_map = network_root / "input" / "combined_protein_map.csv"
-    vcontact_output = network_root / "vcontact2_output"
-    vcontact_overview = network_root / "genome_by_genome_overview.csv"
+    vcontact_output = network_root / "vcontact3_output"
+    vcontact_assignments = network_root / "final_assignments.csv"
 
     genomad_argv = [
         "python", str(scripts / "run_genomad_taxonomy.py"),
@@ -407,34 +393,20 @@ def build_taxonomy_commands(config: TaxonomyClassificationConfig) -> List[Comman
         )
         vcontact_argv = [
             "python", str(scripts / "run_vcontact_taxonomy.py"),
-            "--query-proteins", str(proteins),
-            "--query-map", str(protein_map),
-            "--reference-proteins", str(
-                config.taxonomy_database / "IMGVR_high-quality_phage_vOTU_representatives.faa"
-            ),
-            "--reference-map", str(
-                config.taxonomy_database
-                / "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv"
-            ),
-            "--combined-proteins", str(combined_proteins),
-            "--combined-map", str(combined_map),
+            "--input", str(config.input_votus),
+            "--database", str(config.vcontact_database),
             "--output-dir", str(vcontact_output),
-            "--overview-copy", str(vcontact_overview),
+            "--assignments", str(vcontact_assignments),
             "--threads", str(config.threads),
-            "--rel-mode", config.vcontact_rel_mode,
-            "--pcs-mode", config.vcontact_pcs_mode,
-            "--vcs-mode", config.vcontact_vcs_mode,
         ]
-        if "ClusterONE" in (config.vcontact_pcs_mode, config.vcontact_vcs_mode):
-            vcontact_argv.extend(("--cluster-one-jar", str(config.cluster_one_jar)))
         commands.append(
             CommandSpec(
-                name="vContact2 reference network",
+                name="vConTACT3 reference network",
                 environment=config.vcontact_environment,
                 argv=tuple(vcontact_argv),
                 work_dir=config.output_dir,
-                log_file=logs / "vcontact2_taxonomy.log",
-                expected_outputs=(vcontact_overview,),
+                log_file=logs / "vcontact3_taxonomy.log",
+                expected_outputs=(vcontact_assignments,),
             )
         )
         integration_argv.extend(
@@ -444,16 +416,11 @@ def build_taxonomy_commands(config: TaxonomyClassificationConfig) -> List[Comman
                 "--refseq-tax-map", str(config.taxonomy_database / "pro2ictv_8_rank_tax.txt"),
                 "--hmm-tblout", str(hmm_output),
                 "--vog-marker-table", str(config.taxonomy_database / "VOG_marker_table.txt"),
-                "--vcontact-overview", str(vcontact_overview),
-                "--imgvr-map", str(
-                    config.taxonomy_database
-                    / "IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv"
-                ),
+                "--vcontact-assignments", str(vcontact_assignments),
                 "--refseq-min-protein-fraction", str(config.refseq_min_protein_fraction),
                 "--refseq-min-consensus", str(config.refseq_min_consensus),
                 "--vog-hit-evalue", str(config.vog_hit_evalue),
                 "--vog-min-bitscore", str(config.vog_min_bitscore),
-                "--vcontact-min-confidence", str(config.vcontact_min_confidence),
             )
         )
         integration_name = "MetaVirome taxonomy evidence integration"
@@ -525,22 +492,15 @@ def _validate_config(config: TaxonomyClassificationConfig) -> None:
         "PAM30", "PAM70", "PAM250",
     }:
         raise ValueError("Unsupported DIAMOND scoring matrix")
-    if config.vcontact_rel_mode not in {"Diamond", "BLASTP"}:
-        raise ValueError("vContact2 0.11.3 supports Diamond or BLASTP in this workflow; its advertised MMSeqs2 branch is not implemented")
-    if config.vcontact_pcs_mode not in {"MCL", "ClusterONE"}:
-        raise ValueError("Unsupported vContact2 PC clustering mode")
-    if config.vcontact_vcs_mode not in {"MCL", "ClusterONE"}:
-        raise ValueError("Unsupported vContact2 VC clustering mode")
     for name, value in (
         ("refseq_min_protein_fraction", config.refseq_min_protein_fraction),
         ("refseq_min_consensus", config.refseq_min_consensus),
-        ("vcontact_min_confidence", config.vcontact_min_confidence),
     ):
         if not 0 <= value <= 1:
             raise ValueError(f"{name} must be between 0 and 1")
     priority = [item.strip().lower() for item in config.evidence_priority.split(",") if item.strip()]
-    if len(priority) != 4 or set(priority) != {"refseq", "vog", "vcontact2", "genomad"}:
-        raise ValueError("evidence_priority must contain refseq,vog,vcontact2,genomad exactly once")
+    if len(priority) != 4 or set(priority) != {"refseq", "vog", "vcontact3", "genomad"}:
+        raise ValueError("evidence_priority must contain refseq,vog,vcontact3,genomad exactly once")
 
 
 def required_resource_paths(config: TaxonomyClassificationConfig):
@@ -554,11 +514,13 @@ def required_resource_paths(config: TaxonomyClassificationConfig):
             (
                 ("taxonomy database", config.taxonomy_database),
                 ("taxonomy Conda environment", config.tax_environment),
-                ("vContact2 Conda environment", config.vcontact_environment),
+                ("vConTACT3 Conda environment", config.vcontact_environment),
             )
         )
-        if "ClusterONE" in (config.vcontact_pcs_mode, config.vcontact_vcs_mode):
-            paths.append(("ClusterONE JAR", config.cluster_one_jar))
+        paths.extend((
+            ("vConTACT3 database file", config.vcontact_database / "230.json"),
+            ("vConTACT3 database directory", config.vcontact_database / "v230"),
+        ))
         paths.extend(
             (f"taxonomy database file {name}", config.taxonomy_database / name)
             for name in TAXONOMY_DATABASE_FILES
@@ -606,7 +568,7 @@ def run_taxonomy_classification(
     try:
         missing = []
         for label, path in required_resource_paths(config):
-            expects_file = "file" in label.lower() or "jar" in label.lower()
+            expects_file = "file" in label.lower()
             exists = (
                 path.is_file() and path.stat().st_size > 0
                 if expects_file

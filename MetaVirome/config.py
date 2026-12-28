@@ -52,22 +52,22 @@ MODULE_ENVIRONMENTS: Dict[str, Tuple[str, ...]] = {
     ),
     "votus-cluster": (
         "Virome-CheckV",
-        "Virome-mmseq2",
+        "Virome-MMseqs2",
     ),
     "tax-classification": (
         "Virome-Tax",
-        "Virome-vContact2",
+        "Virome-vConTACT3",
         "Virome-geNomad",
     ),
-    "lifestyle-prediction": ("Virome-DeePhage", "Virome-phabox2"),
+    "lifestyle-prediction": ("Virome-DeePhage", "Virome-PhaBOX2"),
     "virus-binning": ("Virome-vRhyme",),
     "votus-mapping": ("Virome-mapping",),
-    "votus-diversity": ("Virome-metapop",),
-    "votus-AMG": ("Virome-dramv",),
-    "votus-anti-defense": ("Virome-antidefense",),
+    "votus-diversity": ("Virome-MetaPop",),
+    "votus-AMG": ("Virome-DRAM-v",),
+    "votus-anti-defense": ("Virome-AntiDefenseFinder",),
     "votus-host-prediction": (
-        "Virome-host_prediction",
-        "Virome-cherry",
+        "Virome-iPHoP",
+        "Virome-CHERRY",
     ),
 }
 
@@ -86,7 +86,7 @@ MAIN_RUN_MODULES = (
 )
 
 # GTDB-Tk is required before host prediction when custom MAGs are provided.
-GTDB_ENVIRONMENT = "Virome-gtdb-tk"
+GTDB_ENVIRONMENT = "Virome-GTDB-Tk"
 
 # Databases live under one MetaVirome_db root. Keep only declared directory
 # conventions here and avoid hard-coded absolute paths in command modules.
@@ -96,6 +96,7 @@ DATABASE_SUBDIRECTORIES = {
     "genomad": "geNomad_db",
     "checkv": "checkv_db",
     "tax-classification": "Tax_db",
+    "vcontact3": "vConTACT3_db",
     "lifestyle-phatyp": "phabox2_db",
     "gtdb": "GTDB_R232_db",
     "iphop": "iPHoP_db",

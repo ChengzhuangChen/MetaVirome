@@ -1,5 +1,5 @@
 # Linux x86_64 environment derived from the working cluster export: viwrap__ViWrap-iPHoP.yml
-name: Virome-host_prediction
+name: Virome-iPHoP
 channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/bioconda

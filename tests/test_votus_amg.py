@@ -24,7 +24,7 @@ def make_config(tmp_path, *, prepared=False):
     dram_config = dram_database / "DRAM_CONFIG.json"
     dram_config.write_text("{}\n", encoding="utf-8")
     environment_root = tmp_path / "envs"
-    (environment_root / "Virome-dramv").mkdir(parents=True)
+    (environment_root / "Virome-DRAM-v").mkdir(parents=True)
     (environment_root / "Virome-VirSorter2").mkdir()
     prepared_fasta = None
     affi_table = None
@@ -48,8 +48,8 @@ def make_config(tmp_path, *, prepared=False):
 def test_environment_database_and_main_profile(tmp_path):
     config = make_config(tmp_path)
 
-    assert MODULE_ENVIRONMENTS["votus-AMG"] == ("Virome-dramv",)
-    assert config.environment.name == "Virome-dramv"
+    assert MODULE_ENVIRONMENTS["votus-AMG"] == ("Virome-DRAM-v",)
+    assert config.environment.name == "Virome-DRAM-v"
     assert config.dram_database.name == "dram_db"
     assert config.virsorter_database.name == "VirSorter2_db"
     assert config.resolved_dram_config.name == "DRAM_CONFIG.json"
@@ -70,7 +70,7 @@ def test_automatic_mode_builds_standard_three_step_workflow(tmp_path):
     assert commands[0].environment.name == "Virome-VirSorter2"
     assert "--prep-for-dramv" in commands[0].argv
     assert "--viral-gene-enrich-off" not in commands[0].argv
-    assert commands[1].environment.name == "Virome-dramv"
+    assert commands[1].environment.name == "Virome-DRAM-v"
     assert str(config.generated_prepared_fasta) in commands[1].argv
     assert str(config.generated_affi_table) in commands[1].argv
     assert "--max-auxiliary-score" in commands[2].argv
@@ -81,7 +81,7 @@ def test_prepared_mode_skips_virsorter2(tmp_path):
     commands = build_votus_amg_commands(config)
 
     assert len(commands) == 2
-    assert all(command.environment.name == "Virome-dramv" for command in commands)
+    assert all(command.environment.name == "Virome-DRAM-v" for command in commands)
     assert commands[0].name == "Annotate vOTUs with DRAM-v"
     assert str(config.prepared_fasta) in commands[0].argv
 

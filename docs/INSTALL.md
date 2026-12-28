@@ -77,7 +77,7 @@ flowchart TD
 
 ## Step 1：获取源码并设置路径
 
-从 GitHub 获取 0.1.0 版项目源码。
+从 GitHub 获取 0.1.1 版项目源码。
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
@@ -237,7 +237,7 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 `--plan` 与 `--check-only` 不能同时使用。已有数据库默认检查后复用，不提供自动覆盖或
 静默升级；这也不是修复不完整数据库的选项。
 
-默认主流程需要八类数据库：`vibrant virsorter2 genomad checkv tax iphop antidefense dram`。
+默认主流程需要九类数据库：`vibrant virsorter2 genomad checkv tax vcontact3 iphop antidefense dram`。
 自定义 MAG 增加 `gtdb`；PhaTYP 生活方式方法需要 `phabox2`，PhaBOX2 宿主方法需要 `cherry`。
 默认 DeePhage 的模型随源码和安装包提供，QC/组装、mapping、vRhyme、MetaPop 不另下载数据库。
 
@@ -251,19 +251,19 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 | `Virome-VirSorter2` | VirSorter2 病毒鉴定及 DRAM-v 输入准备 |
 | `Virome-geNomad` | geNomad 病毒鉴定和分类学注释 |
 | `Virome-CheckV` | CheckV 病毒质量评估 |
-| `Virome-mmseq2` | MMseqs2 vOTU 聚类 |
+| `Virome-MMseqs2` | MMseqs2 vOTU 聚类 |
 | `Virome-Tax` | DIAMOND 与 HMMER 分类证据搜索 |
-| `Virome-vContact2` | vContact2 基因共享网络 |
+| `Virome-vConTACT3` | vConTACT3 基因共享网络 |
 | `Virome-DeePhage` | 内置 DeePhage 模型推断 |
-| `Virome-phabox2` | PhaBOX2/PhaTYP 生活方式预测 |
-| `Virome-mapping` | Bowtie2、samtools、CoverM |
+| `Virome-PhaBOX2` | PhaBOX2/PhaTYP 生活方式预测 |
+| `Virome-mapping` | Bowtie2、SAMtools、CoverM |
 | `Virome-vRhyme` | vRhyme 病毒分箱 |
-| `Virome-metapop` | MetaPop 多样性分析 |
-| `Virome-dramv` | DRAM-v AMG 注释和汇总 |
-| `Virome-antidefense` | DefenseFinder/AntiDefenseFinder 抗防御系统预测 |
-| `Virome-host_prediction` | iPHoP 宿主预测 |
-| `Virome-cherry` | PhaBOX2/CHERRY 宿主预测及 MAG 证据 |
-| `Virome-gtdb-tk` | GTDB-Tk MAG 分类和 de novo 建树 |
+| `Virome-MetaPop` | MetaPop 多样性分析 |
+| `Virome-DRAM-v` | DRAM-v AMG 注释和汇总 |
+| `Virome-AntiDefenseFinder` | DefenseFinder/AntiDefenseFinder 抗防御系统预测 |
+| `Virome-iPHoP` | iPHoP 宿主预测 |
+| `Virome-CHERRY` | PhaBOX2/CHERRY 宿主预测及 MAG 证据 |
+| `Virome-GTDB-Tk` | GTDB-Tk MAG 分类和 de novo 建树 |
 
 ### 环境文件来源与约束
 
@@ -272,16 +272,18 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 必要修改：统一环境名称、删除原集群安装绝对路径、删除数据库绝对路径，并为合并环境补充
 当前流程明确需要的软件。
 
-其中有三个例外：
+其中有四个例外：
+
+- `Virome-vConTACT3.yml` 使用 `vcontact3_nobuild.yaml` 导出的依赖和版本，保留原频道顺序，不锁定构建号。
 
 - `MetaVirome.yml` 是新项目的核心 Python 环境，原导出目录中没有对应环境，因此根据
   `pyproject.toml` 构建。
 - `Virome-qc_assembly.yml` 以完整 `miniforge__Assemby.yml` 为主体，并补入完整 QC 环境中
   已验证的 `fastp=1.0.1`。
-- `Virome-dramv.yml` 在原导出目录中没有对应环境，因此采用 DRAM 1.5 官方环境依赖和
+- `Virome-DRAM-v.yml` 在原导出目录中没有对应环境，因此采用 DRAM 1.5 官方环境依赖和
   `DRAM-bio==1.5.0`。
 
-`Virome-gtdb-tk.yml` 明确来自完整的 `miniforge__gtdbtk-2.7.2.yml`，使用
+`Virome-GTDB-Tk.yml` 明确来自完整的 `miniforge__gtdbtk-2.7.2.yml`，使用
 `gtdbtk=2.7.2`，不使用 2.6.1 环境。
 
 ### 随项目提供的环境文件
@@ -297,19 +299,19 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 | `Virome-VirSorter2` | [Virome-VirSorter2.yml](../environments/Virome-VirSorter2.yml) |
 | `Virome-geNomad` | [Virome-geNomad.yml](../environments/Virome-geNomad.yml) |
 | `Virome-CheckV` | [Virome-CheckV.yml](../environments/Virome-CheckV.yml) |
-| `Virome-mmseq2` | [Virome-mmseq2.yml](../environments/Virome-mmseq2.yml) |
+| `Virome-MMseqs2` | [Virome-MMseqs2.yml](../environments/Virome-MMseqs2.yml) |
 | `Virome-Tax` | [Virome-Tax.yml](../environments/Virome-Tax.yml) |
-| `Virome-vContact2` | [Virome-vContact2.yml](../environments/Virome-vContact2.yml) |
+| `Virome-vConTACT3` | [Virome-vConTACT3.yml](../environments/Virome-vConTACT3.yml) |
 | `Virome-DeePhage` | [Virome-DeePhage.yml](../environments/Virome-DeePhage.yml) |
-| `Virome-phabox2` | [Virome-phabox2.yml](../environments/Virome-phabox2.yml) |
+| `Virome-PhaBOX2` | [Virome-PhaBOX2.yml](../environments/Virome-PhaBOX2.yml) |
 | `Virome-mapping` | [Virome-mapping.yml](../environments/Virome-mapping.yml) |
 | `Virome-vRhyme` | [Virome-vRhyme.yml](../environments/Virome-vRhyme.yml) |
-| `Virome-metapop` | [Virome-metapop.yml](../environments/Virome-metapop.yml) |
-| `Virome-dramv` | [Virome-dramv.yml](../environments/Virome-dramv.yml) |
-| `Virome-antidefense` | [Virome-antidefense.yml](../environments/Virome-antidefense.yml) |
-| `Virome-host_prediction` | [Virome-host_prediction.yml](../environments/Virome-host_prediction.yml) |
-| `Virome-cherry` | [Virome-cherry.yml](../environments/Virome-cherry.yml) |
-| `Virome-gtdb-tk` | [Virome-gtdb-tk.yml](../environments/Virome-gtdb-tk.yml) |
+| `Virome-MetaPop` | [Virome-MetaPop.yml](../environments/Virome-MetaPop.yml) |
+| `Virome-DRAM-v` | [Virome-DRAM-v.yml](../environments/Virome-DRAM-v.yml) |
+| `Virome-AntiDefenseFinder` | [Virome-AntiDefenseFinder.yml](../environments/Virome-AntiDefenseFinder.yml) |
+| `Virome-iPHoP` | [Virome-iPHoP.yml](../environments/Virome-iPHoP.yml) |
+| `Virome-CHERRY` | [Virome-CHERRY.yml](../environments/Virome-CHERRY.yml) |
+| `Virome-GTDB-Tk` | [Virome-GTDB-Tk.yml](../environments/Virome-GTDB-Tk.yml) |
 
 ### 环境与数据库是两件事
 
@@ -330,7 +332,8 @@ MetaVirome 运行时根据 `DB_ROOT/GTDB_R232_db` 设置该路径。
 | `VirSorter2_db` | 所装 VirSorter2 的官方 setup | 约 10 GB | 约 10–12 GB | ≥20 GB | 10–45 分钟 |
 | `geNomad_db` | 所装 geNomad 提供的官方数据库 | 约 2–3 GB | 约 2.5–3 GB | ≥6 GB | 5–20 分钟 |
 | `checkv_db` | CheckV 官方数据库 | 约 6–7 GB | 约 6–7 GB | ≥14 GB | 10–40 分钟 |
-| `Tax_db` | RefSeq viral、ICTV、VOG97、IMG/VR 配套参考 | 暂估 0.5–3 GB | 暂估 1–4 GB | ≥10 GB | 30–120 分钟 |
+| `Tax_db` | RefSeq viral、ICTV、VOG97 配套参考 | 暂估 0.5–3 GB | 暂估 1–4 GB | ≥10 GB | 30–120 分钟 |
+| `vConTACT3_db` | [v230](https://doi.org/10.5281/zenodo.15598380) | 约 2.1 GB | 待实测 | 需另留解压空间 | 视网络而定 |
 | `phabox2_db` | PhaBOX2 v2.2 | 约 0.66 GB | 约 2–4 GB | ≥6 GB | 5–30 分钟 |
 | `cherry_db` | 与 PhaBOX2 共用 | 已有配套库时不再下载 | 链接几乎不增加 | 同上 | 验证后建链接通常 <1 分钟 |
 | `GTDB_R232_db` | GTDB-Tk R232 | 约 56.63 GB | 约 100 GB | ≥170 GB | 2–12 小时 |
@@ -380,7 +383,7 @@ MetaVirome_db/
 ├── MetaVirome/
 ├── Virome-VIBRANT/
 ├── Virome-mapping/
-├── Virome-gtdb-tk/
+├── Virome-GTDB-Tk/
 └── ... (see the complete environment table above)
 ```
 
@@ -402,8 +405,8 @@ MetaVirome_db/
 | `phabox2` / `cherry` | 下载导入不调用模块软件 | 下载固定 PhaBOX2 v2.2 ZIP 或复用对方；分别检查生活方式或宿主资源 |
 | `gtdb` | 下载导入不调用模块软件 | 固定 R232 归档并检查官方 MD5 与元数据 |
 | `iphop` | 下载导入不调用模块软件 | 固定 June 2025 rw；先核对官方 checksum，再下载整包并检查 |
-| `antidefense` | `Virome-antidefense` | `defense-finder update --models-dir`，检查 ADF definitions 与 HMM |
-| `dram` | `Virome-dramv` | DRAM 1.5 `prepare_databases`，默认 `--skip_uniref`；导出配置 |
+| `antidefense` | `Virome-AntiDefenseFinder` | `defense-finder update --models-dir`，检查 ADF definitions 与 HMM |
+| `dram` | `Virome-DRAM-v` | DRAM 1.5 `prepare_databases`，默认 `--skip_uniref`；导出配置 |
 
 VirSorter2 和 DRAM 在最终路径构建，因为内部环境或配置包含绝对路径，不能随意移动。
 其他库通常在 `.staging-*` 目录通过检查后发布。所有路径与模块运行时的目录约定一致。
@@ -664,15 +667,24 @@ python -m pip install --no-deps --no-build-isolation -e .
 
 普通用户不需要额外做这一步。正式发布前应在新 Linux 目录完整部署并用小型数据集验证，
 保存软件版本、环境定义、数据库版本和日志。本文的语法或离线检查不能代替这些验证。
+### vConTACT3
+
+默认安装已包含 vConTACT3 3.1.6 和 v230 数据库。单独补装时，从仓库根目录运行以下命令。先设置 `METAVIROME_CONDA_ENV_DIR` 和 `METAVIROME_DB_DIR` 为安装时使用的绝对路径。
+
+```bash
+conda env create -f environments/Virome-vConTACT3.yml -p "$METAVIROME_CONDA_ENV_DIR/Virome-vConTACT3"
+conda run -p "$METAVIROME_CONDA_ENV_DIR/Virome-vConTACT3" vcontact3 version
+bash databases/install_databases.sh "$METAVIROME_DB_DIR" "$METAVIROME_CONDA_ENV_DIR" vcontact3 --skip-existing
+```
+
+数据库安装器调用上游 `prepare_databases`。已有 v230 数据时，可将包含 `230.json` 和 `v230/` 的父目录链接到 `$METAVIROME_DB_DIR/vConTACT3_db`，再执行上面的数据库命令检查。单独运行 `tax-classification -m genomad` 无需这套环境和数据库。
 
 ## 维护者：参考数据的构建、迁移与发布
 
 本节记录已有维护脚本的输入、索引与归档要求，普通用户使用安装命令时不需要执行本节命令。
 参考数据仍由 Step 4 的统一入口自动准备，不是另一个必需的安装步骤。
 
-`Tax_db` 服务于 `tax-classification --method integrated`，由三组互相配套的证据组成：
-RefSeq 病毒蛋白与八级分类映射、VOG marker 与其分类表、IMG/VR 高质量代表病毒蛋白与
-蛋白—基因组—分类映射。geNomad 的数据库仍单独放在 `geNomad_db/`。
+`Tax_db` 包含 RefSeq 病毒蛋白与八级分类映射、VOG marker 与其分类表。整合模式另外使用 `geNomad_db/` 和 `vConTACT3_db/`。
 
 ### 自动准备实现
 
@@ -691,7 +703,6 @@ THREADS=16 bash databases/install_databases.sh \
 | NCBI RefSeq viral | 从官方目录发现全部编号 protein FASTA/GPFF 配对分片，包括目录中存在的 WP 分片；保存文件列表和下载时间 |
 | ICTV | 使用冻结的 2022 MSL38 v3 分类表；仅按明确的名称精确匹配上层七级，不推断同义词 |
 | VOG | 下载 VOG97 HMM，校验官方 MD5；只合并配套 marker 表中的 HMM，再建立 HMMER 索引 |
-| IMG/VR | 下载固定版本的高质量代表集三个分卷，按顺序合并；蛋白文件及配套分类 CSV 保持匹配 |
 | RefSeq DIAMOND | 保留完整蛋白 accession.version；与 GPFF 中同一 ID 严格匹配，生成八级映射并建立索引 |
 
 Tax_db 默认按照[下载来源配置](../databases/tax_sources.json)中记录的链接、版本和校验值，
@@ -699,7 +710,7 @@ Tax_db 默认按照[下载来源配置](../databases/tax_sources.json)中记录�
 无需提前准备已有 Tax_db 或手动打包导入。下载的是参考数据，不会下载或执行外部项目的
 Python/Shell 脚本。运行日志为英文。
 
-注意：这里采用冻结的历史 marker/ICTV/IMGVR 分类框架，**不等于最新 ICTV 分类体系**。
+注意：这里采用冻结的历史 marker/ICTV 分类框架，**不等于最新 ICTV 分类体系**。
 RefSeq 来源是初次安装时的官方目录快照；上层未匹配的 rank 填 `NA`，species 位置沿用
 NCBI organism 标签，不声称它一定是 ICTV 当前认可物种。无精确版本 GPFF 的蛋白同步从
 FASTA 和分类表排除，排除数量写入日志及来源清单。更换分类体系须整体更新配套参考，
@@ -721,16 +732,14 @@ RefSeq 分片列表、大小及修改标识首次下载后冻结，重试不重�
 脚本 `build_tax_database.py` 负责核对配套输入、建立 DIAMOND 与 HMMER 索引和生成版本
 清单。分类映射必须先完成整理；脚本不会把当前 ICTV 分类自动套到任意年份的蛋白数据上。
 
-源目录包含以下六个文件（此处用 `.faa` 代替安装后的 `.dmnd`，且尚未生成四个 HMMER 索引）：
+源目录包含以下四个文件（此处用 `.faa` 代替安装后的 `.dmnd`，且尚未生成四个 HMMER 索引）：
 
 ```text
 tax_sources/
 ├── NCBI_RefSeq_viral.faa
 ├── pro2ictv_8_rank_tax.txt
 ├── marker_VOG.hmm
-├── VOG_marker_table.txt
-├── IMGVR_high-quality_phage_vOTU_representatives.faa
-└── IMGVR_high-quality_phage_vOTU_representatives_pro2viral_gn_map.csv
+└── VOG_marker_table.txt
 ```
 
 #### RefSeq 病毒蛋白与 ICTV 映射
@@ -774,22 +783,6 @@ VOG00001	Major capsid protein	Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviri
 marker HMM 的每个 `NAME` 必须与表格首列一一对应。LCA 分类按已知 rank 填写；不能把
 缺失等级挤掉导致后续字段错位。脚本会调用 `hmmpress` 建立 `.h3f/.h3i/.h3m/.h3p`。
 
-#### IMG/VR 代表病毒
-
-从 [IMG/VR](https://genome.jgi.doe.gov/portal/IMG_VR/IMG_VR.home.html) 获取合法可用的
-病毒序列、蛋白和分类元数据，冻结版本。按照预先记录的质量标准和代表性标准选择病毒，
-再提取这些代表病毒的全部蛋白；不能直接把整个 IMG/VR 下载包改名为此文件。
-
-蛋白 ID 必须唯一，并与 CSV 的 `protein_id` 完全一致：
-
-```csv
-protein_id,contig_id,keywords
-IMGVR_example_1,IMGVR_example,Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviricetes;NA;NA;NA;NA
-```
-
-同一 `contig_id` 的分类必须来自同一份病毒元数据。保留八级分类位置，未知字段使用 `NA`。
-运行构建脚本时会检查蛋白 ID 重复、映射遗漏、额外映射和不完整分类字段。
-
 #### 构建命令
 
 先建立 `sources.json`，用实际版本、地址、日期和许可替换以下示例文字：
@@ -798,8 +791,7 @@ IMGVR_example_1,IMGVR_example,Duplodnaviria;Heunggongvirae;Uroviricota;Caudoviri
 {
   "refseq": {"release": "填写实际发布号", "date": "YYYY-MM-DD", "url": "填写来源", "license": "填写使用条款"},
   "ictv": {"release": "填写实际MSL版本", "url": "填写来源"},
-  "vog": {"release": "填写实际VOG版本", "selection": "填写marker筛选依据", "url": "填写来源"},
-  "imgvr": {"release": "填写实际版本", "quality_filter": "填写筛选标准", "url": "填写来源", "license": "填写使用条款"}
+  "vog": {"release": "填写实际VOG版本", "selection": "填写marker筛选依据", "url": "填写来源"}
 }
 ```
 
@@ -840,7 +832,7 @@ SHA-256、数量和 DIAMOND 版本。目标目录存在时会拒绝覆盖；失�
 - [VOGDB release 97](https://vogdb.org/vogdb/97)
 - [NCBI RefSeq viral](https://ftp.ncbi.nlm.nih.gov/refseq/release/viral/)
 - [ICTV](https://ictv.global/msl)
-- [IMG/VR](https://genome.jgi.doe.gov/portal/IMG_VR/IMG_VR.home.html)
+- [vConTACT3 数据库说明](https://vcontact3.readthedocs.io/en/latest/databases.html)
 - [DRAM 1.x](https://github.com/BortonWrightonLabs/DRAM/wiki/2.-How-to-Install-and-Set-Up-DRAM)
 - [DefenseFinder / AntiDefenseFinder](https://github.com/mdmparis/defense-finder)
 
