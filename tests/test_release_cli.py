@@ -1,9 +1,11 @@
 """Offline public CLI checks with placeholders and no analysis tools."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -15,9 +17,10 @@ from MetaVirome.commands import mainrun
 class ReleaseCLI(TestCase):
     def setUp(self):
         self.runner = CliRunner()
-        sandbox = self.runner.isolated_filesystem()
-        sandbox.__enter__()
-        self.addCleanup(sandbox.__exit__, None, None, None)
+        sandbox = tempfile.TemporaryDirectory()
+        self.addCleanup(sandbox.cleanup)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(sandbox.name)
         for d in ("reads", "env", "db", "other"):
             Path(d).mkdir()
         for f in ("sample.fa", "reads/a_R1.fastq", "reads/a_R2.fastq"):

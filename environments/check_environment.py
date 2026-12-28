@@ -2,7 +2,7 @@
 """Check one environment from inside its Python interpreter (Python >= 3.6)."""
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 import importlib
 import json
 from pathlib import Path
@@ -95,7 +95,7 @@ def inspect_environment(name, prefix, wrapper_root=None):
                 problems.append("Cannot check wrapper {}: {}".format(path, error))
     return {
         "environment": name, "prefix": str(prefix), "python": sys.version,
-        "checked_at": datetime.utcnow().isoformat() + "Z",
+        "checked_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "failed" if problems else "validated",
         "programs": programs, "modules": modules, "wrappers": wrappers, "problems": problems,
     }
