@@ -1,8 +1,8 @@
 # MetaVirome installation guide
 
-**English** · [简体中文](INSTALL.zh-CN.md) · [Project home](../README.md) · [Release notes](../CHANGELOG.md)
+**English** · [简体中文](INSTALL.zh-CN.md) · [繁體中文](INSTALL.zh-TW.md) · [Project home](../README.md) · [Release notes](../CHANGELOG.md)
 
-This guide covers **MetaVirome v0.1.1 on Linux x86_64**. Choose one installation route. Both install the same resources for the same profile. Neither starts a sample analysis.
+This guide covers **MetaVirome v0.1.2 on Linux x86_64**. Choose one installation route. Both install the same resources for the same profile. Neither starts a sample analysis.
 
 | Your situation | Start here |
 |---|---|
@@ -115,7 +115,7 @@ MetaVirome --help
 MetaVirome download --plan
 ```
 
-Expect version `0.1.1` and the commands `set_up_env`, `download`, `main-run` and `run`. The four DeePhage models are included. The preview lists database targets and required setup environments without creating directories or fetching data. Missing tool environments are expected at this point. Check the paths, profile and space before continuing. To preview a complete installation use `MetaVirome download --plan --profile all`.
+Expect version `0.1.2` and the commands `set_up_env`, `download`, `main-run` and `run`. The four DeePhage models are included. The preview lists database targets and required setup environments without creating directories or fetching data. Missing tool environments are expected at this point. Check the paths, profile and space before continuing. To preview a complete installation use `MetaVirome download --plan --profile all`.
 
 If the core already exists, activate it and check the version. Skip environment creation. Running `pip install` again from an updated checkout updates the Python package. It does not update existing databases.
 
@@ -176,7 +176,7 @@ Each YAML file defines software dependencies. Large reference databases are inst
 | Environment and YAML | Purpose or tools | Profile |
 |---|---|---|
 | [MetaVirome](../environments/MetaVirome.yml) | Python 3.10 and the MetaVirome CLI | Default |
-| [Virome-qc_assembly](../environments/Virome-qc_assembly.yml) | fastp, MEGAHIT and metaSPAdes | All only |
+| [Virome-qc_assembly](../environments/Virome-qc_assembly.yml) | fastp, MEGAHIT, metaSPAdes and MetaQUAST (QUAST 5.3.0) | All only |
 | [Virome-VIBRANT](../environments/Virome-VIBRANT.yml) | VIBRANT | Default |
 | [Virome-VirSorter2](../environments/Virome-VirSorter2.yml) | VirSorter2 and DRAM-v input preparation | Default |
 | [Virome-geNomad](../environments/Virome-geNomad.yml) | geNomad | Default |
@@ -296,7 +296,7 @@ MetaVirome download --check-only
 
 | Check | What to look for |
 |---|---|
-| Core | `MetaVirome --version` prints `0.1.1` |
+| Core | `MetaVirome --version` prints `0.1.2` |
 | Environment | Successful exit, `.install/NAME.validation.json` and logs under the environment parent |
 | Database installation | `DATABASE_INSTALL_STATUS=VALIDATED` and a combined `logs/install-*.validation.json` under the database root |
 | Database audit | `DATABASE_VALIDATION_STATUS=VALIDATED` and a successful exit |

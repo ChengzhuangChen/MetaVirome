@@ -4,14 +4,14 @@
 </h1>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.1-147D77" alt="MetaVirome v0.1.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.2-147D77" alt="MetaVirome v0.1.2"></a>
   <a href="docs/INSTALL.zh-CN.md"><img src="https://img.shields.io/badge/Linux-x86__64-42668B" alt="Linux x86_64"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-696390" alt="MIT 许可"></a>
   <a href="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml"><img src="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml/badge.svg?branch=master" alt="打包与命令行检查"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">
@@ -37,6 +37,7 @@ MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流�
 
 | 版本 | 日期 | 更新内容 |
 |---|---|---|
+| **v0.1.2** | 2026-12-29 | `qc-assembly` 新增 **MetaQUAST**，可在组装完成后评估，也可直接读取已有 contigs。新增繁体中文文档。 |
 | **v0.1.1** | 2026-12-28 | 整合分类现采用 **vConTACT3 3.1.6** 和 **v230** 参考数据库，默认安装流程已包含两者。 |
 | **v0.1.0** | 2026-12-25 | 初始开发阶段，提供主流程、独立分析模块和中英文安装指南。 |
 
@@ -81,7 +82,7 @@ source "$PREFIX/activate_metavirome.sh"
 MetaVirome --version
 ```
 
-确认版本为 `0.1.1`。以后登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。安装已自动核验，无需立即重复检查。
+确认版本为 `0.1.2`。以后登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。安装已自动核验，无需立即重复检查。
 
 **分盘安装或需要先预览下载清单**时，请改用[分步安装指南](docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)。两种安装方式任选一种。
 
@@ -119,6 +120,23 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 ```
 
 去掉 `--dry-run` 后才会执行。程序会在新目录下自动创建 `05_votu_mapping/`。
+
+### 用 MetaQUAST 评估组装结果
+
+`qc-assembly` 是独立命令。已安装 `--profile all` 的用户可以直接运行。若只安装了默认环境，请在激活 MetaVirome 并设置环境路径后，从项目根目录补装这个环境。
+
+```bash
+bash environments/install_environments.sh "$METAVIROME_CONDA_ENV_DIR" Virome-qc_assembly --skip-existing
+```
+
+已有 FASTA 时用 `-i` 跳过质控和组装。从双端 reads 开始时，用 `-r` 加 `--metaquast`。以下命令二选一。
+
+```bash
+MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment
+MetaVirome run qc-assembly -r examples/reads -o assembly --metaquast
+```
+
+在输出根目录下打开 `00_qc_assembly/metaquast/report.html`，或用 `report.tsv` 比较每个组装文件的总长度、N50 和 contig 数量。评估不搜索或下载参考基因组。`--metaquast-min-contig` 默认值为 500 bp，只影响统计，不修改原始 FASTA。
 
 <a name="参数与检查"></a>
 
@@ -177,7 +195,7 @@ MetaVirome
 ├── download
 ├── main-run
 └── run
-    ├── qc_assembly
+    ├── qc-assembly
     ├── virus-identification
     ├── votus-cluster
     ├── votus-tax-classification
@@ -206,8 +224,8 @@ contig 专门回贴并交给 `Virome-vRhyme`，再将 vMAG 与未分箱病毒合
 vOTU 多样性模块会安全复用 mapping BAM，调用 MetaPop 完成微多样性、宏多样性和
 可视化；vOTU AMG 模块通过 VirSorter2 `--prep-for-dramv` 和 DRAM-v annotate/distill
 生成标准 AMG 结果。主流程默认执行 iPHoP 宿主预测，并在最后运行 AntiDefenseFinder
-vOTU 抗防御系统鉴定。独立 `qc_assembly` 模块已实现 fastp 质控以及 MEGAHIT（默认）或
-metaSPAdes 逐样本组装。所有已完成模块的
+vOTU 抗防御系统鉴定。独立 `qc-assembly` 模块已实现 fastp 质控以及 MEGAHIT（默认）或
+metaSPAdes 逐样本组装，支持使用 MetaQUAST 评估组装结果。所有已完成模块的
 安全续跑会同时核对输入、参数、数据库目录清单、Conda 包记录、内置模型和步骤输出指纹；
 有效的零病毒结果会明确记录为 `completed-no-viruses` 并跳过后续分析，不会再以
 下游“输入为空”的方式报错。
@@ -249,6 +267,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 - **MEGAHIT** — Li D et al. (2015). MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph. *Bioinformatics* **31**, 1674–1676. [DOI](https://doi.org/10.1093/bioinformatics/btv033)
 - **SPAdes** — Bankevich A et al. (2012). SPAdes: a new genome assembly algorithm and its applications to single-cell sequencing. *Journal of Computational Biology* **19**, 455–477. [DOI](https://doi.org/10.1089/cmb.2012.0021)
 - **metaSPAdes** — Nurk S et al. (2017). metaSPAdes: a new versatile metagenomic assembler. *Genome Research* **27**, 824–834. [DOI](https://doi.org/10.1101/gr.213959.116)
+- **MetaQUAST** — Mikheenko A, Saveliev V, Gurevich A. (2016). MetaQUAST: evaluation of metagenome assemblies. *Bioinformatics* **32**, 1088–1090. [DOI](https://doi.org/10.1093/bioinformatics/btv697)
 
 ### 病毒识别、质量评估与聚类
 
@@ -295,7 +314,7 @@ vOTU 为独立 replicon，并将系统、基因与 HMM 命中重新映射到原�
 
 ## 📑 引用与许可
 
-> Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
+> Chen, C. (2026). *MetaVirome* (version 0.1.2) [Computer software]. Westlake University. [GitHub](https://github.com/ChengzhuangChen/MetaVirome).
 
 [![引用文件](https://img.shields.io/badge/CITATION.cff-696390)](CITATION.cff)
 

@@ -1,12 +1,14 @@
 # 项目流程图与图标
 
+**简体中文** · [繁體中文](VISUALS.zh-TW.md)
+
 ## MetaVirome 主流程
 
 ![MetaVirome workflow](assets/metavirome-workflow.svg)
 
 [可编辑 SVG](assets/metavirome-workflow.svg) · [高清 PNG](assets/metavirome-workflow.png)
 
-主图展示默认流程。中央展示病毒识别、CheckV 过滤、分箱、聚类和 vOTU 目录。右侧展示可选组装和双端 reads 的用途。首次 CheckV 过滤排除 `Not-determined`，聚类后的 CheckV 评估代表序列质量。
+主图展示默认流程。中央展示病毒识别、CheckV 过滤、分箱、聚类和 vOTU 目录。右侧展示可选组装、MetaQUAST 评估和双端 reads 的用途。首次 CheckV 过滤排除 `Not-determined`，聚类后的 CheckV 评估代表序列质量。
 
 底部按分析主题归类。分箱前的 contig 比对和最终 vOTU 比对分别生成 BAM 文件。箭头表示数据依赖，`main-run` 按顺序执行。图中的 AMG 和宿主关联均为计算预测。
 
@@ -22,7 +24,7 @@
 
 ## 代码依据与核对范围
 
-MetaVirome v0.1.1 的分类节点展示 vConTACT3 和 RefSeq v230。SVG 为可编辑源图，PNG 按两倍分辨率导出。
+MetaVirome v0.1.2 的分类节点展示 vConTACT3 和 RefSeq v230。SVG 为可编辑源图，PNG 按两倍分辨率导出。
 
 | 图中内容 | 本地源码 |
 |---|---|

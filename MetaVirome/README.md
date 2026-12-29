@@ -1,5 +1,7 @@
 # MetaVirome — 宏病毒组分析工具
 
+**简体中文** · [繁體中文](README.zh-TW.md)
+
 ## 支持平台
 
 MetaVirome 面向 64 位 Linux 服务器和工作站开发。安装说明、外部生物信息学工具及命令示例均以 Linux 环境为准。
@@ -35,7 +37,7 @@ MetaVirome
 ├── download
 ├── main-run
 └── run
-    ├── qc_assembly
+    ├── qc-assembly
     ├── virus-identification
     ├── votus-cluster
     ├── votus-tax-classification
@@ -49,7 +51,7 @@ MetaVirome
 ```
 
 `main-run` 是默认完整分析流程入口，输入已经组装好的 contigs，因此默认不运行
-`qc_assembly`。当前主流程串联十个默认分析模块，`run` 下的十一个模块可单独调用。
+`qc-assembly`。当前主流程串联十个默认分析模块，`run` 下的十一个模块可单独调用。
 模块按依赖顺序串联执行，编号输出目录不代表执行顺序。`virus-identification` 已实现
 三工具调用、1-of-3 并集、2-of-3 共识与 3-of-3 交集；`votus-cluster` 已实现
 CheckV 过滤、MMseqs2 聚类和 vOTU 代表序列 CheckV 质量评估；
@@ -69,7 +71,7 @@ DRAM-v annotate/distill，并发布统一的 `vOTUs_AMGs.tsv`。
 `votus-anti-defense` 使用 DefenseFinder 内集成的 AntiDefenseFinder 模型分析最终 vOTU，
 保持各 vOTU 为独立 replicon，并将系统、基因和 HMM 命中映射回原始 vOTU ID。该模块既可
 独立调用，也在 `main-run` 中默认读取最终 vOTU 并写入 `10_votus_anti_defense/`。
-`qc_assembly` 使用 fastp 质控，并提供默认 MEGAHIT 与可选 metaSPAdes 两条逐样本组装路线。
+`qc-assembly` 使用 fastp 质控，并提供默认 MEGAHIT 与可选 metaSPAdes 两条逐样本组装路线。添加 `--metaquast` 可在组装完成后评估 contigs，也可用 `-i` 直接评估已有 FASTA。
 `votus-host-prediction` 已加入主流程默认步骤并调用 iPHoP；提供 MAG 时自动完成 GTDB-Tk de novo 建树、
 自定义 iPHoP 数据库构建和预测。PhaBOX2/CHERRY 作为 `--method phabox2` 可选方法。
 各模块的完整英文参数说明可通过 `MetaVirome run <子命令> --help` 查看。
@@ -86,7 +88,7 @@ MetaVirome run votus-anti-defense --help
 质控与组装模块示例：
 
 ```bash
-MetaVirome run qc_assembly \
+MetaVirome run qc-assembly \
     -r /path/to/raw_reads \
     -o /path/to/00_qc_assembly \
     -c /path/to/MetaVirome_conda_environments \
@@ -95,7 +97,7 @@ MetaVirome run qc_assembly \
 
 默认使用 MEGAHIT；资源充足并希望使用 metaSPAdes 时增加 `--assembler metaspades`。
 两种组装器的差异、目录输入规则、完整参数和输出结构见
-[qc_assembly README](qc_assembly/README.md)。
+[qc-assembly README](qc_assembly/README.md)。
 
 病毒鉴定模块示例：
 
@@ -247,7 +249,7 @@ MetaVirome run votus-anti-defense \
 
 ## main-run 参数
 
-可通过 `METAVIROME_CONDA_ENV_DIR` 和 `METAVIROME_DB_DIR` 提供路径。显式参数优先。旧命令继续有效，兼容别名有 `setup-env`、`run qc-assembly` 和 `run votus-amg`。
+可通过 `METAVIROME_CONDA_ENV_DIR` 和 `METAVIROME_DB_DIR` 提供路径。显式参数优先。旧命令继续有效，兼容别名有 `setup-env` 和 `run votus-amg`。
 
 
 | 参数 | 必需 | 默认值 | 说明 |
@@ -337,7 +339,7 @@ PhaBOX2/CHERRY 流程。`--provide_MAGs` 会自动启用 MAG 增强模式。只�
 | 命令 | 环境目录 |
 |---|---|
 | `MetaVirome main-run` | `MetaVirome`，并按主流程调用下列模块环境 |
-| `run qc_assembly` | `Virome-qc_assembly`（fastp、MEGAHIT、metaSPAdes） |
+| `run qc-assembly` | `Virome-qc_assembly`（fastp、MEGAHIT、metaSPAdes、MetaQUAST） |
 | `run virus-identification` | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` |
 | `run votus-cluster` | `Virome-CheckV`、`Virome-MMseqs2` |
 | `run votus-tax-classification` | `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`（`genomad` 单方法只使用最后一个） |

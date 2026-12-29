@@ -121,7 +121,7 @@ class ReleaseCLI(TestCase):
                     self.assertFalse(self.plan.parent.exists())
 
     def test_aliases_and_environment_precedence(self):
-        for args in (["setup-env"], ["run", "qc-assembly"], ["run", "votus-amg"]):
+        for args in (["setup-env"], ["run", "qc_assembly"], ["run", "votus-amg"]):
             r = self.runner.invoke(cli, args + ["--help"])
             self.assertEqual(r.exit_code, 0, r.output)
         r = self.call("--dry-run", "--db-dir", "other")

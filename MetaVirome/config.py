@@ -8,7 +8,7 @@ CORE_ENVIRONMENT = "MetaVirome"
 
 # Standalone commands and main-run share one numbered output convention.
 MODULE_OUTPUT_DIRECTORIES = {
-    "qc_assembly": "00_qc_assembly",
+    "qc-assembly": "00_qc_assembly",
     "virus-identification": "01_virus_identification",
     "votus-cluster": "02_votus_cluster",
     "votus-tax-classification": "03_taxonomy_classification",
@@ -22,7 +22,7 @@ MODULE_OUTPUT_DIRECTORIES = {
 }
 
 MODULE_RUN_MANIFESTS = {
-    "qc_assembly": ("qc_assembly_run.json",),
+    "qc-assembly": ("qc_assembly_run.json", "metaquast_run.json"),
     "virus-identification": ("virus_identification_run.json",),
     "votus-cluster": ("votus_cluster_run.json", "votus_cluster_curate_run.json", "votus_cluster_cluster_run.json"),
     "votus-tax-classification": ("taxonomy_classification_run.json",),
@@ -44,7 +44,7 @@ MODULE_RUN_MANIFESTS = {
 
 # Canonical mapping from commands to dedicated Conda environment names.
 MODULE_ENVIRONMENTS: Dict[str, Tuple[str, ...]] = {
-    "qc_assembly": ("Virome-qc_assembly",),
+    "qc-assembly": ("Virome-qc_assembly",),
     "virus-identification": (
         "Virome-VIBRANT",
         "Virome-VirSorter2",

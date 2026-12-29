@@ -1,5 +1,7 @@
 # MetaVirome database setup
 
+**English** · [繁體中文](README.zh-TW.md) · [简体中文](#简体中文)
+
 [Full installation guide](../docs/INSTALL.md) · [完整中文安装说明](../docs/INSTALL.zh-CN.md)
 
 This directory contains installers and validators. Store the data outside the source tree and pass the database parent directory to MetaVirome.

@@ -4,14 +4,14 @@
 </h1>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.1-147D77" alt="MetaVirome v0.1.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.1.2-147D77" alt="MetaVirome v0.1.2"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/Linux-x86__64-42668B" alt="Linux x86_64"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-696390" alt="MIT license"></a>
   <a href="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml"><img src="https://github.com/ChengzhuangChen/MetaVirome/actions/workflows/ci.yml/badge.svg?branch=master" alt="Package and CLI checks"></a>
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">
@@ -37,6 +37,7 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 | Version | Date | Changes |
 |---|---|---|
+| **v0.1.2** | 29 Dec 2026 | `qc-assembly` now runs **MetaQUAST** on new or existing assemblies. Traditional Chinese documentation is available. |
 | **v0.1.1** | 28 Dec 2026 | Integrated taxonomy now uses **vConTACT3 3.1.6** and the **v230** reference database. Both are included in the default installation. |
 | **v0.1.0** | 25 Dec 2026 | Initial development preview with the main workflow, standalone modules and installation guides in English and Chinese. |
 
@@ -105,7 +106,7 @@ source "$PREFIX/activate_metavirome.sh"
 MetaVirome --version
 ```
 
-Expect `0.1.1`. In a new shell, load Conda and source the activation file again using its full path. Installation already checks the selected resources.
+Expect `0.1.2`. In a new shell, load Conda and source the activation file again using its full path. Installation already checks the selected resources.
 
 **Separate disks or a preview before downloading?** Follow the [staged installation](docs/INSTALL.md#staged-installation) instead. Choose one route.
 
@@ -156,6 +157,23 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 
 Remove `--dry-run` to execute the module. MetaVirome adds `05_votu_mapping/` to the output root. If you supply a directory already named `05_votu_mapping`, the module uses it directly.
 
+### Assess assemblies with MetaQUAST
+
+The standalone `qc-assembly` command uses the environment included in `--profile all`. If you installed the default profile, activate MetaVirome and run the following from the repository root with the environment path set.
+
+```bash
+bash environments/install_environments.sh "$METAVIROME_CONDA_ENV_DIR" Virome-qc_assembly --skip-existing
+```
+
+Choose one command. Use `-i` to assess an existing FASTA file or directory, or add `--metaquast` to assess all samples after assembly.
+
+```bash
+MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment
+MetaVirome run qc-assembly -r examples/reads -o assembly --metaquast
+```
+
+Open `00_qc_assembly/metaquast/report.html` under the chosen output root or use `report.tsv` to compare total length, N50 and contig counts across assemblies. Reference search and downloads are disabled. The `--metaquast-min-contig` threshold defaults to 500 bp and affects statistics only. Input FASTA files remain unchanged.
+
 <a name="parameters"></a>
 
 ## 🎛️ Parameters
@@ -203,7 +221,7 @@ MetaVirome run --help
 
 | Command under `MetaVirome run` | Reference |
 |---|---|
-| `qc_assembly` | [Optional read QC and assembly](MetaVirome/qc_assembly/README.md) |
+| `qc-assembly` | [Read QC, assembly and MetaQUAST assessment](MetaVirome/qc_assembly/README.md) |
 | `virus-identification` | [Virus identification](MetaVirome/virus_identification/README.md) |
 | `votus-cluster` | [Filtering and clustering](MetaVirome/votus_cluster/README.md) |
 | `virus-binning` | [Genome binning](MetaVirome/virus_binning/README.md) |
@@ -215,7 +233,7 @@ MetaVirome run --help
 | `votus-host-prediction` | [Host prediction](MetaVirome/host_prediction/README.md) |
 | `votus-anti-defense` | [Anti-defense annotation](MetaVirome/votus_anti_defense/README.md) |
 
-Aliases include `setup-env` for `set_up_env`, `qc-assembly` for `qc_assembly`, and `votus-amg` for `votus-AMG`. Use `--help` after any command for its options.
+Aliases include `setup-env` for `set_up_env`, and `votus-amg` for `votus-AMG`. Use `--help` after any command for its options.
 
 <a name="output-guide"></a>
 
@@ -261,7 +279,7 @@ Start with `MetaVirome_execution.json` in the output root. Check `status` and `c
 
 ## 📑 Citation
 
-> Chen, C. (2026). *MetaVirome* (version 0.1.1) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
+> Chen, C. (2026). *MetaVirome* (version 0.1.2) [Computer software]. Westlake University. [GitHub repository](https://github.com/ChengzhuangChen/MetaVirome).
 
 [![CITATION.cff](https://img.shields.io/badge/CITATION.cff-696390)](CITATION.cff)
 
@@ -284,6 +302,7 @@ Please cite the tools and versions used in your analysis and report the database
 - **MEGAHIT** — Li D et al. (2015). MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph. *Bioinformatics* **31**, 1674–1676. [DOI](https://doi.org/10.1093/bioinformatics/btv033)
 - **SPAdes** — Bankevich A et al. (2012). SPAdes: a new genome assembly algorithm and its applications to single-cell sequencing. *Journal of Computational Biology* **19**, 455–477. [DOI](https://doi.org/10.1089/cmb.2012.0021)
 - **metaSPAdes** — Nurk S et al. (2017). metaSPAdes: a new versatile metagenomic assembler. *Genome Research* **27**, 824–834. [DOI](https://doi.org/10.1101/gr.213959.116)
+- **MetaQUAST** — Mikheenko A, Saveliev V, Gurevich A. (2016). MetaQUAST: evaluation of metagenome assemblies. *Bioinformatics* **32**, 1088–1090. [DOI](https://doi.org/10.1093/bioinformatics/btv697)
 
 ### Virus identification, quality assessment and clustering
 

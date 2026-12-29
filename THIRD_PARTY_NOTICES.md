@@ -1,5 +1,7 @@
 # Third-party components
 
+**English** · [繁體中文](THIRD_PARTY_NOTICES.zh-TW.md)
+
 The root MIT license covers original MetaVirome code. Third-party components retain their own terms.
 
 ## DeePhage

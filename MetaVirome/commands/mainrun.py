@@ -542,7 +542,7 @@ def run_ready_main_workflow(
     help=r"""
     Run the default workflow from assembled metagenomic or virome contigs.
 
-    Assembly is not included. Run qc_assembly separately when starting from raw
+    Assembly is not included. Run qc-assembly separately when starting from raw
     reads. This workflow runs identification, initial CheckV filtering, viral
     contig mapping, binning, final vOTU clustering and QC, taxonomy, lifestyle,
     vOTU mapping, MetaPop diversity, DRAM-v AMGs, host prediction (iPHoP by
@@ -726,7 +726,7 @@ def mainrun_cmd(
     existing_records = execution_file.exists() or any(
         (output_dir / MODULE_OUTPUT_DIRECTORIES[module] / name).exists()
         for module, names in MODULE_RUN_MANIFESTS.items()
-        if module != "qc_assembly" and (host_predictions or module != "votus-host-prediction")
+        if module != "qc-assembly" and (host_predictions or module != "votus-host-prediction")
         for name in names
     )
     if existing_records and not check_only and (plan_only or not (resume or force)):
@@ -739,7 +739,7 @@ def mainrun_cmd(
         validate_cleanup_targets(output_dir, (
             plan_file, execution_file,
             *(output_dir / name for key, name in MODULE_OUTPUT_DIRECTORIES.items()
-              if key != "qc_assembly" and (host_predictions or key != "votus-host-prediction")),
+              if key != "qc-assembly" and (host_predictions or key != "votus-host-prediction")),
         ), (input_contigs, db_dir, conda_env_dir, provide_mags,
             *(path for pair in read_pairs for path in pair)))
     except ValueError as error:

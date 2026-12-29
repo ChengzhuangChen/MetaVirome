@@ -1,4 +1,6 @@
-# `MetaVirome run qc_assembly`
+# `MetaVirome run qc-assembly`
+
+**简体中文** · [繁體中文](README.zh-TW.md)
 
 输出目录：`-o` 默认指定结果根目录，自动添加 `00_qc_assembly/`；已指定标准模块目录则直接使用。
 已有运行记录的旧目录保留原布局。详见[输出目录与零结果说明](../../docs/OUTPUTS_AND_EMPTY_RESULTS.md)。
@@ -33,7 +35,7 @@
 推荐直接提供 reads 目录：
 
 ```bash
-MetaVirome run qc_assembly \
+MetaVirome run qc-assembly \
     -r /path/to/raw_reads \
     -o /path/to/00_qc_assembly \
     -c /path/to/MetaVirome_conda_environments \
@@ -53,7 +55,7 @@ raw_reads/
 也支持原有的 `R1,R2;R1,R2` 写法：
 
 ```bash
-MetaVirome run qc_assembly \
+MetaVirome run qc-assembly \
     -r '/path/to/S1_R1.fastq.gz,/path/to/S1_R2.fastq.gz;/path/to/S2_R1.fastq.gz,/path/to/S2_R2.fastq.gz' \
     -o /path/to/00_qc_assembly \
     -c /path/to/MetaVirome_conda_environments
@@ -64,7 +66,7 @@ MetaVirome run qc_assembly \
 ## 选择 metaSPAdes
 
 ```bash
-MetaVirome run qc_assembly \
+MetaVirome run qc-assembly \
     -r /path/to/raw_reads \
     -o /path/to/00_qc_assembly_metaspades \
     -c /path/to/MetaVirome_conda_environments \
@@ -75,6 +77,29 @@ MetaVirome run qc_assembly \
 
 默认使用 `--metaspades-only-assembler`，与提供的脚本一致。若希望让 SPAdes 自己执行错误校正，可改用 `--metaspades-error-correction`，但 fastp 已经完成基本质控，且该步骤会进一步增加运行时间和磁盘消耗。
 
+## 用 MetaQUAST 评估 contigs
+
+`Virome-qc_assembly` 已包含 QUAST 5.3.0 提供的 `metaquast` 命令。评估不需要额外数据库。以下示例假定已激活 MetaVirome 并设置 `METAVIROME_CONDA_ENV_DIR`，也可以用 `-c` 指定环境的父目录。
+
+**从 reads 开始。** 在原命令后加 `--metaquast`。所有样本的组装文件发布后，程序使用总线程预算生成一份联合报告。省略该选项时仍只执行质控和组装。
+
+```bash
+MetaVirome run qc-assembly -r examples/reads -o assembly -t 8 --metaquast
+```
+
+**已有 contigs。** 选择以下一条命令。`-i` 自动启用 MetaQUAST，跳过质控与组装，不与 `-r` 同用。也可以直接评估旧版本生成的 `assembled_contigs/`，无需用 `--force` 重新组装。
+
+```bash
+MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment
+MetaVirome run qc-assembly -i assembly/00_qc_assembly/assembled_contigs -o comparison
+```
+
+目录模式只读取当前层的未压缩 `.fa`、`.fasta` 或 `.fna` 文件。一个 FASTA 对应报告中的一列。程序去掉扩展名和末尾的 `.contigs` 作为列名。名称须以字母或数字开头，可包含点、下划线和短横线，忽略大小写后不得重复。
+
+在输出根目录的 `00_qc_assembly/metaquast/` 下打开 `report.html`，或读取 `report.tsv`。`--metaquast-min-contig` 默认 500 bp，仅用于评估。比较多份组装结果时应使用相同的长度下限。N50 反映组装连续性，不能单独用来判断完整性或准确性。该模式关闭参考序列搜索和下载，不提供参考基因组比对指标。
+
+`--dry-run` 可预览命令。`-i` 模式把运行记录保存为 `metaquast_run.json`，日志位于 `logs/metaquast_assessment.log`。`--resume` 会核对输入文件、参数和报告。报告缺失或样本不全时，检查 `logs/metaquast.log`，确认每个文件都含有达到长度下限的 contig。修改参数时建议选择新目录。
+
 ## 主要输出
 
 ```text
@@ -83,6 +108,7 @@ MetaVirome run qc_assembly \
 ├── fastp_reports/                # 每个样本的 HTML 与 JSON 报告
 ├── assembly_work/                # 组装软件原始输出
 ├── assembled_contigs/            # 标准化发布的 SAMPLE.contigs.fasta
+├── metaquast/                    # 可选的联合评估报告
 ├── logs/                         # 英文工作流日志、步骤日志及 JSON 执行记录
 ├── samples.tsv                   # 输入、清洁 reads 与 contig 文件对应关系
 └── qc_assembly_run.json          # 参数、输入指纹和运行状态

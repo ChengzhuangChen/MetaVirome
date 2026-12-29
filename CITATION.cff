@@ -7,6 +7,6 @@ authors:
     given-names: Chengzhuang
     email: chengzhuangchen@gmail.com
     affiliation: "School of Engineering, Westlake University"
-version: "0.1.1"
+version: "0.1.2"
 repository-code: "https://github.com/ChengzhuangChen/MetaVirome"
 license: MIT

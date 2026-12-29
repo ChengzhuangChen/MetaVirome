@@ -50,7 +50,7 @@ def test_gtdbtk_uses_the_requested_complete_272_export():
 
 def test_qc_assembly_combines_working_assembly_and_fastp_packages():
     text = (ENVIRONMENT_ROOT / "Virome-qc_assembly.yml").read_text(encoding="utf-8")
-    for package in ("fastp=1.0.1", "megahit=1.2.9", "spades=4.2.0"):
+    for package in ("fastp=1.0.1", "megahit=1.2.9", "spades=4.2.0", "quast=5.3.0"):
         assert package in text
 
 

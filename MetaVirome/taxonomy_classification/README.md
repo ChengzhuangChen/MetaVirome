@@ -1,5 +1,7 @@
 # votus-tax-classification 子命令
 
+**简体中文** · [繁體中文](README.zh-TW.md)
+
 输出目录：`-o` 默认指定结果根目录，自动添加 `03_taxonomy_classification/`；已指定标准模块目录则直接使用。
 已有运行记录的旧目录保留原布局。详见[输出目录与零结果说明](../../docs/OUTPUTS_AND_EMPTY_RESULTS.md)。
 

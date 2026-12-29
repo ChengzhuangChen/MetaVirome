@@ -13,7 +13,7 @@ import sys
 
 REQUIREMENTS = {
     "MetaVirome": ((), ("click", "pandas", "numpy", "Bio", "joblib", "sklearn")),
-    "Virome-qc_assembly": (("fastp", "megahit", "metaspades.py"), ()),
+    "Virome-qc_assembly": (("fastp", "megahit", "metaspades.py", "metaquast"), ()),
     "Virome-VIBRANT": (("VIBRANT_run.py", "hmmsearch", "prodigal"), ("numpy", "pandas", "sklearn")),
     "Virome-VirSorter2": (("virsorter",), ("numpy", "sklearn")),
     "Virome-geNomad": (("genomad", "mmseqs", "aragorn"), ("genomad",)),

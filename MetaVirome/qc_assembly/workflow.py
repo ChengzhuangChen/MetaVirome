@@ -19,6 +19,8 @@ from ..core.executor import (
 )
 from ..core.provenance import file_fingerprint, provenance_record
 from ..votus_mapping.workflow import ReadPair
+from ..scripts.publish_assembly import validate_fasta
+from .metaquast import assessment_command, validate_reports
 
 
 RUN_MANIFEST_NAME = "qc_assembly_run.json"
@@ -27,6 +29,8 @@ MANAGED_OUTPUT_NAMES = (
     "fastp_reports",
     "assembly_work",
     "assembled_contigs",
+    "metaquast",
+    "metaquast_run.json",
     "logs",
     "samples.tsv",
 )
@@ -67,6 +71,13 @@ class QCAssemblyConfig:
     metaspades_k: str = "21,33,55,77"
     metaspades_memory_gb: int = 300
     metaspades_only_assembler: bool = True
+    metaquast: bool = False
+    metaquast_min_contig: int = 500
+    input_contigs: Tuple[Path, ...] = ()
+
+    @property
+    def assemblies(self) -> Tuple[Path, ...]:
+        return self.input_contigs or tuple(self.canonical_contigs(pair) for pair in self.read_pairs)
 
     @property
     def environment(self) -> Path:
@@ -90,7 +101,7 @@ class QCAssemblyConfig:
 
     @property
     def allocated_sample_jobs(self) -> int:
-        if self.sample_jobs is not None:
+        if self.sample_jobs is not None and self.read_pairs:
             return min(self.sample_jobs, len(self.read_pairs), self.threads)
         return 1
 
@@ -120,11 +131,12 @@ class QCAssemblyConfig:
 
 
 def run_manifest_path(config: QCAssemblyConfig) -> Path:
-    return config.output_dir / RUN_MANIFEST_NAME
+    return config.output_dir / ("metaquast_run.json" if config.input_contigs else RUN_MANIFEST_NAME)
 
 
 def workflow_log_path(config: QCAssemblyConfig) -> Path:
-    return config.output_dir / "logs" / "qc_assembly.log"
+    name = "metaquast_assessment.log" if config.input_contigs else "qc_assembly.log"
+    return config.output_dir / "logs" / name
 
 
 def _append_log(path: Path, level: str, message: str, *details: str) -> None:
@@ -141,7 +153,9 @@ def _configuration_record(config: QCAssemblyConfig) -> Dict[str, object]:
     record: Dict[str, object] = {}
     for item in fields(config):
         value = getattr(config, item.name)
-        if item.name == "read_pairs":
+        if item.name == "input_contigs":
+            record[item.name] = [file_fingerprint(path) for path in value]
+        elif item.name == "read_pairs":
             record[item.name] = [
                 {
                     "sample_id": pair.sample_id,
@@ -160,7 +174,7 @@ def _configuration_record(config: QCAssemblyConfig) -> Dict[str, object]:
         for pair in config.read_pairs
     }
     record["resource_fingerprints"] = provenance_record(
-        environments={"qc_assembly": config.environment}
+        environments={"qc-assembly": config.environment}
     )
     record["allocated_threads"] = {
         "total": config.threads,
@@ -175,7 +189,7 @@ def _remove_managed_path(path: Path, root: Path) -> None:
     resolved_root = root.resolve()
     resolved_path = path.resolve()
     if resolved_path == resolved_root or not resolved_path.is_relative_to(resolved_root):
-        raise ValueError(f"Refusing to remove unsafe qc_assembly path: {path}")
+        raise ValueError(f"Refusing to remove unsafe qc-assembly path: {path}")
     if path.is_symlink() or path.is_file():
         path.unlink()
     elif path.is_dir():
@@ -215,7 +229,16 @@ def prepare_output_directory(
         raise ValueError("force and resume cannot be enabled together")
     root = config.output_dir
     manifest_path = run_manifest_path(config)
-    managed = [root / name for name in MANAGED_OUTPUT_NAMES]
+    if config.input_contigs:
+        # A separate assessment may share a root with an existing assembly.
+        managed = [root / "metaquast", workflow_log_path(config),
+                   root / "logs/metaquast.log", root / "logs/metaquast.log.json"]
+    else:
+        managed = [root / name for name in MANAGED_OUTPUT_NAMES]
+    if config.metaquast:
+        validate_config_cleanup(config, (root / "metaquast", root / "logs", manifest_path))
+        if config.input_contigs and (root / RUN_MANIFEST_NAME).is_file() and (root / "metaquast").exists() and not manifest_path.is_file():
+            raise FileExistsError("This report belongs to an assembly run. Choose a separate assessment directory.")
     previous = manifest_path.exists() or any(
         path.exists() or path.is_symlink() for path in managed
     )
@@ -224,18 +247,18 @@ def prepare_output_directory(
     if resume and previous:
         if not manifest_path.is_file():
             raise RuntimeError(
-                f"Cannot safely resume because {RUN_MANIFEST_NAME} is missing; use --force."
+                f"Cannot safely resume because {manifest_path.name} is missing; select a new output directory."
             )
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         previous_status = old.get("status")
         if old.get("configuration") != configuration:
             raise RuntimeError(
-                "Cannot resume because an input, environment, or qc_assembly parameter "
+                "Cannot resume because an input, environment, or qc-assembly parameter "
                 "changed; use --force or a new output directory."
             )
     elif previous and not force:
         raise FileExistsError(
-            "The output directory already contains qc_assembly results; use --resume "
+            "The output directory already contains qc-assembly results; use --resume "
             "for an identical run or --force to restart."
         )
     if dry_run:
@@ -260,15 +283,12 @@ def prepare_output_directory(
         if manifest_path.exists() or manifest_path.is_symlink():
             _remove_managed_path(manifest_path, root)
 
-    for directory in (
-        config.clean_reads_dir,
-        config.reports_dir,
-        config.assembly_work_dir,
-        config.assembled_contigs_dir,
-        config.output_dir / "logs",
-    ):
-        directory.mkdir(parents=True, exist_ok=True)
-    _write_sample_table(config)
+    (config.output_dir / "logs").mkdir(parents=True, exist_ok=True)
+    if config.read_pairs:
+        for directory in (config.clean_reads_dir, config.reports_dir,
+                          config.assembly_work_dir, config.assembled_contigs_dir):
+            directory.mkdir(parents=True, exist_ok=True)
+        _write_sample_table(config)
     manifest: Dict[str, object] = {
         "status": "running",
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -407,6 +427,9 @@ def build_qc_assembly_commands(config: QCAssemblyConfig) -> List[CommandSpec]:
                 expected_outputs=(config.canonical_contigs(pair),),
             )
         )
+    if config.metaquast:
+        commands.append(assessment_command(config.assemblies, config.environment, config.output_dir,
+                                           config.threads, config.metaquast_min_contig))
     return commands
 
 
@@ -422,8 +445,14 @@ def _validate_k_list(value: str, label: str) -> None:
 
 
 def _validate_config(config: QCAssemblyConfig) -> None:
-    if not config.read_pairs:
-        raise ValueError("At least one paired-end sample is required")
+    if bool(config.read_pairs) == bool(config.input_contigs):
+        raise ValueError("Provide paired reads or existing contigs, but not both")
+    if config.input_contigs and not config.metaquast:
+        raise ValueError("Existing contigs require MetaQUAST assessment")
+    if config.metaquast_min_contig < 1:
+        raise ValueError("MetaQUAST minimum contig length must be positive")
+    for path in config.input_contigs:
+        validate_fasta(path)
     if config.assembler not in ASSEMBLERS:
         raise ValueError("assembler must be megahit or metaspades")
     if config.threads < 1:
@@ -522,9 +551,13 @@ def run_qc_assembly(
     force: bool = False,
     resume: bool = False,
 ) -> List[CommandSpec]:
-    """Run fastp and the selected assembler for every paired-end sample."""
+    """Assemble reads and optionally assess them, or assess existing contigs."""
     _validate_config(config)
     commands = build_qc_assembly_commands(config)
+    if config.metaquast and not dry_run and executor is None:
+        executable = config.environment / "bin" / "metaquast"
+        if not executable.is_file():
+            raise FileNotFoundError(f"MetaQUAST is missing: {executable}. Check the Virome-qc_assembly environment.")
     manifest = prepare_output_directory(
         config, force=force, resume=resume, dry_run=dry_run
     )
@@ -537,16 +570,17 @@ def run_qc_assembly(
     _append_log(
         log,
         "INFO",
-        "MetaVirome qc_assembly workflow started.",
+        "MetaVirome qc-assembly workflow started.",
         f"Mode: {manifest['mode']}",
-        f"Samples: {len(config.read_pairs)} ({', '.join(pair.sample_id for pair in config.read_pairs)})",
-        f"Assembler: {config.assembler}",
+        f"Assemblies: {len(config.assemblies)}",
+        f"Assembler: {config.assembler if config.read_pairs else 'skipped (existing contigs)'}",
+        f"MetaQUAST: {config.metaquast}",
         f"Environment: {config.environment}",
         f"Output directory: {config.output_dir}",
         f"Thread budget: total={config.threads}, concurrent samples={config.allocated_sample_jobs}, per-sample={config.per_sample_threads}, fastp/sample={config.fastp_threads}",
         f"fastp qualified Phred: {config.fastp_qualified_quality_phred}",
         f"fastp minimum read length: {config.fastp_length_required}",
-        f"Canonical contig directory: {config.assembled_contigs_dir}",
+        *(f"Assembly: {path}" for path in config.assemblies),
     )
     for index, command in enumerate(commands, 1):
         _append_log(
@@ -563,7 +597,7 @@ def run_qc_assembly(
         _append_log(
             log,
             "PREFLIGHT",
-            f"qc_assembly Conda environment: {'OK' if environment_exists else 'MISSING'}",
+            f"qc-assembly Conda environment: {'OK' if environment_exists else 'MISSING'}",
             str(config.environment),
         )
         if not environment_exists:
@@ -576,7 +610,7 @@ def run_qc_assembly(
 
         sample_pipelines = [
             tuple(commands[index:index + 3])
-            for index in range(0, len(commands), 3)
+            for index in range(0, 3 * len(config.read_pairs), 3)
         ]
         with ThreadPoolExecutor(
             max_workers=config.allocated_sample_jobs,
@@ -600,24 +634,44 @@ def run_qc_assembly(
                 manifest["skipped_steps"].extend(skipped)
                 _append_log(log, "SAMPLE", f"Sample pipeline completed: {sample_id}")
 
+        if config.metaquast:
+            # Compare samples together only after every publication has completed.
+            assessment = commands[-1]
+            reports = config.output_dir / "metaquast"
+            reuse = resume and not manifest["executed_steps"] and completed_step_outputs_are_valid(assessment)
+            if reuse:
+                try:
+                    validate_reports(assessment, config.assemblies)
+                except RuntimeError:
+                    reuse = False
+            if reuse:
+                manifest["skipped_steps"].append(assessment.name)
+                _append_log(log, "SKIP", "Verified existing MetaQUAST reports.")
+            else:
+                if resume and reports.exists():
+                    _remove_managed_path(reports, config.output_dir)
+                _append_log(log, "RUN", assessment.name)
+                command_executor.run(assessment)
+                validate_reports(assessment, config.assemblies)
+                manifest["executed_steps"].append(assessment.name)
+            manifest["metaquast_reports"] = [str(path) for path in assessment.expected_outputs]
+
         manifest.update(
             {
                 "status": "completed",
                 "finished_at": datetime.now(timezone.utc).isoformat(),
                 "detailed_log": str(log),
-                "assembler": config.assembler,
-                "contig_files": [
-                    str(config.canonical_contigs(pair)) for pair in config.read_pairs
-                ],
+                "assembler": config.assembler if config.read_pairs else None,
+                "contig_files": [str(path) for path in config.assemblies],
             }
         )
         _write_json(run_manifest_path(config), manifest)
         _append_log(
             log,
             "SUCCESS",
-            "MetaVirome qc_assembly workflow completed successfully.",
-            f"Assembled samples: {len(config.read_pairs)}",
-            f"Contig directory: {config.assembled_contigs_dir}",
+            "MetaVirome qc-assembly workflow completed successfully.",
+            f"Assemblies: {len(config.assemblies)}",
+            f"MetaQUAST reports: {manifest.get('metaquast_reports', [])}",
         )
     except (Exception, KeyboardInterrupt) as error:
         manifest.update(
@@ -634,7 +688,7 @@ def run_qc_assembly(
         _append_log(
             log,
             "ERROR",
-            "MetaVirome qc_assembly workflow failed.",
+            "MetaVirome qc-assembly workflow failed.",
             f"Exception type: {type(error).__name__}",
             f"Exception message: {error}",
             "Inspect this workflow log, the current sample step log, and its .log.json record.",

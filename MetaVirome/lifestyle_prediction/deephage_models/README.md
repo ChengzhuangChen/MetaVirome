@@ -1,5 +1,7 @@
 # DeePhage model files
 
+**English** · [繁體中文](README.zh-TW.md)
+
 MetaVirome bundles the four original DeePhage Keras model files in this
 directory:
 

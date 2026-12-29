@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "MetaVirome"
-version = "0.1.1"
+version = "0.1.2"
 description = "Modular command-line workflows for viral metagenomics"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -57,7 +57,9 @@ include = ["MetaVirome*"]
 [tool.setuptools.package-data]
 "MetaVirome.lifestyle_prediction" = [
     "DEEPPHAGE_NOTICE.md",
+    "DEEPPHAGE_NOTICE.zh-TW.md",
     "deephage_models/README.md",
+    "deephage_models/README.zh-TW.md",
     "deephage_models/SHA256SUMS",
     "deephage_models/*.h5",
 ]

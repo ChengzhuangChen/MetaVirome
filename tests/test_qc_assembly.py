@@ -51,7 +51,7 @@ def test_metaspades_uses_supplied_script_defaults(tmp_path):
 
 
 def test_qc_assembly_help_is_registered_and_detailed():
-    result = CliRunner().invoke(cli, ["run", "qc_assembly", "--help"])
+    result = CliRunner().invoke(cli, ["run", "qc-assembly", "--help"])
 
     assert result.exit_code == 0
     assert "--assembler [megahit|metaspades]" in result.output
@@ -64,5 +64,5 @@ def test_old_fatsp_assembly_command_is_not_registered():
     result = CliRunner().invoke(cli, ["run", "--help"])
 
     assert result.exit_code == 0
-    assert "qc_assembly" in result.output
+    assert "qc-assembly" in result.output
     assert "fatsp-assembly" not in result.output

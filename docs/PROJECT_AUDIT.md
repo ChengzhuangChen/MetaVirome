@@ -1,12 +1,14 @@
 # 项目逻辑、参数与部署核查
 
+**简体中文** · [繁體中文](PROJECT_AUDIT.zh-TW.md)
+
 首次核查日期：2026-10-19；最近复核日期：2026-10-20。核查对象为当前源码、命令行、环境定义、数据库安装器及教程。
 这是框架级代码核查与离线回归验证，不代表已经完成 Linux 全新部署或真实样本分析。
 安装步骤仍统一见[完整安装说明](INSTALL.zh-CN.md)，此处不重复建立另一套安装教程。
 
 ## 主流程实际依赖
 
-`main-run` 输入已组装 contigs 和双端 reads，默认不执行 `qc_assembly`。
+`main-run` 输入已组装 contigs 和双端 reads，默认不执行 `qc-assembly`。
 
 ```text
 Assembled contigs
@@ -32,7 +34,7 @@ Assembled contigs
 
 | 子命令 | 核心默认逻辑或参数 | 环境与数据库 |
 |---|---|---|
-| `qc_assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes；独立执行 | `Virome-qc_assembly`；无数据库 |
+| `qc-assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes 和 MetaQUAST 组装评估；独立执行 | `Virome-qc_assembly`；无数据库 |
 | `virus-identification` | `-m all` 表示至少 2/3 支持；`int` 为 3/3、`un` 为 1/3；统一 `-l 5000`，最低 1000 | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` 按方法选择；对应 `VIBRANT_db`、`VirSorter2_db`、`geNomad_db` |
 | `votus-cluster` | CheckV 过滤后 MMseqs2；默认 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-MMseqs2`；`checkv_db` |
 | `votus-tax-classification` | 默认 integrated，可选 genomad；vConTACT3 采用 v230 参考库 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |

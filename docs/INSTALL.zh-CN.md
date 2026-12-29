@@ -1,8 +1,8 @@
 # MetaVirome 完整安装说明
 
-[English](INSTALL.md) · **简体中文** · [项目首页](../README.zh-CN.md) · [更新日志](../CHANGELOG.md)
+[English](INSTALL.md) · **简体中文** · [繁體中文](INSTALL.zh-TW.md) · [项目首页](../README.zh-CN.md) · [更新日志](../CHANGELOG.md)
 
-适用于 MetaVirome v0.1.1 和 Linux x86_64。先选一种安装方式，两种方式使用相同的安装范围，完成后都不会自动运行样本分析。
+适用于 MetaVirome v0.1.2 和 Linux x86_64。先选一种安装方式，两种方式使用相同的安装范围，完成后都不会自动运行样本分析。
 
 | 使用场景 | 从这里开始 |
 |---|---|
@@ -29,7 +29,7 @@ source "$PREFIX/activate_metavirome.sh"
 MetaVirome --version
 ```
 
-输出版本应为 `0.1.1`。至此安装完成，**无需再执行 Step 1–4**。下次登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。按阶段安装见[一体化部署脚本](#使用一体化部署脚本)。
+输出版本应为 `0.1.2`。至此安装完成，**无需再执行 Step 1–4**。下次登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。按阶段安装见[一体化部署脚本](#使用一体化部署脚本)。
 
 ## 阅读顺序与目录
 
@@ -117,7 +117,7 @@ PhaBOX2 和 CHERRY 可以共享资源，数据库目标数不等于下载次数�
 
 ## Step 1：获取源码并设置路径
 
-以下命令获取 GitHub 默认分支的当前源码。本手册对应 0.1.1 版。
+以下命令获取 GitHub 默认分支的当前源码。本手册对应 0.1.2 版。
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
@@ -301,7 +301,7 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 | 环境 | 主要用途 |
 |---|---|
 | `MetaVirome` | 主命令、模块调度和 MetaVirome Python 依赖 |
-| `Virome-qc_assembly` | fastp、MEGAHIT、metaSPAdes |
+| `Virome-qc_assembly` | fastp、MEGAHIT、metaSPAdes、MetaQUAST |
 | `Virome-VIBRANT` | VIBRANT 病毒鉴定 |
 | `Virome-VirSorter2` | VirSorter2 病毒鉴定及 DRAM-v 输入准备 |
 | `Virome-geNomad` | geNomad 病毒鉴定和分类学注释 |

@@ -18,6 +18,11 @@ GUIDES = (
     "examples/README.md",
     "MetaVirome/README.md",
 )
+TRADITIONAL_GUIDES = tuple(
+    p.relative_to(ROOT).as_posix()
+    for directory in (".", "docs", "MetaVirome", "examples", "databases", "environments")
+    for p in (ROOT / directory).glob("**/*.zh-TW.md" if directory == "MetaVirome" else "*.zh-TW.md")
+)
 RETIRED_GUIDES = (
     "docs/INSTALL_ADVANCED.md",
     "databases/ADVANCED.md",
@@ -53,13 +58,16 @@ def heading_anchors(content):
 
 
 class InstallationDocumentationTests(unittest.TestCase):
-    def test_bilingual_installation_routes_and_inventory(self):
+    def test_installation_routes_and_inventory(self):
         english = (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8")
         chinese = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertIn("[简体中文](INSTALL.zh-CN.md)", english)
         self.assertIn("[English](INSTALL.md)", chinese)
         self.assertIn("[Installation guide](docs/INSTALL.md)", (ROOT / "README.md").read_text(encoding="utf-8"))
+        traditional = (ROOT / "docs/INSTALL.zh-TW.md").read_text(encoding="utf-8")
         for guide in (english, chinese):
+            self.assertIn("[繁體中文](INSTALL.zh-TW.md)", guide)
+        for guide in (english, chinese, traditional):
             for path in (ROOT / "environments").glob("*.yml"):
                 self.assertIn(f"../environments/{path.name}", guide)
             for marker in (
@@ -72,6 +80,24 @@ class InstallationDocumentationTests(unittest.TestCase):
                 self.assertIn(marker, guide)
         self.assertIn("## Recovery", english)
         self.assertIn("## Storage and time", english)
+
+    def test_traditional_guides_cover_modules_and_preserve_commands(self):
+        def commands(text):
+            blocks = re.findall(r"```(?:bash|sh)\n(.*?)```", text, flags=re.S)
+            return [line.split(" #")[0].strip() for block in blocks
+                    for line in block.splitlines() if not line.lstrip().startswith("#")]
+
+        for path in (ROOT / "MetaVirome").glob("*/README.md"):
+            self.assertTrue(path.with_name("README.zh-TW.md").is_file(), path)
+        for name in ("README.md", "README.zh-CN.md"):
+            self.assertIn('href="README.zh-TW.md"', (ROOT / name).read_text(encoding="utf-8"))
+        for name in TRADITIONAL_GUIDES:
+            original = name.replace(".zh-TW.md", ".md")
+            if original in ("README.md", "docs/INSTALL.md"):
+                original = original.replace(".md", ".zh-CN.md")
+            source = (ROOT / original).read_text(encoding="utf-8")
+            self.assertIn(Path(name).name, source, name)
+            self.assertEqual(commands(source), commands((ROOT / name).read_text(encoding="utf-8")), name)
 
     def test_tax_database_guide_uses_download_sources_not_archive_import_steps(self):
         content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
@@ -89,7 +115,7 @@ class InstallationDocumentationTests(unittest.TestCase):
             self.assertIn(f"../environments/{path.name}", content)
 
     def test_all_local_document_links_and_anchors_resolve(self):
-        for name in GUIDES:
+        for name in GUIDES + TRADITIONAL_GUIDES:
             path = ROOT / name
             content = path.read_text(encoding="utf-8")
             self.assertEqual(content.count("```") % 2, 0, name)

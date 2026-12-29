@@ -1,5 +1,7 @@
 # 输出目录、零结果与旧结果恢复
 
+**简体中文** · [繁體中文](OUTPUTS_AND_EMPTY_RESULTS.zh-TW.md)
+
 ## 主命令与独立子命令统一的目录规则
 
 `MetaVirome main-run -o /path/to/results` 在结果根目录下创建各编号模块目录。
@@ -7,7 +9,7 @@
 
 | 子命令 | 自动添加的模块目录 |
 |---|---|
-| `qc_assembly` | `00_qc_assembly` |
+| `qc-assembly` | `00_qc_assembly` |
 | `virus-identification` | `01_virus_identification` |
 | `votus-cluster` | `02_votus_cluster` |
 | `votus-tax-classification` | `03_taxonomy_classification` |
@@ -37,7 +39,7 @@ MetaVirome run virus-identification \
 `--resume` / `--force` 校验继续生效。若同时发现旧版记录和同名编号子目录，会拒绝
 自动猜测，要求显式指定编号模块目录。自动添加的模块目录若是符号链接，也会拒绝猜测目标。
 
-`qc_assembly` 仍是独立的可选预处理入口，不会因为目录编号统一就自动加入 `main-run`。
+`qc-assembly` 独立于 `main-run`。启用 MetaQUAST 后，`00_qc_assembly/metaquast/` 下的 `report.tsv` 和 `report.html` 应覆盖所有输入文件。缺失报告或遗漏样本时，评估失败。
 Python 配置对象及内部流程调用仍使用明确的模块路径，不会自动重复添加编号。
 
 ## 什么情况下会正常结束为“零病毒结果”

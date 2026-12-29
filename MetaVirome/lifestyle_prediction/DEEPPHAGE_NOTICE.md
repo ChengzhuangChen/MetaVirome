@@ -1,5 +1,7 @@
 # DeePhage attribution
 
+**English** · [繁體中文](DEEPPHAGE_NOTICE.zh-TW.md)
+
 The pure-Python adapter in `deephage.py` reproduces the preprocessing and
 inference behavior of DeePhage and uses the original DeePhage model files
 without modification.

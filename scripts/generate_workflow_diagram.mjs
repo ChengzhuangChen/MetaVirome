@@ -51,7 +51,7 @@ text('snapshot',2180,66,'LOCAL SOURCE SNAPSHOT · 2026-10-16',{size:19,color:mut
 
 background.push('<rect x="60" y="150" width="2440" height="145" rx="18" fill="#F7FAFC" stroke="#BACCD9" stroke-dasharray="10 7"/>');
 cell('qc_frame','', 'rounded=1;fillColor=#F7FAFC;strokeColor=#BACCD9;dashed=1;',60,150,2440,145);
-text('qc_heading',85,184,'OPTIONAL STANDALONE PREPROCESSING · run qc_assembly',{size:22,bold:true,color:'#3976A0'});
+text('qc_heading',85,184,'OPTIONAL STANDALONE PREPROCESSING · run qc-assembly',{size:22,bold:true,color:'#3976A0'});
 box('raw_reads',100,207,330,56,'input',[row('Raw paired-end reads',36,23)]);
 box('fastp',540,207,330,56,'input',[row('fastp · QC / trimming',36,23)]);
 box('assembler',980,207,940,56,'input',[row('MEGAHIT (default) / metaSPAdes (optional)',36,23)]);

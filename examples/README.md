@@ -1,6 +1,6 @@
 # 🧪 MetaVirome sample data
 
-English · [简体中文](#简体中文)
+**English** · [繁體中文](README.zh-TW.md) · [简体中文](#简体中文)
 
 The five samples contain 5,000 read pairs in 10 compressed FASTQ files. All reads were drawn from the three random contigs in the shared mock assembly. The complete dataset is about 433 KiB. No real sample or reference genome was used.
 

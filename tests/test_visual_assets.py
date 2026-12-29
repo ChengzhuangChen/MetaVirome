@@ -21,12 +21,12 @@ class VisualAssetTests(unittest.TestCase):
         self.assertFalse(root.findall(".//svg:image", NS))
         for term in ("MetaVirome Workflow", "vOTUs.fasta", "VIBRANT", "VirSorter2",
                      "geNomad", "vRhyme", "MMseqs2", "DeePhage", "MetaPop", "DRAM-v",
-                     "iPHoP", "AntiDefenseFinder", "vConTACT3", "RefSeq v230", "v0.1.1", "Bowtie2", "CoverM"):
+                     "iPHoP", "AntiDefenseFinder", "vConTACT3", "RefSeq v230", "v0.1.2", "MetaQUAST", "Bowtie2", "CoverM"):
             self.assertIn(term, labels)
         self.assertEqual(labels.count("CheckV"), 2)
 
     def test_documentation_uses_current_assets(self):
-        for name in ("README.md", "README.zh-CN.md", "docs/VISUALS.md"):
+        for name in ("README.md", "README.zh-CN.md", "README.zh-TW.md", "docs/VISUALS.md", "docs/VISUALS.zh-TW.md"):
             content = (ROOT / name).read_text(encoding="utf-8")
             for ext in ("svg", "png"):
                 self.assertIn(STEM + "." + ext, content)

@@ -17,7 +17,7 @@ def test_explicit_host_opt_out_plan_excludes_assembly_and_host(tmp_path):
     plan = build_main_run_plan(tmp_path / "out", "all", False, None)
     ids = [step.step_id for step in plan.steps]
 
-    assert "qc_assembly" not in ids
+    assert "qc-assembly" not in ids
     assert "gtdb_classification" not in ids
     assert "votus_host_prediction" not in ids
     assert "votus_amg" in ids

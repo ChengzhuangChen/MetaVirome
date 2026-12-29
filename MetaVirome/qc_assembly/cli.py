@@ -6,16 +6,20 @@ import click
 
 from ..commands.module_command import CONTEXT_SETTINGS
 from ..votus_mapping.workflow import parse_input_reads
+from .metaquast import discover_assemblies
 from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
 
 
 @click.command(
-    name="qc_assembly",
-    short_help="Quality-control paired reads and assemble metagenomic contigs",
+    name="qc-assembly",
+    short_help="Assemble paired reads or evaluate contigs with MetaQUAST",
     context_settings=CONTEXT_SETTINGS,
     help=r"""
     Quality-control paired-end metagenomic reads with fastp, then assemble each
-    sample independently with MEGAHIT or metaSPAdes.
+    sample independently with MEGAHIT or metaSPAdes. Add --metaquast for
+    a joint assembly report after all samples finish. Use -i instead of -r
+    to assess existing FASTA files without running QC or assembly.
+    Reference search and reference downloads are disabled.
 
     MEGAHIT is the default and recommended choice for large cohorts, complex
     communities, or limited memory. It is generally faster and more
@@ -36,6 +40,7 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
       2. Run fastp and write clean reads plus HTML/JSON reports.
       3. Assemble each clean read pair with the selected assembler.
       4. Validate and publish one canonical contig FASTA per sample.
+      5. Optionally compare all assemblies in a joint MetaQUAST report.
 
     
     RECOMMENDED READS DIRECTORY INPUT:
@@ -64,7 +69,8 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
                        Use --resume to skip fingerprint-verified steps.
       Changed settings Use --force or select a new output directory.
 
-    Detailed English diagnostics are written to logs/qc_assembly.log. Every
+    Diagnostics are written to logs/qc_assembly.log or, with -i, to
+    logs/metaquast_assessment.log. Every
     sample step also has a raw .log file and a machine-readable .log.json
     execution record.
     """,
@@ -72,30 +78,43 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
     Examples:
 
     
-      MetaVirome run qc_assembly \
+      MetaVirome run qc-assembly \
         -r /path/to/raw_reads \
         -o /path/to/00_qc_assembly \
         -c /path/to/MetaVirome_conda_environments \
-        -t 20
+        -t 20 --metaquast
 
     
-      MetaVirome run qc_assembly \
+      MetaVirome run qc-assembly \
         -r '/path/to/S1_R1.fastq.gz,/path/to/S1_R2.fastq.gz' \
         -o /path/to/00_qc_assembly \
         -c /path/to/MetaVirome_conda_environments \
         --assembler metaspades
 
+    MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment -c /path/to/envs
+
     Canonical contigs: OUTPUT_DIR/assembled_contigs/SAMPLE.contigs.fasta
+
+    MetaQUAST reports: OUTPUT_DIR/metaquast/report.tsv and report.html
     """,
 )
 @click.option(
     "--input_reads", "--input-reads", "--reads", "-r",
-    required=True,
     metavar="READS_DIR_OR_PAIRS",
     help=(
         "Reads directory containing paired *_R1.fastq[.gz] and "
         "*_R2.fastq[.gz] files (recommended), or R1,R2;R1,R2 input."
     ),
+)
+@click.option(
+    "--input-contigs", "--input_contigs", "--contigs", "-i",
+    type=click.Path(exists=True, path_type=Path),
+    help="Assess a FASTA file or directory (.fa, .fasta, .fna) with MetaQUAST only. Excludes -r.",
+)
+@click.option("--metaquast", is_flag=True, help="Assess published assemblies after QC and assembly. Automatic with -i.")
+@click.option(
+    "--metaquast-min-contig", type=click.IntRange(min=1), default=None, show_default="500",
+    help="Minimum contig length in bp for MetaQUAST statistics only.",
 )
 @click.option(
     "--output_dir", "--out", "-o",
@@ -261,6 +280,9 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
 @click.option("--force", is_flag=True, help="Remove only module-managed outputs and restart.")
 def qc_assembly_cmd(
     input_reads,
+    input_contigs,
+    metaquast,
+    metaquast_min_contig,
     output_dir,
     conda_env_dir,
     assembler,
@@ -297,10 +319,17 @@ def qc_assembly_cmd(
     """Run standalone paired-end read QC and assembly."""
     if resume and force:
         raise click.UsageError("--resume and --force cannot be used together.")
+    if bool(input_reads) == bool(input_contigs):
+        raise click.UsageError("Supply exactly one of -r/--reads or -i/--contigs.")
+    if not (metaquast or input_contigs) and metaquast_min_contig is not None:
+        raise click.UsageError("--metaquast-min-contig requires --metaquast or --contigs.")
     try:
-        read_pairs = parse_input_reads(input_reads)
+        read_pairs = parse_input_reads(input_reads) if input_reads else ()
         config = QCAssemblyConfig(
             read_pairs=tuple(read_pairs),
+            input_contigs=discover_assemblies(input_contigs) if input_contigs else (),
+            metaquast=metaquast or bool(input_contigs),
+            metaquast_min_contig=metaquast_min_contig or 500,
             output_dir=output_dir.resolve(),
             conda_environment_root=conda_env_dir.resolve(),
             assembler=assembler,
@@ -338,16 +367,19 @@ def qc_assembly_cmd(
             force=force,
         )
     except Exception as error:
-        detailed_log = output_dir.resolve() / "logs" / "qc_assembly.log"
-        message = f"qc_assembly failed: {error}"
+        detailed_log = output_dir.resolve() / "logs" / ("metaquast_assessment.log" if input_contigs else "qc_assembly.log")
+        message = f"qc-assembly failed: {error}"
         if detailed_log.is_file():
             message += f"\nDetailed log: {detailed_log}"
         raise click.ClickException(message) from error
 
     if dry_run:
-        click.echo("qc_assembly execution plan:")
+        click.echo("qc-assembly execution plan:")
         for command in commands:
             click.echo(f"  {command.display_command()}")
     else:
-        click.echo(f"qc_assembly completed: {config.assembled_contigs_dir}")
+        if config.read_pairs:
+            click.echo(f"qc-assembly completed: {config.assembled_contigs_dir}")
+        if config.metaquast:
+            click.echo(f"MetaQUAST reports: {config.output_dir / 'metaquast'}")
         click.echo(f"Detailed log: {workflow_log_path(config)}")

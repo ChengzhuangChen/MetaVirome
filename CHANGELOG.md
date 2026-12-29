@@ -1,5 +1,13 @@
 # MetaVirome Changelog
 
+**English** · [繁體中文](CHANGELOG.zh-TW.md)
+
+## v0.1.2 — MetaQUAST assembly assessment (29 December 2026)
+
+- Run `MetaVirome run qc-assembly` with `--metaquast` to compare newly assembled samples, or use `-i` to assess existing FASTA files directly.
+- View the reference-free HTML and TSV reports in `00_qc_assembly/metaquast/`. The existing `Virome-qc_assembly` environment includes MetaQUAST.
+- [Traditional Chinese documentation](README.zh-TW.md) is now available.
+
 ## v0.1.1 — vConTACT3 update (28 December 2026)
 
 Integrated taxonomy now uses [vConTACT3 3.1.6](environments/Virome-vConTACT3.yml) with the [v230 reference database](https://doi.org/10.5281/zenodo.15598380). The default installation includes both.

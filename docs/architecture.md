@@ -1,5 +1,7 @@
 # MetaVirome 架构设计
 
+**简体中文** · [繁體中文](architecture.zh-TW.md)
+
 ## 设计目标
 
 MetaVirome 是一个面向 Linux 的模块化宏病毒组分析平台。完整流程负责组织步骤，
@@ -93,8 +95,8 @@ PhaBOX2/CHERRY 逻辑，环境和数据库分别为 `Virome-CHERRY` 与 `cherry_
 蛋白比对及 GTDB species/genus/family 一致性复核；模型原始分数不作为最终
 置信度。
 默认主流程不运行组装；组装由
-`MetaVirome run qc_assembly` 单独提供。该模块先使用 fastp 质控，再按用户选择调用
-MEGAHIT（默认）或 metaSPAdes，并为每个样本发布独立 contig FASTA。
+`MetaVirome run qc-assembly` 单独提供。该模块先使用 fastp 质控，再按用户选择调用
+MEGAHIT（默认）或 metaSPAdes，并为每个样本发布独立 contig FASTA。启用 `--metaquast` 后，所有样本完成组装才生成联合报告。传入 `-i` 只评估已有 FASTA。
 
 ## 输出目录契约
 

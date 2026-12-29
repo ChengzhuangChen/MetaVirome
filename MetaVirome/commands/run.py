@@ -21,7 +21,7 @@ class OrderedGroup(click.Group):
     """Display module commands in registration order."""
 
     def get_command(self, ctx, cmd_name):
-        aliases = {"qc-assembly": "qc_assembly", "votus-amg": "votus-AMG"}
+        aliases = {"qc_assembly": "qc-assembly", "votus-amg": "votus-AMG"}
         return super().get_command(ctx, aliases.get(cmd_name, cmd_name))
 
     def list_commands(self, ctx):
@@ -33,14 +33,14 @@ class OrderedGroup(click.Group):
     cls=OrderedGroup,
     short_help="Run an individual analysis module.",
     context_settings=CONTEXT_SETTINGS,
-    help="Run one MetaVirome analysis module. Use MODULE --help for its parameters and examples. Aliases: qc-assembly, votus-amg.",
+    help="Run one MetaVirome analysis module. Use MODULE --help for its parameters and examples.",
 )
 def run_group():
     """Entry point for standalone modules."""
 
 
 MODULE_SUMMARIES = {
-    "qc_assembly": "Quality-control paired reads and assemble contigs",
+    "qc-assembly": "Assemble reads or assess contigs with MetaQUAST",
     "virus-identification": "Identify viral sequences with selected tools",
     "votus-cluster": "Curate viral sequences and construct vOTUs",
     "votus-tax-classification": "Annotate viral taxonomy",
