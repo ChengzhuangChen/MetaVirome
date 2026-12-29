@@ -9,14 +9,18 @@ Options:
   --prefix PATH       Parent for environments, databases and deployment logs.
   --profile NAME      main-run (default) or all (all standalone methods).
   --with-mags         Include GTDB-Tk/R232 for custom MAG host prediction.
-  --stage NAME        all (default), environments, databases, or check.
+  --stage NAME        all (default), preflight, core, environments, databases, or check.
+                      preflight checks local prerequisites without creating files.
+                      core installs just the CLI and its Python dependencies.
   --tax-archive PATH  Optional prepared Tax_db archive and .sha256 sidecar.
   --tax-source PATH   Existing validated Tax_db directory to copy.
   --tax-url URL       Published Tax_db archive URL, with a .sha256 sidecar.
   --threads N         Database setup threads (default: 8).
   -h, --help          Show this help.
 
-Existing environments and databases are verified and reused, never overwritten.
+First installation: run --stage preflight, then repeat without --stage.
+To try the CLI first, run --stage core and source the printed activation file.
+Existing tool environments and databases are checked before reuse.
 Tax_db is downloaded and built automatically unless an optional source is set.
 Conda must already be on PATH. Mamba is used for solving when available.
 See docs/INSTALL.md for Linux/HPC requirements and staged installation.
@@ -58,13 +62,57 @@ done
 
 [[ "${PREFIX}" == /* && "${PREFIX}" != / ]] || { echo "--prefix must be an absolute installation directory, not /." >&2; exit 2; }
 [[ "${PROFILE}" == main-run || "${PROFILE}" == all ]] || { echo "--profile must be main-run or all." >&2; exit 2; }
-case "${STAGE}" in all|environments|databases|check) ;; *) echo "Unknown stage: ${STAGE}" >&2; exit 2 ;; esac
+case "${STAGE}" in all|preflight|core|environments|databases|check) ;; *) echo "Unknown stage: ${STAGE}" >&2; exit 2 ;; esac
 [[ "${THREADS}" =~ ^[1-9][0-9]*$ ]] || { echo "--threads must be positive." >&2; exit 2; }
+[[ "${PREFIX%/}" != /path/to/MetaVirome-install && "${PREFIX%/}" != /path/to/apps/MetaVirome ]] || { echo "Replace the example --prefix with a writable absolute path on your storage." >&2; exit 2; }
+(( BASH_VERSINFO[0] >= 4 )) || { echo "Bash 4 or later is required." >&2; exit 2; }
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo "This deployment supports Linux x86_64." >&2; exit 2; }
-command -v conda >/dev/null || { echo "Load your cluster Conda module or install Miniforge, then retry." >&2; exit 2; }
-command -v flock >/dev/null || { echo "flock (util-linux) is required." >&2; exit 2; }
 export THREADS
 PROJECT_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+# Check the closest existing parent without creating the requested prefix.
+parent=${PREFIX}
+while [[ ! -e "${parent}" && ! -L "${parent}" ]]; do
+    parent=${parent%/*}
+    parent=${parent:-/}
+done
+[[ -d "${parent}" && -w "${parent}" && -x "${parent}" ]] || {
+    echo "Cannot create or use the installation directory under ${parent}. Choose a writable directory." >&2
+    exit 2
+}
+if [[ -d "${PREFIX}" && "$(cd -- "${PREFIX}" && pwd -P)" == / ]]; then
+    echo "--prefix resolves to /; choose a dedicated directory." >&2
+    exit 2
+fi
+missing=()
+for tool in conda flock tee sha256sum awk grep sort; do
+    if ! command -v "${tool}" >/dev/null; then missing+=("${tool}"); fi
+done
+if [[ ${#missing[@]} -gt 0 ]]; then
+    echo "Missing commands: ${missing[*]}. Load Conda or install Miniforge for conda; flock is part of util-linux." >&2
+    exit 2
+fi
+if ! conda_base=$(conda info --base) || [[ ! -r "${conda_base}/etc/profile.d/conda.sh" ]]; then
+    echo "Conda activation is unavailable. Load a working Conda installation and check 'conda info --base'." >&2
+    exit 2
+fi
+if [[ "${STAGE}" == preflight ]]; then
+    echo "Installation: ${PREFIX}"
+    echo "Environments: ${PREFIX}/MetaVirome_conda_environments"
+    echo "Databases: ${PREFIX}/MetaVirome_db"
+    echo "Conda: ${conda_base}"
+    for tool in find tar gzip wget; do
+        command -v "${tool}" >/dev/null || echo "[WARN] Missing ${tool}; some database installers may need it."
+    done
+    df -hP "${parent}" || echo "[WARN] Check available space manually."
+    echo "Check your quota, Conda cache and network access separately. No installation started."
+    echo "DEPLOYMENT_STATUS=PREFLIGHT_OK"
+    exit 0
+fi
+if [[ ( "${STAGE}" == check || "${STAGE}" == databases ) && ! -x "${PREFIX}/MetaVirome_conda_environments/MetaVirome/bin/python" ]]; then
+    echo "No core installation found under ${PREFIX}. Check --prefix or run --stage environments first." >&2
+    exit 1
+fi
 mkdir -p "${PREFIX}"
 PREFIX=$(cd -- "${PREFIX}" && pwd -P)
 [[ "${PREFIX}" != / ]] || { echo "--prefix resolves to /; choose a dedicated directory." >&2; exit 2; }
@@ -77,6 +125,7 @@ LOG="${PREFIX}/logs/deploy-$(date -u +%Y%m%dT%H%M%SZ)-$$.log"
 exec > >(tee -a "${LOG}") 2>&1
 trap 'code=$?; if [[ ${code} -ne 0 ]]; then echo "DEPLOYMENT_STATUS=FAILED; see ${LOG}. Retry the same command after resolving the error."; fi' EXIT
 echo "Source: ${PROJECT_ROOT}; installation: ${PREFIX}; profile: ${PROFILE}; stage: ${STAGE}"
+echo "Deployment log: ${LOG}"
 
 # Validate optional prepared taxonomy inputs before creating environments.
 if [[ ( "${STAGE}" == all || "${STAGE}" == databases ) && ! -d "${DB_ROOT}/Tax_db" ]]; then
@@ -104,7 +153,7 @@ if [[ ( "${STAGE}" == all || "${STAGE}" == databases ) && ! -d "${DB_ROOT}/Tax_d
         exit 2
     fi
 fi
-if [[ "${STAGE}" == all || "${STAGE}" == environments || "${STAGE}" == check ]]; then
+if [[ "${STAGE}" != databases ]]; then
     (
         cd -- "${PROJECT_ROOT}/MetaVirome/lifestyle_prediction/deephage_models"
         sha256sum -c SHA256SUMS
@@ -121,7 +170,9 @@ if [[ "${PROFILE}" == main-run ]]; then
     fi
 fi
 
-if [[ "${STAGE}" == all || "${STAGE}" == environments ]]; then
+if [[ "${STAGE}" == core ]]; then
+    bash "${PROJECT_ROOT}/environments/install_environments.sh" "${ENV_ROOT}" MetaVirome --skip-existing
+elif [[ "${STAGE}" == all || "${STAGE}" == environments ]]; then
     bash "${PROJECT_ROOT}/environments/install_environments.sh" "${ENV_ROOT}" "${ENV_OPTIONS[@]}"
 fi
 if [[ ! -x "${ENV_ROOT}/MetaVirome/bin/python" ]]; then
@@ -143,7 +194,7 @@ ACTIVATION="${PREFIX}/activate_metavirome.sh"
 {
     echo '# Generated by MetaVirome install.sh. Source this file from Bash.'
     printf 'if ! command -v conda >/dev/null; then echo "Load Conda before sourcing this file." >&2; return 1; fi\n'
-    echo 'source "$(conda info --base)/etc/profile.d/conda.sh"'
+    echo 'source "$(conda info --base)/etc/profile.d/conda.sh" || return 1'
     printf 'conda activate %q || return 1\n' "${ENV_ROOT}/MetaVirome"
     printf 'export METAVIROME_CONDA_ENV_DIR=%q\n' "${ENV_ROOT}"
     printf 'export METAVIROME_DB_DIR=%q\n' "${DB_ROOT}"
@@ -153,6 +204,9 @@ echo "Requested deployment stage completed: ${STAGE}"
 printf 'Start a session with: source %q\n' "${ACTIVATION}"
 if [[ "${STAGE}" == all || "${STAGE}" == check ]]; then
     echo "DEPLOYMENT_STATUS=VALIDATED"
+elif [[ "${STAGE}" == core ]]; then
+    echo "Core CLI only. After activation, try MetaVirome --version. To finish, repeat the installation without --stage core."
+    echo "DEPLOYMENT_STATUS=STAGE_COMPLETED"
 else
     echo "DEPLOYMENT_STATUS=STAGE_COMPLETED (run --stage check after preparing all resources)"
 fi

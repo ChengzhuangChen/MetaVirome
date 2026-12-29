@@ -81,6 +81,19 @@ class InstallationDocumentationTests(unittest.TestCase):
         self.assertIn("## Recovery", english)
         self.assertIn("## Storage and time", english)
 
+    def test_quick_install_steps_match_across_languages(self):
+        for suffix in (".md", ".zh-CN.md", ".zh-TW.md"):
+            readme = (ROOT / ("README" + suffix)).read_text(encoding="utf-8")
+            guide = (ROOT / "docs" / ("INSTALL" + suffix)).read_text(encoding="utf-8")
+            for text in (readme, guide):
+                check = text.index('bash install.sh --prefix "$PREFIX" --stage preflight')
+                install = text.index('bash install.sh --prefix "$PREFIX"\n', check)
+                self.assertIn("DEPLOYMENT_STATUS=PREFLIGHT_OK", text[check:install])
+                activate = text.index('source "$PREFIX/activate_metavirome.sh"', install)
+                self.assertIn("DEPLOYMENT_STATUS=VALIDATED", text[install:activate])
+            self.assertIn('bash install.sh --prefix "$PREFIX" --stage core', guide)
+            self.assertIn('bash environments/install_environments.sh "$ENV_ROOT" MetaVirome --skip-existing', guide)
+
     def test_traditional_guides_cover_modules_and_preserve_commands(self):
         def commands(text):
             blocks = re.findall(r"```(?:bash|sh)\n(.*?)```", text, flags=re.S)

@@ -7,7 +7,8 @@ This guide covers **MetaVirome v0.1.2 on Linux x86_64**. Choose one installation
 | Your situation | Start here |
 |---|---|
 | One writable location for software and data | [Single-prefix installation](#single-prefix-installation) |
-| Different disks, shared databases or a preview before downloading | [Step 1 of the staged installation](#step-1-get-the-source-and-set-paths) |
+| Try the CLI without downloading databases | [Preflight](#single-prefix-installation), then [core only](#try-core) |
+| Different disks or shared databases | [Step 1 of the staged installation](#step-1-get-the-source-and-set-paths) |
 | Existing installation or a new terminal | [Start a session](#start-a-session) |
 | Interrupted installation | [Recovery](#recovery) |
 
@@ -25,7 +26,7 @@ uname -sm
 bash --version
 conda --version
 conda info
-for tool in git flock tee sha256sum awk find tar gzip wget; do
+for tool in git flock tee sha256sum awk grep sort find tar gzip wget; do
     command -v "$tool" || echo "Missing: $tool"
 done
 ```
@@ -44,26 +45,57 @@ Use the same options for installation, preview and subsequent checks. The profil
 
 ## Single-prefix installation
 
-Choose a **new, dedicated** prefix on a large volume. Replace the example path. Run the following from the directory where you want the source checkout. If you already have the checkout, enter it and skip the first two lines.
+### 1. Check the installation directory
+
+On Linux x86_64, load Conda and start in a writable directory on a large disk. If you already have the source, enter the MetaVirome repository and skip the first two lines. Keep this Bash session open.
+
+The installer will use `MetaVirome-install/` next to the source directory. To use another disk, change `PREFIX` to an absolute path before the check. Preflight creates no installation directories and downloads nothing.
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-PREFIX="/path/to/MetaVirome-install"
+PREFIX="$(dirname "$PWD")/MetaVirome-install"
+bash install.sh --prefix "$PREFIX" --stage preflight
+```
+
+Wait for `DEPLOYMENT_STATUS=PREFLIGHT_OK`. Check your quota separately. The default profile includes an iPHoP download of about **299 GB**.
+
+Preflight checks Bash, Linux architecture, local commands, Conda activation support and access to the nearest existing parent directory. It shows the target paths and disk usage. It does not check network access, quotas, package availability or free space in a separate Conda cache. Review warnings and [storage estimates](#storage-and-time) before continuing.
+
+<a name="try-core"></a>
+
+### Optional trial before installing tools and databases
+
+Skip this block to install the selected profile directly. To try the CLI, run this block after preflight from the source directory.
+
+```bash
+bash install.sh --prefix "$PREFIX" --stage core &&
+source "$PREFIX/activate_metavirome.sh" &&
+MetaVirome --version &&
+MetaVirome download --plan
+```
+
+Expect `DEPLOYMENT_STATUS=STAGE_COMPLETED`, version `0.1.2` and a list of database targets. This stage downloads core Python dependencies only. Missing tool environments in the plan are expected. Stop here to explore `MetaVirome --help`, or continue with the same `PREFIX` to install the tools and data.
+
+### 2. Install the selected profile
+
+Run the command below for the default workflow. For all modules, including `qc-assembly`, append `--profile all`. For the default workflow with custom MAGs, append `--with-mags`.
+
+```bash
 bash install.sh --prefix "$PREFIX"
 ```
 
-The [installer](../install.sh) creates `MetaVirome_conda_environments/` and `MetaVirome_db/` under the prefix. It checks the bundled model files, installs the core package and tools, prepares the databases and validates the selected resources. For the complete profile, add `--profile all` to the installer command above **before** running it.
+### 3. Activate and check the version
 
-After a successful exit with `DEPLOYMENT_STATUS=VALIDATED`, activate the installation in the current shell.
+Continue only after `DEPLOYMENT_STATUS=VALIDATED`.
 
 ```bash
-source "$PREFIX/activate_metavirome.sh"
-MetaVirome --version
-MetaVirome --help
+source "$PREFIX/activate_metavirome.sh" && MetaVirome --version
 ```
 
-The activation script sets both resource paths. This completes installation. **Skip Steps 1–4 below.**
+Expect `0.1.2`. Save the full `source` command printed by the installer. In each new session, load Conda and run that command. You do not need to reinstall.
+
+**Installation is complete. Skip the staged installation below.** If a stage fails, open the deployment log printed at startup under `$PREFIX/logs/`. Fix the reported problem and repeat the same command with the original profile. See [Recovery](#recovery).
 
 To split a long deployment across jobs, pass `--stage environments` first and `--stage databases` next with the same prefix and profile. A single stage prints `DEPLOYMENT_STATUS=STAGE_COMPLETED`. Use `--stage check` for a combined audit. Deployment logs are under `$PREFIX/logs/`. The script leaves your shell startup files unchanged.
 
@@ -103,21 +135,20 @@ export METAVIROME_DB_DIR="$DB_ROOT"
 
 ### Step 2. Install the core CLI
 
-The core YAML includes setuptools 77.0.3 or later for building the package. If you reuse an older core, activate it and check `python -m pip show setuptools`. If needed, run `conda install "setuptools>=77.0.3"` in that core before reinstalling MetaVirome. The separate tool environments do not need this change.
+The following command installs the core package from this checkout in its own Conda environment. It checks existing environments before reuse. If a step fails, the remaining commands in this block stop.
 
 ```bash
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda env create -f environments/MetaVirome.yml -p "$ENV_ROOT/MetaVirome"
-conda activate "$ENV_ROOT/MetaVirome"
-python -m pip install --no-deps --no-build-isolation .
-MetaVirome --version
-MetaVirome --help
+bash environments/install_environments.sh "$ENV_ROOT" MetaVirome --skip-existing &&
+source "$(conda info --base)/etc/profile.d/conda.sh" &&
+conda activate "$ENV_ROOT/MetaVirome" &&
+MetaVirome --version &&
+MetaVirome --help &&
 MetaVirome download --plan
 ```
 
 Expect version `0.1.2` and the commands `set_up_env`, `download`, `main-run` and `run`. The four DeePhage models are included. The preview lists database targets and required setup environments without creating directories or fetching data. Missing tool environments are expected at this point. Check the paths, profile and space before continuing. To preview a complete installation use `MetaVirome download --plan --profile all`.
 
-If the core already exists, activate it and check the version. Skip environment creation. Running `pip install` again from an updated checkout updates the Python package. It does not update existing databases.
+If the core is already installed and you only need to resume, [start a session](#start-a-session) and continue at the first unfinished step.
 
 ### Step 3. Install tool environments
 
@@ -142,10 +173,9 @@ For a single-prefix installation, load Conda and run `source /path/to/MetaVirome
 ```bash
 export METAVIROME_CONDA_ENV_DIR="/path/to/MetaVirome_conda_environments"
 export METAVIROME_DB_DIR="/path/to/MetaVirome_db"
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate "$METAVIROME_CONDA_ENV_DIR/MetaVirome"
+source "$(conda info --base)/etc/profile.d/conda.sh" &&
+conda activate "$METAVIROME_CONDA_ENV_DIR/MetaVirome" &&
 MetaVirome --version
-MetaVirome main-run --help
 ```
 
 The [first-run guide](../README.md#preview-and-run) covers inputs and outputs. With sample paths supplied, `main-run --check-only` checks resources without writing a run plan. `main-run --plan-only` writes a plan without running the analysis.

@@ -88,27 +88,42 @@ The installation profile controls available resources. It does not change which 
 
 ## 📦 Installation
 
-[Full installation guide](docs/INSTALL.md) · [简体中文安装说明](docs/INSTALL.zh-CN.md) · [Storage estimates](docs/INSTALL.md#storage-and-time) · [Recovery](docs/INSTALL.md#recovery)
+[Full installation guide](docs/INSTALL.md) · [简体中文](docs/INSTALL.zh-CN.md) · [繁體中文](docs/INSTALL.zh-TW.md) · [Storage estimates](docs/INSTALL.md#storage-and-time) · [Recovery](docs/INSTALL.md#recovery)
 
-**One installation directory** is the shortest route. Replace the prefix with a writable absolute path on a large volume. The default profile includes iPHoP, a download of about 299 GB. For all optional methods, add `--profile all` to the installer command.
+### 1. Check the installation directory
+
+On Linux x86_64, load Conda and start in a writable directory on a large disk. If you already have the source, enter the MetaVirome repository and skip the first two lines. Keep this Bash session open.
+
+The installer will use `MetaVirome-install/` next to the source directory. To use another disk, change `PREFIX` to an absolute path before the check. Preflight creates no installation directories and downloads nothing.
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-PREFIX="/path/to/MetaVirome-install"
+PREFIX="$(dirname "$PWD")/MetaVirome-install"
+bash install.sh --prefix "$PREFIX" --stage preflight
+```
+
+Wait for `DEPLOYMENT_STATUS=PREFLIGHT_OK`. Check your quota separately. The default profile includes an iPHoP download of about **299 GB**.
+
+**Want to try the CLI before a large download?** [Install only the core](docs/INSTALL.md#try-core) and preview the download list. For separate disks, use the [staged installation](docs/INSTALL.md#staged-installation).
+
+### 2. Install the selected profile
+
+Run the command below for the default workflow. For all modules, including `qc-assembly`, append `--profile all`. For the default workflow with custom MAGs, append `--with-mags`.
+
+```bash
 bash install.sh --prefix "$PREFIX"
 ```
 
-When the command exits successfully with `DEPLOYMENT_STATUS=VALIDATED`, start a session.
+### 3. Activate and check the version
+
+Continue only after `DEPLOYMENT_STATUS=VALIDATED`.
 
 ```bash
-source "$PREFIX/activate_metavirome.sh"
-MetaVirome --version
+source "$PREFIX/activate_metavirome.sh" && MetaVirome --version
 ```
 
-Expect `0.1.2`. In a new shell, load Conda and source the activation file again using its full path. Installation already checks the selected resources.
-
-**Separate disks or a preview before downloading?** Follow the [staged installation](docs/INSTALL.md#staged-installation) instead. Choose one route.
+Expect `0.1.2`. Save the full `source` command printed by the installer. In each new session, load Conda and run that command. You do not need to reinstall.
 
 ```mermaid
 flowchart TD

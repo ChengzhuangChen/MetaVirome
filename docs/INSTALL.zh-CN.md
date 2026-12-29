@@ -7,29 +7,64 @@
 | 使用场景 | 从这里开始 |
 |---|---|
 | 软件和数据库放在同一父目录 | [单目录快速安装](#单目录快速安装) |
-| 软件与数据库分盘、复用共享数据库、先预览下载清单 | [分步安装 Step 1](#step-1获取源码并设置路径) |
+| 只想先验证命令，不下载数据库 | [先预检](#单目录快速安装)，再[安装核心环境](#try-core) |
+| 软件与数据库分盘、复用共享数据库 | [分步安装 Step 1](#step-1获取源码并设置路径) |
 | 已装好，重新登录服务器 | [重新打开终端](#重新打开终端及首次使用) |
 | 安装中断或检查失败 | [故障恢复](#故障恢复) |
 
 ## 单目录快速安装
 
-先确认[运行条件](#安装前确认)、[安装范围](#先选安装范围)和[磁盘空间](#空间和时间估算)。**默认主流程也包含体积较大的 iPHoP 数据库**。请把示例路径改为容量充足的可写绝对路径，已有源码时直接进入项目根目录。
+### 1. 检查安装位置
+
+在 Linux x86_64 服务器上加载 Conda，进入有足够空间和写入权限的目录。已有源码时，进入 MetaVirome 项目根目录并跳过前两行。以下步骤请在同一个 Bash 终端完成。
+
+默认将 `MetaVirome-install/` 放在源码目录旁边。要换盘，请在预检前把 `PREFIX` 改成目标目录的绝对路径。预检不创建安装目录，也不下载文件。
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-PREFIX="/path/to/MetaVirome-install"
+PREFIX="$(dirname "$PWD")/MetaVirome-install"
+bash install.sh --prefix "$PREFIX" --stage preflight
+```
+
+看到 `DEPLOYMENT_STATUS=PREFLIGHT_OK` 后，再核对个人配额。默认安装包含约 **299 GB** 的 iPHoP 下载。
+
+预检会检查 Bash、Linux 架构、常用命令、Conda 激活脚本和最近一级已存在目录的权限，并显示安装位置和磁盘使用情况。它不会检查网络、配额、软件包可用性或其他磁盘上的 Conda 缓存。请先查看警告及[空间和时间估算](#空间和时间估算)。
+
+<a name="try-core"></a>
+
+### 可选：先试用核心命令
+
+要直接安装完整的所选范围，请跳到第 2 步。若想先验证命令，请在预检通过后，从项目根目录执行以下命令。
+
+```bash
+bash install.sh --prefix "$PREFIX" --stage core &&
+source "$PREFIX/activate_metavirome.sh" &&
+MetaVirome --version &&
+MetaVirome download --plan
+```
+
+应看到 `DEPLOYMENT_STATUS=STAGE_COMPLETED`、版本 `0.1.2` 和数据库清单。此步骤只安装核心命令和 Python 依赖。预览时提示缺少工具环境是正常的。可以停在这里查看 `MetaVirome --help`，也可以沿用同一个 `PREFIX` 继续安装工具和数据。
+
+### 2. 按需安装
+
+默认主流程直接运行下方命令。需要包含 `qc-assembly` 的全部模块时，在末尾加 `--profile all`。只需在默认主流程中增加自定义 MAG 支持时，加 `--with-mags`。
+
+```bash
 bash install.sh --prefix "$PREFIX"
 ```
 
-默认安装主流程。需全功能安装时，在执行前给最后一行加上 `--profile all`。命令成功退出并显示 `DEPLOYMENT_STATUS=VALIDATED` 后，运行以下命令进入环境。
+### 3. 激活并确认版本
+
+安装成功并显示 `DEPLOYMENT_STATUS=VALIDATED` 后，再执行以下命令。
 
 ```bash
-source "$PREFIX/activate_metavirome.sh"
-MetaVirome --version
+source "$PREFIX/activate_metavirome.sh" && MetaVirome --version
 ```
 
-输出版本应为 `0.1.2`。至此安装完成，**无需再执行 Step 1–4**。下次登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。按阶段安装见[一体化部署脚本](#使用一体化部署脚本)。
+应显示 `0.1.2`。请保存安装结束时打印的完整 `source` 命令。下次登录只需加载 Conda，再执行这条命令，无需重新安装。
+
+**安装到此结束，不用再执行下方分步安装的 Step 1–4。** 如果中途失败，打开启动时打印的 `$PREFIX/logs/` 下的部署日志。解决错误后用相同路径和安装范围重试。详见[故障恢复](#故障恢复)。
 
 ## 阅读顺序与目录
 
@@ -89,7 +124,7 @@ uname -sm
 bash --version
 conda --version
 conda info
-for tool in git flock tee sha256sum awk find tar gzip wget; do
+for tool in git flock tee sha256sum awk grep sort find tar gzip wget; do
     command -v "$tool" || echo "Missing: $tool"
 done
 ```
@@ -159,25 +194,14 @@ export METAVIROME_DB_DIR="$DB_ROOT"
 
 ## Step 2：安装核心环境
 
-新版核心环境 YAML 已包含打包所需的 setuptools 77.0.3 或更高版本。复用旧核心环境时，先激活该环境，用 `python -m pip show setuptools` 查看版本。若版本偏低，在该核心环境中运行 `conda install "setuptools>=77.0.3"` 后再安装 MetaVirome。其他工具环境无需调整。
-
-MetaVirome 依赖多种生物信息学软件，不同工具的 Python 和软件版本要求不同，因此推荐
-独立 Conda 环境，避免把全部依赖装入系统 Python、`base` 或同一个分析环境。
-服务器需先安装或加载 Conda，可使用 [Miniforge](https://github.com/conda-forge/miniforge)
-或 [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main)。
-
-完整安装共 **19 个环境：1 个核心环境和 18 个工具环境**。推荐集中放在
-`MetaVirome_conda_environments` 目录中，它是所有环境的上级目录，不是其中某一个环境。
-各环境通过 `--prefix` 创建，仍由现有 Conda 管理，不需要再安装一套 Conda。
-Conda 包缓存可能位于另一分区，应分别检查环境目录和缓存目录的空间。
+以下命令会在独立的 Conda 环境中安装当前源码中的 MetaVirome，并检查已有环境。任一步失败时，后续命令不会继续执行。
 
 ```bash
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda env create -f environments/MetaVirome.yml -p "$ENV_ROOT/MetaVirome"
-conda activate "$ENV_ROOT/MetaVirome"
-python -m pip install --no-deps --no-build-isolation .
-MetaVirome --version
-MetaVirome --help
+bash environments/install_environments.sh "$ENV_ROOT" MetaVirome --skip-existing &&
+source "$(conda info --base)/etc/profile.d/conda.sh" &&
+conda activate "$ENV_ROOT/MetaVirome" &&
+MetaVirome --version &&
+MetaVirome --help &&
 MetaVirome download --plan
 ```
 
@@ -187,8 +211,7 @@ MetaVirome download --plan
 命令入口由安装包自动生成，不需要额外 chmod 或手工修改 PATH。
 四个 DeePhage 模型随项目提供，不需要单独安装。
 
-核心环境已创建过时，不要再次执行 `conda env create`；激活它后继续未完成的步骤。
-完整流程仍待在全新的 Linux 环境中验证。
+若已安装核心命令，只需[重新激活环境](#重新打开终端及首次使用)，从未完成的步骤继续。
 
 ## Step 3：一行安装其余工具环境
 
@@ -522,11 +545,11 @@ bash environments/install_environments.sh "$ENV_ROOT" Virome-mapping --check-onl
 
 ## 使用一体化部署脚本
 
-从源码根目录执行：
+在源码根目录沿用快速安装时设置的 `PREFIX`，例如：
 
 ```bash
-bash install.sh --prefix /path/to/apps/MetaVirome --profile all --threads 16
-source /path/to/apps/MetaVirome/activate_metavirome.sh
+bash install.sh --prefix "$PREFIX" --profile all --threads 16 &&
+source "$PREFIX/activate_metavirome.sh"
 ```
 
 上例是首页单目录安装的全功能版本。默认范围省略 `--profile all` 即可。已有完整安装时无需再运行。需要分盘时使用 Step 1–4。
@@ -643,21 +666,22 @@ amg_database.tsv
 
 ## 重新打开终端及首次使用
 
-关闭终端后，前面设置的变量不会自动保留；数据库和环境本身仍然存在。
-重新打开终端后只需重新设置自己的路径、激活核心环境，不要重新创建：
+**单目录安装**时，加载 Conda 后，执行安装结束时打印的 `source` 命令即可。请将下方路径换成实际安装位置。
+
+```bash
+source /path/to/MetaVirome-install/activate_metavirome.sh && MetaVirome --version
+```
+
+**分盘安装**时，加载 Conda 后，恢复 Step 1 中使用的两个路径，再激活核心环境。两种方式任选一种。
 
 ```bash
 ENV_ROOT="/path/to/MetaVirome_conda_environments"
 DB_ROOT="/path/to/MetaVirome_db"
-conda activate "$ENV_ROOT/MetaVirome"
-MetaVirome main-run --help
-```
-
-若不想每次传路径，可在设置上面两个变量后执行以下命令。
-
-```bash
 export METAVIROME_CONDA_ENV_DIR="$ENV_ROOT"
 export METAVIROME_DB_DIR="$DB_ROOT"
+source "$(conda info --base)/etc/profile.d/conda.sh" &&
+conda activate "$ENV_ROOT/MetaVirome" &&
+MetaVirome --version
 ```
 
 显式传入的 `-c`、`-d` 优先。未设置变量时继续使用原参数。一体化安装生成的激活脚本已导出这两个变量。

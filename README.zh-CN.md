@@ -66,25 +66,40 @@ MetaVirome 是面向 Linux x86_64 的模块化宏病毒组分析工具。主流�
 
 [空间和时间估算](docs/INSTALL.zh-CN.md#空间和时间估算) · [故障恢复](docs/INSTALL.zh-CN.md#故障恢复)
 
-**单目录快速安装**适合软件和数据库共用一个父目录的用户。请先加载 Conda，把示例路径改为可写的绝对路径。默认主流程包含约 299 GB 的 iPHoP 下载，安装前请先核对磁盘配额。如需全部可选功能，在安装命令末尾加 `--profile all`。
+### 1. 检查安装位置
+
+在 Linux x86_64 服务器上加载 Conda，进入有足够空间和写入权限的目录。已有源码时，进入 MetaVirome 项目根目录并跳过前两行。以下步骤请在同一个 Bash 终端完成。
+
+默认将 `MetaVirome-install/` 放在源码目录旁边。要换盘，请在预检前把 `PREFIX` 改成目标目录的绝对路径。预检不创建安装目录，也不下载文件。
 
 ```bash
 git clone https://github.com/ChengzhuangChen/MetaVirome.git
 cd MetaVirome
-PREFIX="/path/to/MetaVirome-install"
+PREFIX="$(dirname "$PWD")/MetaVirome-install"
+bash install.sh --prefix "$PREFIX" --stage preflight
+```
+
+看到 `DEPLOYMENT_STATUS=PREFLIGHT_OK` 后，再核对个人配额。默认安装包含约 **299 GB** 的 iPHoP 下载。
+
+**只想先试用命令？** [仅安装核心环境](docs/INSTALL.zh-CN.md#try-core)，可预览下载清单。软件和数据库分盘存放时，改用[分步安装](docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)。
+
+### 2. 按需安装
+
+默认主流程直接运行下方命令。需要包含 `qc-assembly` 的全部模块时，在末尾加 `--profile all`。只需在默认主流程中增加自定义 MAG 支持时，加 `--with-mags`。
+
+```bash
 bash install.sh --prefix "$PREFIX"
 ```
 
-命令成功退出并显示 `DEPLOYMENT_STATUS=VALIDATED` 后，执行以下命令。
+### 3. 激活并确认版本
+
+安装成功并显示 `DEPLOYMENT_STATUS=VALIDATED` 后，再执行以下命令。
 
 ```bash
-source "$PREFIX/activate_metavirome.sh"
-MetaVirome --version
+source "$PREFIX/activate_metavirome.sh" && MetaVirome --version
 ```
 
-确认版本为 `0.1.2`。以后登录只需加载 Conda，再用实际路径执行 `source /path/to/MetaVirome-install/activate_metavirome.sh`。安装已自动核验，无需立即重复检查。
-
-**分盘安装或需要先预览下载清单**时，请改用[分步安装指南](docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)。两种安装方式任选一种。
+应显示 `0.1.2`。请保存安装结束时打印的完整 `source` 命令。下次登录只需加载 Conda，再执行这条命令，无需重新安装。
 
 <a name="首次运行"></a>
 
