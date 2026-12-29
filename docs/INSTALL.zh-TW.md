@@ -43,7 +43,7 @@ MetaVirome --version
 - [Step 3：一行指令安裝其餘工具環境](#step-3一行指令安裝其餘工具環境)
 - [Step 4：一行指令安裝資料庫](#step-4一行指令安裝資料庫)
 - [安裝範圍與參數](#安裝範圍與參數)
-- [全部環境及版本約束](#全部環境及版本約束)
+- [環境清單與 YAML 檔案](#環境清單與-yaml-檔案)
 - [空間和時間估算](#空間和時間估算)
 - [安裝後的目錄](#安裝後的目錄)
 - [資料庫自動準備流程](#資料庫自動準備流程)
@@ -188,8 +188,7 @@ MetaVirome download --plan
 四個 DeePhage 模型隨專案提供，不需要單獨安裝。
 
 核心環境已建立過時，不要再次執行 `conda env create`；啟用它後繼續未完成的步驟。
-部分 YAML 來自已有集群的可執行環境匯出，但整套 MetaVirome 尚未經過全新 Linux
-部署實測，不能據此聲稱已充分測試或保證固定安裝時間。
+完整流程仍待在全新的 Linux 環境中驗證。
 
 ## Step 3：一行指令安裝其餘工具環境
 
@@ -209,7 +208,7 @@ MetaVirome set_up_env --conda_env_dir "$ENV_ROOT"
 該指令也會檢查提前安裝的核心環境、其專用指令入口，以及已安裝套件內四個 DeePhage 模型
 的 SHA-256，而不是只判斷核心目錄存在。模型缺失或損壞時先修復核心包，再繼續安裝工具環境。
 首次重複使用通過檢查的工具環境時會記錄目前 YAML 的驗證值，後續 YAML 發生變化時拒絕靜默重複使用。
-執行檢查不等於重新求解並證明所有包都與 YAML 完全一致；原匯出版本仍需在 Linux 新安裝中驗證。
+檢查既有環境時，安裝程式不會逐一比對所有套件與 YAML 中的版本。
 
 此步驟成功結束後，再安裝資料庫。
 
@@ -296,82 +295,36 @@ MetaVirome download --db_dir "$DB_ROOT" --conda_env_dir "$ENV_ROOT" --profile ma
 自定義 MAG 增加 `gtdb`；PhaTYP 生活型態方法需要 `phabox2`，PhaBOX2 宿主方法需要 `cherry`。
 預設 DeePhage 的模型隨原始碼和安裝套件提供，QC/組裝、mapping、vRhyme、MetaPop 不另下載資料庫。
 
-## 全部環境及版本約束
+<a name="全部環境及版本約束"></a>
+<a name="隨專案提供的環境檔案"></a>
 
-| 環境 | 主要用途 |
-|---|---|
-| `MetaVirome` | 主指令、模組調度和 MetaVirome Python 相依性 |
-| `Virome-qc_assembly` | fastp、MEGAHIT、metaSPAdes、MetaQUAST |
-| `Virome-VIBRANT` | VIBRANT 病毒鑑定 |
-| `Virome-VirSorter2` | VirSorter2 病毒鑑定及 DRAM-v 輸入準備 |
-| `Virome-geNomad` | geNomad 病毒鑑定和分類學註解 |
-| `Virome-CheckV` | CheckV 病毒品質評估 |
-| `Virome-MMseqs2` | MMseqs2 vOTU 分群 |
-| `Virome-Tax` | DIAMOND 與 HMMER 分類證據搜尋 |
-| `Virome-vConTACT3` | vConTACT3 基因共享網路 |
-| `Virome-DeePhage` | 內建 DeePhage 模型推斷 |
-| `Virome-PhaBOX2` | PhaBOX2/PhaTYP 生活型態預測 |
-| `Virome-mapping` | Bowtie2、SAMtools、CoverM |
-| `Virome-vRhyme` | vRhyme 病毒分箱 |
-| `Virome-MetaPop` | MetaPop 多樣性分析 |
-| `Virome-DRAM-v` | DRAM-v AMG 註解和彙整 |
-| `Virome-AntiDefenseFinder` | DefenseFinder/AntiDefenseFinder 抗防禦系統預測 |
-| `Virome-iPHoP` | iPHoP 宿主預測 |
-| `Virome-CHERRY` | PhaBOX2/CHERRY 宿主預測及 MAG 證據 |
-| `Virome-GTDB-Tk` | GTDB-Tk MAG 分類和 de novo 建樹 |
+## 環境清單與 YAML 檔案
 
-### 環境檔案來源與約束
+`MetaVirome set_up_env` 會依安裝範圍自動選用 `environments/` 中的 YAML 檔案，無須逐一安裝。
 
-軟體環境主要來自 Linux 集群環境的完整匯出，保留相依套件版本和 build，移除了原伺服器的絕對路徑。
+| 環境 | 主要用途 | YAML 檔案 |
+|---|---|---|
+| `MetaVirome` | 主指令、模組調度和 MetaVirome Python 相依性 | [MetaVirome.yml](../environments/MetaVirome.yml) |
+| `Virome-qc_assembly` | fastp、MEGAHIT、metaSPAdes、MetaQUAST | [Virome-qc_assembly.yml](../environments/Virome-qc_assembly.yml) |
+| `Virome-VIBRANT` | VIBRANT 病毒鑑定 | [Virome-VIBRANT.yml](../environments/Virome-VIBRANT.yml) |
+| `Virome-VirSorter2` | VirSorter2 病毒鑑定及 DRAM-v 輸入準備 | [Virome-VirSorter2.yml](../environments/Virome-VirSorter2.yml) |
+| `Virome-geNomad` | geNomad 病毒鑑定和分類學註解 | [Virome-geNomad.yml](../environments/Virome-geNomad.yml) |
+| `Virome-CheckV` | CheckV 病毒品質評估 | [Virome-CheckV.yml](../environments/Virome-CheckV.yml) |
+| `Virome-MMseqs2` | MMseqs2 vOTU 分群 | [Virome-MMseqs2.yml](../environments/Virome-MMseqs2.yml) |
+| `Virome-Tax` | DIAMOND 與 HMMER 分類證據搜尋 | [Virome-Tax.yml](../environments/Virome-Tax.yml) |
+| `Virome-vConTACT3` | vConTACT3 基因共享網路 | [Virome-vConTACT3.yml](../environments/Virome-vConTACT3.yml) |
+| `Virome-DeePhage` | 內建 DeePhage 模型推斷 | [Virome-DeePhage.yml](../environments/Virome-DeePhage.yml) |
+| `Virome-PhaBOX2` | PhaBOX2/PhaTYP 生活型態預測 | [Virome-PhaBOX2.yml](../environments/Virome-PhaBOX2.yml) |
+| `Virome-mapping` | Bowtie2、SAMtools、CoverM | [Virome-mapping.yml](../environments/Virome-mapping.yml) |
+| `Virome-vRhyme` | vRhyme 病毒分箱 | [Virome-vRhyme.yml](../environments/Virome-vRhyme.yml) |
+| `Virome-MetaPop` | MetaPop 多樣性分析 | [Virome-MetaPop.yml](../environments/Virome-MetaPop.yml) |
+| `Virome-DRAM-v` | DRAM-v AMG 註解和彙整 | [Virome-DRAM-v.yml](../environments/Virome-DRAM-v.yml) |
+| `Virome-AntiDefenseFinder` | DefenseFinder/AntiDefenseFinder 抗防禦系統預測 | [Virome-AntiDefenseFinder.yml](../environments/Virome-AntiDefenseFinder.yml) |
+| `Virome-iPHoP` | iPHoP 宿主預測 | [Virome-iPHoP.yml](../environments/Virome-iPHoP.yml) |
+| `Virome-CHERRY` | PhaBOX2/CHERRY 宿主預測及 MAG 證據 | [Virome-CHERRY.yml](../environments/Virome-CHERRY.yml) |
+| `Virome-GTDB-Tk` | GTDB-Tk MAG 分類和 de novo 建樹 | [Virome-GTDB-Tk.yml](../environments/Virome-GTDB-Tk.yml) |
 
-其中有四個例外：
-
-- `Virome-vConTACT3.yml` 使用 `vcontact3_nobuild.yaml` 匯出的相依性和版本，保留原頻道順序，不鎖定建置號。
-
-- `MetaVirome.yml` 是新專案的核心 Python 環境，原匯出目錄中沒有對應環境，因此根據
-  `pyproject.toml` 建置。
-- `Virome-qc_assembly.yml` 以完整 `miniforge__Assemby.yml` 為主體，並補入完整 QC 環境中
-  已驗證的 `fastp=1.0.1`。
-- `Virome-DRAM-v.yml` 在原匯出目錄中沒有對應環境，因此採用 DRAM 1.5 官方環境相依性和
-  `DRAM-bio==1.5.0`。
-
-`Virome-GTDB-Tk.yml` 明確來自完整的 `miniforge__gtdbtk-2.7.2.yml`，使用
-`gtdbtk=2.7.2`，不使用 2.6.1 環境。
-
-### 隨專案提供的環境檔案
-
-安裝時只需使用本儲存庫 `environments/` 中的檔案，不需要取得原集群的匯出檔案。
-`set_up_env` 會根據安裝範圍自動選擇這些 YAML，無需逐個執行表中的檔案。
-
-| 環境 | 本專案提供的 YAML |
-|---|---|
-| `MetaVirome` | [MetaVirome.yml](../environments/MetaVirome.yml) |
-| `Virome-qc_assembly` | [Virome-qc_assembly.yml](../environments/Virome-qc_assembly.yml) |
-| `Virome-VIBRANT` | [Virome-VIBRANT.yml](../environments/Virome-VIBRANT.yml) |
-| `Virome-VirSorter2` | [Virome-VirSorter2.yml](../environments/Virome-VirSorter2.yml) |
-| `Virome-geNomad` | [Virome-geNomad.yml](../environments/Virome-geNomad.yml) |
-| `Virome-CheckV` | [Virome-CheckV.yml](../environments/Virome-CheckV.yml) |
-| `Virome-MMseqs2` | [Virome-MMseqs2.yml](../environments/Virome-MMseqs2.yml) |
-| `Virome-Tax` | [Virome-Tax.yml](../environments/Virome-Tax.yml) |
-| `Virome-vConTACT3` | [Virome-vConTACT3.yml](../environments/Virome-vConTACT3.yml) |
-| `Virome-DeePhage` | [Virome-DeePhage.yml](../environments/Virome-DeePhage.yml) |
-| `Virome-PhaBOX2` | [Virome-PhaBOX2.yml](../environments/Virome-PhaBOX2.yml) |
-| `Virome-mapping` | [Virome-mapping.yml](../environments/Virome-mapping.yml) |
-| `Virome-vRhyme` | [Virome-vRhyme.yml](../environments/Virome-vRhyme.yml) |
-| `Virome-MetaPop` | [Virome-MetaPop.yml](../environments/Virome-MetaPop.yml) |
-| `Virome-DRAM-v` | [Virome-DRAM-v.yml](../environments/Virome-DRAM-v.yml) |
-| `Virome-AntiDefenseFinder` | [Virome-AntiDefenseFinder.yml](../environments/Virome-AntiDefenseFinder.yml) |
-| `Virome-iPHoP` | [Virome-iPHoP.yml](../environments/Virome-iPHoP.yml) |
-| `Virome-CHERRY` | [Virome-CHERRY.yml](../environments/Virome-CHERRY.yml) |
-| `Virome-GTDB-Tk` | [Virome-GTDB-Tk.yml](../environments/Virome-GTDB-Tk.yml) |
-
-### 環境與資料庫是兩件事
-
-YAML 負責軟體和相依性，不包含大型資料庫。Step 3 成功後仍需 Step 4。
-GTDB-Tk 固定為 2.7.2；YAML 不寫入原集群的 `GTDBTK_DATA_PATH`，
-MetaVirome 執行時根據 `DB_ROOT/GTDB_R232_db` 設定該路徑。
-完整匯出檔案面向 Linux x86_64，包含固定 build，不能保證在所有伺服器上求解成功。
-若自動重試仍失敗，先核對日誌中的套件名稱、版本和渠道。若已有部分建立的目錄，請保留現場，在新目錄中驗證。
+YAML 檔案僅用於安裝軟體和相依套件。完成 Step 3 後，請依照 Step 4 安裝資料庫。使用 GTDB-Tk 時，MetaVirome 會自動將 `GTDBTK_DATA_PATH` 設為 `$DB_ROOT/GTDB_R232_db`。
 
 ## 空間和時間估算
 

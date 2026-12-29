@@ -110,9 +110,11 @@ class InstallationDocumentationTests(unittest.TestCase):
     def test_installation_guide_uses_current_project_environment_files(self):
         content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         self.assertNotIn("viwrap", content.lower())
-        self.assertIn("### 随项目提供的环境文件", content)
-        for path in (ROOT / "environments").glob("*.yml"):
-            self.assertIn(f"../environments/{path.name}", content)
+        self.assertIn("## 环境清单与 YAML 文件", content)
+        for name in ("INSTALL.md", "INSTALL.zh-CN.md", "INSTALL.zh-TW.md"):
+            guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            for private_name in ("miniforge__", "vcontact3_nobuild.yaml"):
+                self.assertNotIn(private_name, guide, name)
 
     def test_all_local_document_links_and_anchors_resolve(self):
         for name in GUIDES + TRADITIONAL_GUIDES:
@@ -160,13 +162,13 @@ class InstallationDocumentationTests(unittest.TestCase):
         content = (ROOT / "docs/INSTALL.zh-CN.md").read_text(encoding="utf-8")
         for detail in (
             "## Step 1：", "## Step 2：", "## Step 3：", "## Step 4：",
-            "## 全部环境及版本约束", "## 空间和时间估算", "## 故障恢复",
+            "## 空间和时间估算", "## 故障恢复",
             "## Slurm 数据库准备示例", "## 分批准备与本地输入",
             "## 维护者：参考数据的构建、迁移与发布",
             "--profile main-run", "--with-mags", "--check-only", "--plan",
             "DRAM_INCLUDE_UNIREF", "METAVIROME_PHABOX_DB_ARCHIVE",
             "VOG_marker_table.txt", "Tax_db_manifest.json",
-            "miniforge__gtdbtk-2.7.2.yml", "Virome-iPHoP",
+            "Virome-GTDB-Tk.yml", "Virome-iPHoP",
         ):
             self.assertIn(detail, content)
         for name in RETIRED_GUIDES:

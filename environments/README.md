@@ -15,7 +15,7 @@ This directory contains Conda definitions, the installer and environment checks.
 - [自定义环境和数据库安装路径](../docs/INSTALL.zh-CN.md#step-1获取源码并设置路径)
 - [安装核心环境](../docs/INSTALL.zh-CN.md#step-2安装核心环境)
 - [安装其余工具环境](../docs/INSTALL.zh-CN.md#step-3一行安装其余工具环境)
-- [全部环境、版本约束与导出来源](../docs/INSTALL.zh-CN.md#全部环境及版本约束)
+- [环境清单与 YAML 文件](../docs/INSTALL.zh-CN.md#环境清单与-yaml-文件)
 - [单独创建或检查环境](../docs/INSTALL.zh-CN.md#单独创建或检查环境)
 - [故障恢复](../docs/INSTALL.zh-CN.md#故障恢复)
 

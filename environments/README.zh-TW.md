@@ -9,7 +9,7 @@
 - [自定義環境和資料庫安裝路徑](../docs/INSTALL.zh-TW.md#step-1取得原始碼並設定路徑)
 - [安裝核心環境](../docs/INSTALL.zh-TW.md#step-2安裝核心環境)
 - [安裝其餘工具環境](../docs/INSTALL.zh-TW.md#step-3一行指令安裝其餘工具環境)
-- [全部環境、版本約束與匯出來源](../docs/INSTALL.zh-TW.md#全部環境及版本約束)
+- [環境清單與 YAML 檔案](../docs/INSTALL.zh-TW.md#環境清單與-yaml-檔案)
 - [單獨建立或檢查環境](../docs/INSTALL.zh-TW.md#單獨建立或檢查環境)
 - [故障復原](../docs/INSTALL.zh-TW.md#故障復原)
 

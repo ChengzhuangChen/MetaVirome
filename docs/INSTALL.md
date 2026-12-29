@@ -195,9 +195,9 @@ Each YAML file defines software dependencies. Large reference databases are inst
 | [Virome-CHERRY](../environments/Virome-CHERRY.yml) | PhaBOX2 and CHERRY | All only |
 | [Virome-GTDB-Tk](../environments/Virome-GTDB-Tk.yml) | GTDB-Tk 2.7.2 | MAGs or all |
 
-Most files are Linux cluster exports with version and build constraints. The core follows `pyproject.toml`. The assembly environment adds fastp 1.0.1. DRAM-v uses DRAM-bio 1.5.0. The vConTACT3 export retains versions without build strings. VIBRANT, DeePhage and MetaPop use older isolated Python runtimes. Leave the core interpreter separate.
+`MetaVirome set_up_env` selects the YAML files for your installation profile automatically. Keep the core environment separate from the tool environments.
 
-For a new installation, the environment installer translates embedded Tsinghua mirror URLs to channel names and removes duplicate channels. The resolved definitions are under `.install/*.resolved.yml`. Direct `conda env create` uses the original YAML. The stored YAML digest detects later changes to the file. Validation of an existing environment does not prove that every installed dependency matches an export.
+For a new installation, the environment installer translates embedded Tsinghua mirror URLs to channel names and removes duplicate channels. The resolved definitions are under `.install/*.resolved.yml`. Direct `conda env create` uses the original YAML. The stored YAML digest detects later changes to the file. The installer does not compare every installed package version against the YAML when checking an existing environment.
 
 ### Older Conda builds
 
