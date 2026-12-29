@@ -16,8 +16,9 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
     context_settings=CONTEXT_SETTINGS,
     help=r"""
     Quality-control paired-end metagenomic reads with fastp, then assemble each
-    sample independently with MEGAHIT or metaSPAdes. Add --metaquast for
-    a joint assembly report after all samples finish. Use -i instead of -r
+    sample independently with MEGAHIT or metaSPAdes. MetaQUAST runs by default
+    after all samples finish. Use --no-metaquast to skip assessment.
+    Use -i instead of -r
     to assess existing FASTA files without running QC or assembly.
     Reference search and reference downloads are disabled.
 
@@ -40,7 +41,7 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
       2. Run fastp and write clean reads plus HTML/JSON reports.
       3. Assemble each clean read pair with the selected assembler.
       4. Validate and publish one canonical contig FASTA per sample.
-      5. Optionally compare all assemblies in a joint MetaQUAST report.
+      5. Compare all assemblies in one MetaQUAST report by default.
 
     
     RECOMMENDED READS DIRECTORY INPUT:
@@ -82,7 +83,7 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
         -r /path/to/raw_reads \
         -o /path/to/00_qc_assembly \
         -c /path/to/MetaVirome_conda_environments \
-        -t 20 --metaquast
+        -t 20
 
     
       MetaVirome run qc-assembly \
@@ -111,7 +112,10 @@ from .workflow import QCAssemblyConfig, run_qc_assembly, workflow_log_path
     type=click.Path(exists=True, path_type=Path),
     help="Assess a FASTA file or directory (.fa, .fasta, .fna) with MetaQUAST only. Excludes -r.",
 )
-@click.option("--metaquast", is_flag=True, help="Assess published assemblies after QC and assembly. Automatic with -i.")
+@click.option(
+    "--metaquast/--no-metaquast", default=True, show_default=True,
+    help="Run MetaQUAST after assembly. Only reads input allows skipping assessment.",
+)
 @click.option(
     "--metaquast-min-contig", type=click.IntRange(min=1), default=None, show_default="500",
     help="Minimum contig length in bp for MetaQUAST statistics only.",
@@ -321,14 +325,16 @@ def qc_assembly_cmd(
         raise click.UsageError("--resume and --force cannot be used together.")
     if bool(input_reads) == bool(input_contigs):
         raise click.UsageError("Supply exactly one of -r/--reads or -i/--contigs.")
-    if not (metaquast or input_contigs) and metaquast_min_contig is not None:
-        raise click.UsageError("--metaquast-min-contig requires --metaquast or --contigs.")
+    if not metaquast and input_contigs:
+        raise click.UsageError("--no-metaquast cannot be used with -i/--contigs.")
+    if not metaquast and metaquast_min_contig is not None:
+        raise click.UsageError("--metaquast-min-contig cannot be used with --no-metaquast.")
     try:
         read_pairs = parse_input_reads(input_reads) if input_reads else ()
         config = QCAssemblyConfig(
             read_pairs=tuple(read_pairs),
             input_contigs=discover_assemblies(input_contigs) if input_contigs else (),
-            metaquast=metaquast or bool(input_contigs),
+            metaquast=metaquast,
             metaquast_min_contig=metaquast_min_contig or 500,
             output_dir=output_dir.resolve(),
             conda_environment_root=conda_env_dir.resolve(),

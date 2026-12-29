@@ -34,7 +34,7 @@ Assembled contigs
 
 | 子命令 | 核心默认逻辑或参数 | 环境与数据库 |
 |---|---|---|
-| `qc-assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes 和 MetaQUAST 组装评估；独立执行 | `Virome-qc_assembly`；无数据库 |
+| `qc-assembly` | fastp 质控，默认 MEGAHIT，可选 metaSPAdes，默认执行 MetaQUAST 组装评估；独立执行 | `Virome-qc_assembly`；无数据库 |
 | `virus-identification` | `-m all` 表示至少 2/3 支持；`int` 为 3/3、`un` 为 1/3；统一 `-l 5000`，最低 1000 | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` 按方法选择；对应 `VIBRANT_db`、`VirSorter2_db`、`geNomad_db` |
 | `votus-cluster` | CheckV 过滤后 MMseqs2；默认 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-MMseqs2`；`checkv_db` |
 | `votus-tax-classification` | 默认 integrated，可选 genomad；vConTACT3 采用 v230 参考库 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |

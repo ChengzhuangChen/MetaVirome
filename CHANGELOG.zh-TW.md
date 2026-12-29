@@ -4,7 +4,7 @@
 
 ## v0.1.2 — MetaQUAST 組裝評估（2026 年 12 月 29 日）
 
-- 執行 `MetaVirome run qc-assembly` 時加上 `--metaquast`，即可在所有樣本組裝完成後比較結果。若已有 FASTA 檔案，可直接用 `-i` 評估。
+- 使用 `MetaVirome run qc-assembly -r` 時，所有樣本組裝完成後會自動執行 MetaQUAST。加上 `--no-metaquast` 可略過評估。若已有 FASTA 檔案，可直接用 `-i` 評估。
 - 在 `00_qc_assembly/metaquast/` 查看無參考基因組的 HTML 和 TSV 報告。既有的 `Virome-qc_assembly` 環境已包含 MetaQUAST。
 - 新增[繁體中文說明文件](README.zh-TW.md)。
 

@@ -81,10 +81,10 @@ MetaVirome run qc-assembly \
 
 `Virome-qc_assembly` 已包含 QUAST 5.3.0 提供的 `metaquast` 指令。評估不需要額外資料庫。以下範例假定已啟用 MetaVirome 並設定 `METAVIROME_CONDA_ENV_DIR`，也可以用 `-c` 指定環境的上層目錄。
 
-**從 reads 開始。** 在原指令後加 `--metaquast`。所有樣本的組裝檔案發布後，程式使用總執行緒預算產生一份聯合報告。省略該選項時仍只執行品質控制和組裝。
+**從 reads 開始。** 所有樣本組裝完成後，預設會自動執行一次 MetaQUAST，使用總執行緒預算產生一份聯合報告。只需要品質控制與組裝時，加上 `--no-metaquast`。舊指令碼中的 `--metaquast` 仍然有效。若要用 `--resume` 繼續先前未啟用評估的組裝工作，請同時加上 `--no-metaquast` 以維持原有設定。
 
 ```bash
-MetaVirome run qc-assembly -r examples/reads -o assembly -t 8 --metaquast
+MetaVirome run qc-assembly -r examples/reads -o assembly -t 8
 ```
 
 **已有 contigs。** 選擇以下一個指令。`-i` 自動啟用 MetaQUAST，跳過品質控制與組裝，不與 `-r` 同用。也可以直接評估舊版本產生的 `assembled_contigs/`，無需用 `--force` 重新組裝。
@@ -108,7 +108,7 @@ MetaVirome run qc-assembly -i assembly/00_qc_assembly/assembled_contigs -o compa
 ├── fastp_reports/                # 每個樣本的 HTML 與 JSON 報告
 ├── assembly_work/                # 組裝軟體原始輸出
 ├── assembled_contigs/            # 標準化發布的 SAMPLE.contigs.fasta
-├── metaquast/                    # 可選的聯合評估報告
+├── metaquast/                    # 預設產生的聯合評估報告
 ├── logs/                         # 英文工作流日誌、步驟日誌及 JSON 執行記錄
 ├── samples.tsv                   # 輸入、清潔 reads 與 contig 檔案對應關係
 └── qc_assembly_run.json          # 參數、輸入指紋和執行狀態

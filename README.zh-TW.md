@@ -37,7 +37,7 @@ MetaVirome 是適用於 Linux x86_64 的模組化病毒體分析工具。主流�
 
 | 版本 | 日期 | 更新內容 |
 |---|---|---|
-| **v0.1.2** | 2026-12-29 | `qc-assembly` 新增 **MetaQUAST**，可在組裝完成後評估，也可直接讀取已有 contigs。新增繁體中文說明文件。 |
+| **v0.1.2** | 2026-12-29 | `qc-assembly` 新增 **MetaQUAST**，預設在組裝完成後自動評估，也可直接讀取已有 contigs。新增繁體中文說明文件。 |
 | **v0.1.1** | 2026-12-28 | 整合分類現採用 **vConTACT3 3.1.6** 和 **v230** 參考資料庫，預設安裝流程已包含兩者。 |
 | **v0.1.0** | 2026-12-25 | 初始開發階段，提供主流程、獨立分析模組和中英文安裝指南。 |
 
@@ -129,11 +129,11 @@ MetaVirome run votus-mapping -i "$OUT/02_votus_cluster/vOTUs.fasta" -r "$READS" 
 bash environments/install_environments.sh "$METAVIROME_CONDA_ENV_DIR" Virome-qc_assembly --skip-existing
 ```
 
-已有 FASTA 時用 `-i` 跳過品質控制和組裝。從雙端 reads 開始時，用 `-r` 加 `--metaquast`。以下指令二選一。
+已有 FASTA 時用 `-i` 跳過品質控制和組裝。用 `-r` 從雙端 reads 開始時，所有樣本組裝完成後會自動執行 MetaQUAST。若只需要品質控制與組裝，加上 `--no-metaquast`。以下指令二選一。
 
 ```bash
 MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment
-MetaVirome run qc-assembly -r examples/reads -o assembly --metaquast
+MetaVirome run qc-assembly -r examples/reads -o assembly
 ```
 
 在輸出根目錄下開啟 `00_qc_assembly/metaquast/report.html`，或用 `report.tsv` 比較每個組裝檔案的總長度、N50 和 contig 數量。評估不搜尋或下載參考基因組。`--metaquast-min-contig` 預設值為 500 bp，只影響統計，不修改原始 FASTA。
@@ -225,7 +225,7 @@ vOTU 多樣性模組會安全重複使用 mapping BAM，呼叫 MetaPop 完成微
 視覺化；vOTU AMG 模組透過 VirSorter2 `--prep-for-dramv` 和 DRAM-v annotate/distill
 產生標準 AMG 結果。主流程預設執行 iPHoP 宿主預測，並在最後執行 AntiDefenseFinder
 vOTU 抗防禦系統鑑定。獨立 `qc-assembly` 模組已實現 fastp 品質控制以及 MEGAHIT（預設）或
-metaSPAdes 逐樣本組裝，支援使用 MetaQUAST 評估組裝結果。所有已完成模組的
+metaSPAdes 逐樣本組裝，預設使用 MetaQUAST 評估組裝結果。所有已完成模組的
 安全續跑會同時核對輸入、參數、資料庫目錄清單、Conda 包記錄、內建模型和步驟輸出指紋；
 有效的零病毒結果會明確記錄為 `completed-no-viruses` 並跳過後續分析，不會再以
 下游“輸入為空”的方式回報錯誤。

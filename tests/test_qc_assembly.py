@@ -25,7 +25,8 @@ def _config(tmp_path: Path, assembler: str = "megahit") -> QCAssemblyConfig:
 
 def test_megahit_is_default_and_uses_reference_fastp_settings(tmp_path):
     config = _config(tmp_path)
-    fastp, assembly, publish = build_qc_assembly_commands(config)
+    fastp, assembly, publish, assessment = build_qc_assembly_commands(config)
+    assert assessment.argv[0] == "metaquast"
 
     assert config.environment.name == "Virome-qc_assembly"
     assert fastp.argv[0] == "fastp"
@@ -41,7 +42,8 @@ def test_megahit_is_default_and_uses_reference_fastp_settings(tmp_path):
 
 def test_metaspades_uses_supplied_script_defaults(tmp_path):
     config = _config(tmp_path, assembler="metaspades")
-    _, assembly, _ = build_qc_assembly_commands(config)
+    _, assembly, _, assessment = build_qc_assembly_commands(config)
+    assert assessment.argv[0] == "metaquast"
 
     assert assembly.argv[0:2] == ("spades.py", "--meta")
     assert assembly.argv[assembly.argv.index("-k") + 1] == "21,33,55,77"

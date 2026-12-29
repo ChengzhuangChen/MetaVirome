@@ -71,7 +71,7 @@ DRAM-v annotate/distill，并发布统一的 `vOTUs_AMGs.tsv`。
 `votus-anti-defense` 使用 DefenseFinder 内集成的 AntiDefenseFinder 模型分析最终 vOTU，
 保持各 vOTU 为独立 replicon，并将系统、基因和 HMM 命中映射回原始 vOTU ID。该模块既可
 独立调用，也在 `main-run` 中默认读取最终 vOTU 并写入 `10_votus_anti_defense/`。
-`qc-assembly` 使用 fastp 质控，并提供默认 MEGAHIT 与可选 metaSPAdes 两条逐样本组装路线。添加 `--metaquast` 可在组装完成后评估 contigs，也可用 `-i` 直接评估已有 FASTA。
+`qc-assembly` 使用 fastp 质控，并提供默认 MEGAHIT 与可选 metaSPAdes 两条逐样本组装路线。组装完成后默认运行 MetaQUAST，添加 `--no-metaquast` 可跳过评估，也可用 `-i` 直接评估已有 FASTA。
 `votus-host-prediction` 已加入主流程默认步骤并调用 iPHoP；提供 MAG 时自动完成 GTDB-Tk de novo 建树、
 自定义 iPHoP 数据库构建和预测。PhaBOX2/CHERRY 作为 `--method phabox2` 可选方法。
 各模块的完整英文参数说明可通过 `MetaVirome run <子命令> --help` 查看。

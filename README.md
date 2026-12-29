@@ -37,7 +37,7 @@ MetaVirome is a modular command-line workflow for viral metagenomics on Linux x8
 
 | Version | Date | Changes |
 |---|---|---|
-| **v0.1.2** | 29 Dec 2026 | `qc-assembly` now runs **MetaQUAST** on new or existing assemblies. Traditional Chinese documentation is available. |
+| **v0.1.2** | 29 Dec 2026 | `qc-assembly` now runs **MetaQUAST** by default after assembly and can also assess existing contigs. Traditional Chinese documentation is available. |
 | **v0.1.1** | 28 Dec 2026 | Integrated taxonomy now uses **vConTACT3 3.1.6** and the **v230** reference database. Both are included in the default installation. |
 | **v0.1.0** | 25 Dec 2026 | Initial development preview with the main workflow, standalone modules and installation guides in English and Chinese. |
 
@@ -165,11 +165,11 @@ The standalone `qc-assembly` command uses the environment included in `--profile
 bash environments/install_environments.sh "$METAVIROME_CONDA_ENV_DIR" Virome-qc_assembly --skip-existing
 ```
 
-Choose one command. Use `-i` to assess an existing FASTA file or directory, or add `--metaquast` to assess all samples after assembly.
+Choose one command. With `-r`, MetaQUAST runs automatically after all samples finish assembly. Add `--no-metaquast` to skip assessment. With `-i`, MetaQUAST assesses an existing FASTA file or directory directly.
 
 ```bash
 MetaVirome run qc-assembly -i examples/contigs.fasta -o assessment
-MetaVirome run qc-assembly -r examples/reads -o assembly --metaquast
+MetaVirome run qc-assembly -r examples/reads -o assembly
 ```
 
 Open `00_qc_assembly/metaquast/report.html` under the chosen output root or use `report.tsv` to compare total length, N50 and contig counts across assemblies. Reference search and downloads are disabled. The `--metaquast-min-contig` threshold defaults to 500 bp and affects statistics only. Input FASTA files remain unchanged.

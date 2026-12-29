@@ -4,7 +4,7 @@
 
 ## v0.1.2 — MetaQUAST assembly assessment (29 December 2026)
 
-- Run `MetaVirome run qc-assembly` with `--metaquast` to compare newly assembled samples, or use `-i` to assess existing FASTA files directly.
+- `MetaVirome run qc-assembly -r` runs MetaQUAST automatically after all samples finish assembly. Use `--no-metaquast` to skip assessment or `-i` to assess existing FASTA files directly.
 - View the reference-free HTML and TSV reports in `00_qc_assembly/metaquast/`. The existing `Virome-qc_assembly` environment includes MetaQUAST.
 - [Traditional Chinese documentation](README.zh-TW.md) is now available.
 

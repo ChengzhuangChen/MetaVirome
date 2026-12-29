@@ -96,7 +96,7 @@ PhaBOX2/CHERRY 邏輯，環境和資料庫分別為 `Virome-CHERRY` 與 `cherry_
 置信度。
 預設主流程不執行組裝；組裝由
 `MetaVirome run qc-assembly` 單獨提供。該模組先使用 fastp 品質控制，再按使用者選擇呼叫
-MEGAHIT（預設）或 metaSPAdes，並為每個樣本發布獨立 contig FASTA。啟用 `--metaquast` 後，所有樣本完成組裝才產生聯合報告。傳入 `-i` 只評估已有 FASTA。
+MEGAHIT（預設）或 metaSPAdes，並為每個樣本發布獨立 contig FASTA。所有樣本完成組裝後預設由 MetaQUAST 產生聯合報告，可用 `--no-metaquast` 略過。傳入 `-i` 只評估已有 FASTA。
 
 ## 輸出目錄契約
 

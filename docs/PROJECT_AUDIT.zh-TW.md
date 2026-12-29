@@ -34,7 +34,7 @@ Assembled contigs
 
 | 子指令 | 核心預設邏輯或參數 | 環境與資料庫 |
 |---|---|---|
-| `qc-assembly` | fastp 品質控制，預設 MEGAHIT，可選 metaSPAdes 和 MetaQUAST 組裝評估；獨立執行 | `Virome-qc_assembly`；無資料庫 |
+| `qc-assembly` | fastp 品質控制，預設 MEGAHIT，可選 metaSPAdes，預設執行 MetaQUAST 組裝評估；獨立執行 | `Virome-qc_assembly`；無資料庫 |
 | `virus-identification` | `-m all` 表示至少 2/3 支援；`int` 為 3/3、`un` 為 1/3；統一 `-l 5000`，最低 1000 | `Virome-VIBRANT`、`Virome-VirSorter2`、`Virome-geNomad` 按方法選擇；對應 `VIBRANT_db`、`VirSorter2_db`、`geNomad_db` |
 | `votus-cluster` | CheckV 過濾後 MMseqs2；預設 identity 0.95、coverage 0.85；代表序列再次 CheckV | `Virome-CheckV`、`Virome-MMseqs2`；`checkv_db` |
 | `votus-tax-classification` | 預設 integrated，可選 genomad；vConTACT3 採用 v230 參考庫 | integrated 使用 `Virome-Tax`、`Virome-vConTACT3`、`Virome-geNomad`；`Tax_db`、`vConTACT3_db`、`geNomad_db` |

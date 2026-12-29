@@ -71,7 +71,7 @@ class QCAssemblyConfig:
     metaspades_k: str = "21,33,55,77"
     metaspades_memory_gb: int = 300
     metaspades_only_assembler: bool = True
-    metaquast: bool = False
+    metaquast: bool = True
     metaquast_min_contig: int = 500
     input_contigs: Tuple[Path, ...] = ()
 
@@ -551,7 +551,7 @@ def run_qc_assembly(
     force: bool = False,
     resume: bool = False,
 ) -> List[CommandSpec]:
-    """Assemble reads and optionally assess them, or assess existing contigs."""
+    """Assess newly assembled reads by default, or assess existing contigs."""
     _validate_config(config)
     commands = build_qc_assembly_commands(config)
     if config.metaquast and not dry_run and executor is None:

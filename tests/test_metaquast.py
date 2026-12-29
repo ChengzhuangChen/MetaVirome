@@ -28,9 +28,9 @@ class MetaQuastTests(unittest.TestCase):
         self.first.write_text(">a\n" + "A" * 600 + "\n")
         (self.inputs / "B.fna").write_text(">b\n" + "C" * 800 + "\n")
 
-    def invoke(self, *args):
+    def invoke(self, *args, output=None):
         return CliRunner().invoke(cli, [
-            "run", "qc-assembly", "-c", str(self.envs), "-o", str(self.out.parent), *args,
+            "run", "qc-assembly", "-c", str(self.envs), "-o", str(output or self.out.parent), *args,
         ])
 
     def test_existing_assemblies_preview_only(self):
@@ -41,10 +41,29 @@ class MetaQuastTests(unittest.TestCase):
         self.assertNotIn("fastp", result.output)
         self.assertFalse((self.out / "logs").exists())
 
+    def test_reads_assess_by_default_and_allow_opt_out(self):
+        reads = Path(__file__).resolve().parents[1] / "examples" / "reads"
+
+        def preview(*options):
+            return self.invoke("-r", str(reads), "--dry-run", *options, output=self.root / "preview")
+
+        default = preview()
+        self.assertEqual(default.exit_code, 0, default.output)
+        self.assertEqual(default.output.count(" metaquast "), 1)
+        self.assertIn("--labels Demo01,Demo02,Demo03,Demo04,Demo05", default.output.splitlines()[-1])
+        self.assertEqual(preview("--metaquast").output, default.output)
+        custom = preview("--metaquast-min-contig", "300")
+        self.assertEqual(custom.exit_code, 0, custom.output)
+        self.assertIn("--min-contig 300", custom.output.splitlines()[-1])
+        skipped = preview("--no-metaquast")
+        self.assertEqual(skipped.exit_code, 0, skipped.output)
+        self.assertEqual(skipped.output.splitlines(), default.output.splitlines()[:-1])
+
     def test_invalid_inputs(self):
         for args in ([], ["-r", "reads", "-i", str(self.first)],
                      ["-i", str(self.first), "--metaquast-min-contig", "0"],
-                     ["-r", "reads", "--metaquast-min-contig", "500"]):
+                     ["-i", str(self.first), "--no-metaquast"],
+                     ["-r", "reads", "--no-metaquast", "--metaquast-min-contig", "500"]):
             self.assertEqual(self.invoke(*args, "--dry-run").exit_code, 2)
         (self.inputs / "A.fa").write_text(">a\nAAA\n")
         self.assertIn("Duplicate assembly labels", self.invoke("-i", str(self.inputs), "--dry-run").output)
@@ -93,7 +112,7 @@ class MetaQuastTests(unittest.TestCase):
                 path.write_text("placeholder")
             pairs.append(ReadPair(sample, *mates))
         config = QCAssemblyConfig(tuple(pairs), self.root / "joint", self.envs,
-                                  metaquast=True, threads=8, sample_jobs=2)
+                                  threads=8, sample_jobs=2)
         calls = []
 
         def simulate(command):
